@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화성은 얼마나 먼가 — 아레스 4 1차시</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --line:#d3dbe6; --line2:#e2e8f0;
+    --ink:#16202f; --dim:#5a6478; --faint:#94a0b4;
+    --accent:#15a34a; --accent-bg:#e7f7ee; --accent-line:#a7e0be;
+    --warn:#d9670f; --warn-bg:#fdf0e4; --warn-line:#f2c79a;
+    --bad:#d63c33; --bad-bg:#fdeceb; --bad-line:#f2b3ae;
+    --info:#2563c9; --info-bg:#e8f0fd;
+    /* 시뮬레이터(캔버스)만 쓰는 어두운 우주 배경 색 */
+    --space-bg:#0a0e1a; --space-panel:#121a2e; --space-line:#243049;
+    --space-ink:#e8eef7; --space-dim:#8b9bb8; --space-faint:#5a6a86;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI','Malgun Gothic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+
+  header{margin-bottom:22px}
+  .eyebrow{font-size:20px;letter-spacing:.2em;color:var(--warn);text-transform:uppercase;font-weight:800;margin-bottom:10px}
+  h1{font-size:46px;font-weight:800;line-height:1.2}
+
+  .story{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);
+    border-radius:0 16px 16px 0;padding:20px 24px;margin-bottom:22px;font-size:24px;line-height:1.6;color:var(--ink)}
+  .story b{color:var(--warn)}
+
+  /* ---- 시뮬레이터 화면 (우주 배경 유지) ---- */
+  .stage{background:var(--space-panel);border:1px solid var(--space-line);border-radius:18px;
+    overflow:hidden;position:relative;margin-bottom:20px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+  canvas{display:block;width:100%;height:auto}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 28px;margin-bottom:20px;
+    box-shadow:0 1px 3px rgba(20,30,50,.05)}
+
+  .playbar{display:flex;align-items:center;gap:16px}
+  .play{width:64px;height:64px;border-radius:50%;flex-shrink:0;
+    background:var(--warn);border:none;cursor:pointer;color:#fff;
+    display:grid;place-items:center;transition:.14s;box-shadow:0 2px 5px rgba(217,103,15,.3)}
+  .play:hover{filter:brightness(1.08)}
+  .play svg{width:26px;height:26px;fill:#fff}
+  .playbar .hint{font-size:20px;color:var(--dim);line-height:1.4}
+
+  .ctrl{margin-top:22px}
+  .ctrl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .ctrl-name{font-size:22px;font-weight:700}
+  .ctrl-val{font-size:24px;font-weight:800;color:var(--warn);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;
+    height:10px;border-radius:8px;background:var(--line2);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+    width:34px;height:34px;border-radius:50%;background:var(--warn);
+    border:4px solid #fff;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,50,.35)}
+  input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;
+    background:var(--warn);border:4px solid #fff;cursor:pointer}
+
+  /* ---- 충/합 이동 버튼: 일정성분비의 "만들기" 버튼 형태 ---- */
+  .reactrow{display:flex;gap:14px;margin-top:22px}
+  .react{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;
+    padding:20px;border-radius:16px;border:none;background:var(--warn);color:#fff;
+    font-size:22px;font-weight:800;cursor:pointer;font-family:inherit;
+    box-shadow:0 2px 5px rgba(217,103,15,.25);text-align:center}
+  .react:hover{filter:brightness(1.06)}
+  .react svg{flex-shrink:0}
+  .react-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.35;text-align:left}
+  .react-txt small{font-size:16px;font-weight:600;opacity:.9;margin-top:2px}
+
+  .readout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+  .stat{background:#f8fafc;border:2px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+  .stat .k{font-size:18px;color:var(--dim);font-weight:700;margin-bottom:10px}
+  .stat .v{font-size:44px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .v .u{font-size:18px;font-weight:600;color:var(--dim);margin-left:4px}
+  .stat.hl{border-color:var(--warn);background:var(--warn-bg)}
+  .stat.hl .v{color:var(--warn)}
+
+  /* ---- 형성평가 박스 (일정성분비 기준) ---- */
+  .assess{border:3px solid var(--warn);border-radius:18px;padding:30px 24px 24px;margin-top:22px;position:relative}
+  .assess-tag{position:absolute;top:-19px;left:22px;background:var(--warn);color:#fff;
+    padding:7px 18px;border-radius:999px;font-weight:800;font-size:17px;letter-spacing:.03em}
+
+  .idbar{display:flex;gap:14px;align-items:center;background:#f8fafc;border:1px solid var(--line);
+    border-radius:14px;padding:16px 20px;margin-bottom:18px;flex-wrap:wrap}
+  .idbar label{font-size:20px;color:var(--dim);font-weight:700}
+  .idbar select,.idbar input[type=text]{background:#fff;border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:11px 14px;font-family:inherit;font-size:22px}
+  .idbar input[type=text]{width:110px}
+
+  .q{margin-bottom:22px}
+  .q label{display:block;font-size:23px;font-weight:700;margin-bottom:13px;line-height:1.5}
+  .q .sublabel{font-weight:600;color:var(--dim);font-size:19px;margin-bottom:8px;display:block}
+  .q textarea,.q select,.q input[type=text]{
+    width:100%;background:#f8fafc;border:2px solid var(--line);color:var(--ink);border-radius:12px;
+    padding:16px;font-family:inherit;font-size:22px;line-height:1.55;outline:none}
+  .q textarea{resize:vertical;min-height:100px}
+  .q textarea:focus,.q select:focus,.q input[type=text]:focus{outline:none;border-color:var(--warn);background:#fff}
+  .qrow{display:flex;gap:14px;margin-bottom:14px}
+  .qrow .qfield{flex:1}
+  .qhintbtn{width:100%;padding:14px;border-radius:12px;border:2px dashed var(--faint);background:transparent;
+    color:var(--dim);font-size:19px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px}
+  .qhintbtn:hover{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
+  .qhint{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:16px 18px;margin-top:10px;
+    font-size:18.5px;line-height:1.6;color:#8a4a12;display:none}
+  .qhint.show{display:block}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    margin:0 6px;font-weight:800;line-height:1.3}
+  .frac .num{padding:0 4px 2px;border-bottom:2px solid currentColor}
+  .frac .den{padding:2px 4px 0}
+
+  .done-btn{width:100%;padding:22px;border-radius:16px;border:none;background:var(--accent);color:#fff;
+    font-size:25px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 5px rgba(21,163,74,.22)}
+  .done-btn:hover{filter:brightness(1.06)}
+  .done-btn:disabled{opacity:.5;cursor:not-allowed}
+  .tstatus{font-size:19px;margin-top:12px;display:none;color:var(--dim)}
+  .tstatus.show{display:block}
+  .tstatus.err{color:var(--bad)}
+  .tstatus.ok{color:var(--accent);font-weight:700}
+  .privacy-note{font-size:17px;color:var(--faint);margin-bottom:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">아레스 4 프로젝트</div>
+    <h1>화성은 얼마나 먼가</h1>
+  </header>
+
+  <div class="story">
+    아레스 3 탐사대원 워트니는 화성에서 지구와 통신할 때마다 <b>32분</b>을 기다려야 했다.
+    아레스 4 탐사대원인 여러분은 어떨까?
+  </div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="playbar">
+      <button class="play" id="playBtn" aria-label="공전 재생/정지">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="hint">지구와 화성을 공전시켜 거리가 어떻게 변하는지 관찰해 보세요.</div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-top">
+        <span class="ctrl-name">시간 흐름</span>
+        <span class="ctrl-val" id="tVal">0개월</span>
+      </div>
+      <input type="range" id="t" min="0" max="779" value="0" step="1">
+    </div>
+
+    <div class="reactrow">
+      <button class="react" id="oppBtn" type="button">
+        <svg viewBox="0 0 24 24" width="26" height="26"><circle cx="9" cy="12" r="3" fill="#ffd24a"/><circle cx="15" cy="12" r="2.2" fill="#fff"/><circle cx="18.5" cy="12" r="2" fill="#1a2438"/></svg>
+        <span class="react-txt">충으로 이동<small>(충: 가장 가까운 위치)</small></span>
+      </button>
+      <button class="react" id="conBtn" type="button">
+        <svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="3" fill="#ffd24a"/><circle cx="2.5" cy="12" r="2" fill="#fff"/><circle cx="21.5" cy="12" r="2" fill="#1a2438"/></svg>
+        <span class="react-txt">합으로 이동<small>(합: 가장 먼 위치)</small></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="readout">
+      <div class="stat">
+        <div class="k">화성까지 거리</div>
+        <div class="v"><span id="rAU">0.52</span><span class="u">AU</span></div>
+      </div>
+      <div class="stat hl">
+        <div class="k">통신 지연 (편도)</div>
+        <div class="v"><span id="rOne">4.3</span><span class="u">분</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="assess">
+    <div class="assess-tag">형성평가</div>
+
+    <div class="idbar">
+      <label for="classNum">반</label>
+      <select id="classNum">
+        <option value="">선택</option>
+        <option value="1">1반</option>
+        <option value="2">2반</option>
+        <option value="3">3반</option>
+        <option value="4">4반</option>
+      </select>
+      <label for="sid">번호</label>
+      <input type="text" id="sid" placeholder="예: 15" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="privacy-note">※ 제출한 내용은 선생님이 확인할 수 있어요. 이름 대신 번호만 입력해주세요.</div>
+
+    <div class="q">
+      <label for="q1"><span class="qnum">1.</span> 왜 지구-화성 통신에는 시간이 걸릴까요?</label>
+      <textarea id="q1" placeholder="이유를 자유롭게 써 보세요."></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="qnum">2.</span> 시뮬레이터에서 충일 때와 합일 때 통신 지연을 각각 찾아보세요.</label>
+      <div class="qrow">
+        <div class="qfield">
+          <span class="sublabel">충일 때 (분)</span>
+          <input type="text" id="q2opp" placeholder="분" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="qfield">
+          <span class="sublabel">합일 때 (분)</span>
+          <input type="text" id="q2con" placeholder="분" inputmode="decimal" autocomplete="off">
+        </div>
+      </div>
+      <span class="sublabel">왜 두 값이 계속 달라질까요?</span>
+      <textarea id="q2reason" placeholder="이유를 써 보세요."></textarea>
+    </div>
+
+    <div class="q">
+      <label for="q3choice"><span class="qnum">3.</span> 통신이 지연되는 시간만 알면, 화성과 지구 사이의 거리도 구할 수 있을까요?</label>
+      <select id="q3choice" style="margin-bottom:12px">
+        <option value="">선택하세요</option>
+        <option value="가능하다">가능하다</option>
+        <option value="불가능하다">불가능하다</option>
+      </select>
+      <textarea id="q3reason" placeholder="왜 그렇게 생각하는지 써 보세요."></textarea>
+      <button class="qhintbtn" type="button" id="q3hintBtn">💡 힌트 보기</button>
+      <div class="qhint" id="q3hint"></div>
+    </div>
+
+    <div class="q">
+      <label for="q4"><span class="qnum">4.</span> 시뮬레이터에서 화성이 가장 멀 때(합)의 통신 지연은 약 21분이었어요. 그런데 아레스 3 탐사대원 워트니는 32분을 기다렸다고 해요. 왜 이런 차이가 날까요?</label>
+      <textarea id="q4" placeholder="이유를 자유롭게 써 보세요."></textarea>
+    </div>
+
+    <button class="done-btn" id="submitBtn">제출하기</button>
+    <div class="tstatus" id="submitStatus" style="font-size:21px"></div>
+  </div>
+
+</div>
+
+<script>
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzdapQzEDTejuSgrpX39izgCwxvljDXmRUeaXmB9tmqHU6OMQYsE0veCUhX02SVmHE/exec';
+  function submitToSheet(sim, record, onDone){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      onDone(false, true);
+    }, 8000);
+    try{
+      var payload = Object.assign({sim: sim}, record);
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload)
+      }).then(function(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        onDone(true, false);
+      }).catch(function(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        onDone(false, false);
+      });
+    } catch(e){
+      if(!done){
+        done = true;
+        clearTimeout(timer);
+        onDone(false, false);
+      }
+    }
+  }
+(function(){
+  "use strict";
+
+  var AU_TO_LIGHTMIN = 8.317;
+  var R_EARTH = 1, R_MARS = 1.524;
+  var T_EARTH = 365, T_MARS = 687;
+  var SYN = 779; // 회합 주기(일) — 충에서 다음 충까지
+
+  var els = {
+    cv: document.getElementById('cv'),
+    playBtn: document.getElementById('playBtn'),
+    playIcon: document.getElementById('playIcon'),
+    t: document.getElementById('t'),
+    tVal: document.getElementById('tVal'),
+    oppBtn: document.getElementById('oppBtn'),
+    conBtn: document.getElementById('conBtn'),
+    rAU: document.getElementById('rAU'),
+    rOne: document.getElementById('rOne')
+  };
+
+  var state = { t: 0, playing: false };
+
+  function fmt(n,d){ return n.toFixed(d); }
+
+  function angles(t){
+    var aE = (t / T_EARTH) * 360 % 360;
+    var aM = (t / T_MARS) * 360 % 360;
+    return { aE: aE, aM: aM };
+  }
+
+  function distanceAU(t){
+    var a = angles(t);
+    var diff = (a.aE - a.aM) * Math.PI / 180;
+    return Math.sqrt(R_EARTH*R_EARTH + R_MARS*R_MARS - 2*R_EARTH*R_MARS*Math.cos(diff));
+  }
+
+  function setupCanvas(cv){
+    var ratio = window.devicePixelRatio || 1;
+    var w = cv.parentNode.clientWidth;
+    var h = Math.round(w * 0.86);
+    cv.width = w*ratio; cv.height = h*ratio; cv.style.height = h+'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function draw(){
+    var d = setupCanvas(els.cv), ctx = d.ctx, W = d.w, H = d.h;
+    ctx.clearRect(0,0,W,H);
+
+    var cx = W*0.5, cy = H*0.52;
+    var orbitE = Math.min(W,H)*0.24;
+    var orbitM = orbitE * R_MARS;
+
+    // 배경 별
+    ctx.fillStyle = '#39476a';
+    var seed = 6;
+    for(var i=0;i<30;i++){
+      seed=(seed*9301+49297)%233280; var rx=(seed/233280)*W;
+      seed=(seed*9301+49297)%233280; var ry=(seed/233280)*H;
+      ctx.globalAlpha=0.4+0.5*((i%3)/2);
+      ctx.beginPath(); ctx.arc(rx,ry,1.1,0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // 궤도
+    ctx.setLineDash([6,5]);
+    ctx.strokeStyle = 'rgba(90,143,214,0.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx,cy,orbitE,0,7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(217,122,69,0.45)';
+    ctx.beginPath(); ctx.arc(cx,cy,orbitM,0,7); ctx.stroke();
+    ctx.setLineDash([]);
+
+    var a = angles(state.t);
+    var aE = (-a.aE - 90) * Math.PI/180;
+    var aM = (-a.aM - 90) * Math.PI/180;
+    var ex = cx + orbitE*Math.cos(aE), ey = cy + orbitE*Math.sin(aE);
+    var mx = cx + orbitM*Math.cos(aM), my = cy + orbitM*Math.sin(aM);
+
+    // 지구-화성 연결선 + 광분 라벨
+    ctx.strokeStyle = 'rgba(255,138,92,.6)'; ctx.lineWidth = 2; ctx.setLineDash([4,5]);
+    ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(mx,my); ctx.stroke();
+    ctx.setLineDash([]);
+    var dAU = distanceAU(state.t);
+    var lightMin = dAU * AU_TO_LIGHTMIN;
+    var midx=(ex+mx)/2, midy=(ey+my)/2;
+    ctx.fillStyle='#ffb199'; ctx.font='bold 19px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('빛 '+fmt(lightMin,1)+'분', midx, midy-14);
+
+    // 태양
+    var g = ctx.createRadialGradient(cx,cy,3,cx,cy,30);
+    g.addColorStop(0,'#fff2c0'); g.addColorStop(.5,'#ffd24a'); g.addColorStop(1,'rgba(255,210,74,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,30,0,7); ctx.fill();
+    ctx.fillStyle='#ffd24a'; ctx.beginPath(); ctx.arc(cx,cy,13,0,7); ctx.fill();
+    ctx.fillStyle='#c7d3ea'; ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('태양', cx, cy+40);
+
+    // 지구
+    ctx.fillStyle='#4a9eff'; ctx.beginPath(); ctx.arc(ex,ey,13,0,7); ctx.fill();
+    ctx.strokeStyle='#a9d2ff'; ctx.lineWidth=2.2; ctx.stroke();
+    ctx.fillStyle='#d5e6ff'; ctx.font='bold 18px sans-serif';
+    ctx.fillText('지구', ex, ey-22);
+
+    // 화성
+    ctx.fillStyle='#c1440e'; ctx.beginPath(); ctx.arc(mx,my,10.5,0,7); ctx.fill();
+    ctx.strokeStyle='#ff9a6e'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='#ffcbb3'; ctx.font='bold 18px sans-serif';
+    ctx.fillText('화성', mx, my-20);
+  }
+
+  function updateReadout(){
+    var dAU = distanceAU(state.t);
+    var lightMin = dAU * AU_TO_LIGHTMIN;
+    els.rAU.textContent = fmt(dAU,2);
+    els.rOne.textContent = fmt(lightMin,1);
+
+    var months = Math.round(state.t/30.4);
+    els.tVal.textContent = months + '개월';
+  }
+
+  function render(){ draw(); updateReadout(); }
+
+  els.t.addEventListener('input', function(){
+    state.t = +this.value; render();
+  });
+  els.oppBtn.addEventListener('click', function(){
+    pause();
+    state.t = 0; els.t.value = 0; render();
+  });
+  els.conBtn.addEventListener('click', function(){
+    pause();
+    state.t = Math.round(SYN/2); els.t.value = state.t; render();
+  });
+
+  var raf=null, last=0;
+  function loop(t){
+    if(!state.playing) return;
+    if(!last) last=t;
+    var dt=t-last; last=t;
+    state.t = (state.t + dt*0.045) % SYN;
+    els.t.value = Math.round(state.t);
+    render();
+    raf = requestAnimationFrame(loop);
+  }
+  function play(){
+    state.playing = true; last = 0;
+    els.playIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+    raf = requestAnimationFrame(loop);
+  }
+  function pause(){
+    state.playing = false;
+    els.playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    if(raf) cancelAnimationFrame(raf);
+  }
+  els.playBtn.addEventListener('click', function(){ state.playing ? pause() : play(); });
+
+  window.addEventListener('resize', render);
+  render();
+
+  // ================= 생각 정리 제출 =================
+  var elS = {
+    classNum: document.getElementById('classNum'),
+    sid: document.getElementById('sid'),
+    q1: document.getElementById('q1'),
+    q2opp: document.getElementById('q2opp'),
+    q2con: document.getElementById('q2con'),
+    q2reason: document.getElementById('q2reason'),
+    q3choice: document.getElementById('q3choice'),
+    q3reason: document.getElementById('q3reason'),
+    q3hintBtn: document.getElementById('q3hintBtn'),
+    q3hint: document.getElementById('q3hint'),
+    q4: document.getElementById('q4'),
+    submitBtn: document.getElementById('submitBtn'),
+    status: document.getElementById('submitStatus')
+  };
+
+  // ---- 질문 3 힌트 (빛의 속력 → 속력 공식) ----
+  var Q3_HINTS = [
+    '빛의 속력은 초속 약 30만 km로, 우주에서 가장 빠른 속력이에요.',
+    '속력을 구하는 식은 이래요.<br>속력 = <span class="frac"><span class="num">거리</span><span class="den">시간</span></span>'
+  ];
+  var q3HintStage = 0;
+  elS.q3hintBtn.addEventListener('click', function(){
+    if(q3HintStage >= Q3_HINTS.length) return;
+    q3HintStage++;
+    var shown='';
+    for(var i=0;i<q3HintStage;i++){
+      shown += '<div'+(i>0?' style="margin-top:8px;padding-top:8px;border-top:1px solid var(--warn-line)"':'')+'><b>힌트 '+(i+1)+'.</b> '+Q3_HINTS[i]+'</div>';
+    }
+    elS.q3hint.innerHTML=shown;
+    elS.q3hint.classList.add('show');
+    if(q3HintStage>=Q3_HINTS.length){ elS.q3hintBtn.textContent='힌트를 모두 봤어요'; }
+    else { elS.q3hintBtn.textContent='💡 힌트 더 보기 ('+q3HintStage+'/'+Q3_HINTS.length+')'; }
+  });
+
+  function sanitizeId(raw){
+    return String(raw||'').trim().replace(/[\s\/\\'"]/g,'');
+  }
+
+  function showStatus(msg, ok){
+    elS.status.textContent = msg;
+    elS.status.className = 'tstatus show ' + (ok ? 'ok' : 'err');
+  }
+
+  elS.submitBtn.addEventListener('click', function(){
+    var classNum = elS.classNum.value;
+    var sid = sanitizeId(elS.sid.value);
+    var q1 = elS.q1.value.trim();
+    var q2opp = elS.q2opp.value.trim();
+    var q2con = elS.q2con.value.trim();
+    var q2reason = elS.q2reason.value.trim();
+    var q3choice = elS.q3choice.value;
+    var q3reason = elS.q3reason.value.trim();
+    var q4 = elS.q4.value.trim();
+
+    if(!classNum){ showStatus('반을 선택해주세요.', false); return; }
+    if(!sid){ showStatus('번호를 입력해주세요.', false); return; }
+    if(q1.length < 5){ showStatus('질문 1에 조금 더 자세히 답해주세요.', false); return; }
+    if(!q2opp || !q2con){ showStatus('충일 때·합일 때 통신 지연을 모두 입력해주세요.', false); return; }
+    if(q2reason.length < 5){ showStatus('질문 2의 이유를 조금 더 자세히 써주세요.', false); return; }
+    if(!q3choice){ showStatus('질문 3에서 가능한지/불가능한지 선택해주세요.', false); return; }
+    if(q3reason.length < 5){ showStatus('질문 3의 이유를 조금 더 자세히 써주세요.', false); return; }
+    if(q4.length < 5){ showStatus('질문 4에 조금 더 자세히 답해주세요.', false); return; }
+
+    elS.submitBtn.disabled = true;
+    elS.submitBtn.textContent = '제출 중...';
+
+    var record = {
+      classNum: classNum, studentId: sid,
+      q1: q1,
+      q2opp: q2opp, q2con: q2con, q2reason: q2reason,
+      q3choice: q3choice, q3reason: q3reason,
+      q4: q4,
+      ts: new Date().toISOString()
+    };
+
+    function resetBtn(){
+      elS.submitBtn.disabled = false;
+      elS.submitBtn.textContent = '제출하기';
+    }
+
+    submitToSheet('mars', record, function(ok, timedOut){
+      resetBtn();
+      if(ok){
+        showStatus('제출 완료! 다시 제출하면 이전 내용을 덮어써요.', true);
+      } else if(timedOut){
+        showStatus('응답이 없어요. 인터넷 연결을 확인하고 다시 시도해주세요.', false);
+      } else {
+        showStatus('제출에 실패했어요. 네트워크를 확인하고 다시 시도해주세요.', false);
+      }
+    });
+  });
+
+})();
+</script>
+<div style="text-align:center;font-size:13px;font-weight:700;color:#6b7280;padding:18px 10px 10px;">제작: 교사 이수진 · 무단 복제·재배포 금지</div>
+<script>window.PK_CFG=function(K){return {
+  sim:'mars', title:'화성은 얼마나 먼가', cls:'#classNum', num:'#sid', idBefore:'.stage',
+  flagsOn:[['#playBtn','click','play'],['#oppBtn','click','opp'],['#conBtn','click','con']],
+  waitSkip:'.assess', formKeys:[['mars','']],
+  tabs:[
+    {name:'시뮬레이터 관찰', mount:{before:'.assess'}, checks:[['공전 재생',K.flag('play')],['충으로 이동',K.flag('opp')],['합으로 이동',K.flag('con')]]},
+    {name:'형성평가', box:false, checks:[['형성평가 제출',K.sub('mars')]]}
+  ]};};
+</script>
+<script>/* ===== 탭 완료 기록 + 답 되살리기 + 틀린 뒤 잠깐 대기 + 교사 코드 (아레스4 공통 v2) ===== */
+(function(){
+  "use strict";
+  if(typeof window.PK_CFG !== 'function') return;
+  var CFG = null;
+  var TEACHER_CODE = 'dltndltn';
+  var GAS = 'https://script.google.com/macros/s/AKfycbzdapQzEDTejuSgrpX39izgCwxvljDXmRUeaXmB9tmqHU6OMQYsE0veCUhX02SVmHE/exec';
+  var N = 0;
+  /* times: 탭별 완료 시각, sc: 점수형 탭의 맞힌 개수, subN: 형성평가 제출 횟수,
+     fullAt: 모두 맞힌 제출 차례, fa: 형성평가 채점 횟수, last: 마지막 채점에서 모두 맞혔는지 */
+  var S = { times:[], sc:[], flags:{}, seen:{}, subOk:{}, subN:{}, fullAt:{}, fa:{}, last:{}, cc:{}, ext:{}, dirty:false };
+  var sending = false, sendErr = false, teacher = false, restoring = false, curKey = '';
+  function $(s){ return document.querySelector(s); }
+  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
+  function vis(e){ return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
+
+  /* ---- 스타일 ---- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.pk-box{border:2px dashed #c9d1e6;border-radius:14px;padding:12px 16px;margin:18px 0 6px;background:#fff;font-family:inherit;font-size:18px;font-weight:700;color:#5a6478}'+
+    '.pk-box.all{border:2px solid #15a34a;background:#e7f7ee;color:#15803d;font-weight:900}'+
+    '.pk-box .pk-w{color:#b45309}.pk-box .pk-e{color:#c2412a}'+
+    '.pk-re{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #c2412a;background:#fff;color:#c2412a;font-weight:800;cursor:pointer;font-family:inherit;font-size:16px}'+
+    '.pk-idnote{font-size:16px;color:#c2412a;font-weight:800;margin-left:6px}'+
+    '.pk-idbar-top{border:2px solid #d9670f !important}.pk-idbar-top.ok{border-color:#15a34a !important}'+
+    '.pk-idbar-top{display:flex !important;align-items:center !important;flex-wrap:wrap !important;gap:12px !important;padding:12px 18px !important;border-radius:14px !important;background:#f8fafc !important}'+
+    '.pk-idbar-top label,.pk-idbar-top b{display:inline !important;margin:0 !important;font-size:20px !important;font-weight:700 !important;color:#5a6478 !important;white-space:nowrap}'+
+    '.pk-idbar-top select,.pk-idbar-top input{flex:none !important;display:inline-block !important;margin:0 !important;font:inherit !important;font-size:21px !important;padding:9px 12px !important;border:1px solid #d3dbe6 !important;border-radius:10px !important;background:#fff !important;font-weight:400 !important;box-sizing:border-box !important}'+
+    '.pk-idbar-top .savenote{display:none !important}'+
+    '.tabbtn,.tabs>.tab{box-sizing:border-box !important;min-height:84px !important;padding:12px 10px !important;border:2px solid #d3dbe6 !important;border-radius:14px !important;background:#fff !important;color:#94a0b4 !important;font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif !important;font-size:19px !important;font-weight:700 !important;text-align:center !important;line-height:1.3 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;box-shadow:none !important}'+
+    '.tabbtn.on,.tabs>.tab.on,.tabs>.tab.active{color:#d9670f !important;border-color:#d9670f !important;background:#fdf0e4 !important}'+
+    '.tabbtn.asstab{border-style:dashed !important;border-color:#d9670f !important}'+
+    '.tabbtn .mn,.tabs>.tab .mn{display:block !important;font-size:16px !important;font-weight:700 !important;color:#d9670f !important}'+
+    '.tabbtn .mt,.tabs>.tab .mt{display:block !important;font-family:inherit !important;font-size:21px !important;font-weight:700 !important;color:inherit !important;margin-top:2px !important;line-height:1.3 !important}'+
+    '.tabbtn .md,.tabs>.tab .md{display:none !important}'+
+    '.tabbtn.adv .mn{color:var(--info,#2f6fd0) !important}.tabbtn.adv.on{color:var(--info,#2f6fd0) !important;border-color:var(--info,#2f6fd0) !important;background:var(--info-bg,#eaf1fd) !important}'+
+    '.pk-idbar-top select{width:110px !important}.pk-idbar-top input{width:100px !important;text-align:center}'+
+    '.pk-chk{display:inline-block;margin-right:5px;color:#15a34a;font-weight:900}'+
+    '.pk-tcode{font:inherit;font-size:13px;border:1px solid #d3dbe6;border-radius:8px;padding:4px 8px;width:120px;margin-left:8px}'+
+    '.pk-tmsg{display:block;margin-top:6px;color:#15803d;font-weight:800}'+
+    '.pk-wait{display:block;margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-size:17px;font-weight:800}'+
+    '.pk-locked{opacity:.55;cursor:not-allowed !important}'+
+    'body.pk-teacher .pk-box{display:none !important}';
+  document.head.appendChild(css);
+
+  /* ---- 확인용 함수 ---- */
+  function fieldsIn(sel){
+    var out = [];
+    $$(sel).forEach(function(el){
+      if(el.matches && el.matches('select,textarea,input')) out.push(el);
+      else out = out.concat($$('select,textarea,input', el));
+    });
+    return out.filter(function(e){
+      if(['range','checkbox','hidden','button','submit','password'].indexOf(e.type) >= 0) return false;
+      if(e.id === CFG.cls.slice(1) || e.id === CFG.num.slice(1)) return false;
+      return true;
+    });
+  }
+  var K = window.PK = {
+    filled: function(sel){ return function(){
+      var f = fieldsIn(sel); if(!f.length) return false;
+      var radios = {};
+      return f.every(function(e){
+        if(e.type === 'radio'){ if(radios[e.name] !== undefined) return true; radios[e.name] = 1;
+          return !!document.querySelector('input[name="'+e.name+'"]:checked'); }
+        return String(e.value || '').trim() !== '';
+      });
+    }; },
+    flag: function(n){ return function(){ return !!S.flags[n]; }; },
+    flags: function(arr){ return function(){ return arr.every(function(n){ return !!S.flags[n]; }); }; },
+    on: function(sel, ev, n){ document.addEventListener(ev, function(e){ if(e.target.closest && e.target.closest(sel)){ S.flags[n] = true; save(); } }, true); },
+    sub: function(k){ return function(){ return !!S.subOk[k]; }; },
+    hasClass: function(sel, c){ return function(){ var e = $(sel); return !!e && e.classList.contains(c); }; },
+    has: function(sel){ return function(){ return !!$(sel); }; },
+    all: function(){ var a = [].slice.call(arguments); return function(){ return a.every(function(f){ return f(); }); }; },
+    setFlag: function(n){ S.flags[n] = true; save(); },
+    setExt: function(k, v){ S.ext[k] = v; S.dirty = true; save(); }
+  };
+  CFG = window.PK_CFG(K); N = CFG.tabs.length;
+  for(var i=0;i<N;i++){ S.times.push(''); S.sc.push(-1); }
+  var FORMS = CFG.forms || [];
+  var FKEYS = CFG.formKeys || FORMS.map(function(f){ return [f.key, '']; });
+
+  /* ---- 기존 제출(형성평가 등) 성공 기록 ---- */
+  var orig = window.submitToSheet;
+  if(typeof orig === 'function'){
+    window.submitToSheet = function(sim, rec, cb){
+      var k = sim + (rec && rec.stage ? ':' + rec.stage : '');
+      return orig(sim, rec, function(ok, to){
+        if(ok && !teacher){
+          S.subOk[sim] = true; S.subOk[k] = true;
+          if(FKEYS.some(function(x){ return x[0] === k; })){
+            S.subN[k] = (S.subN[k] || 0) + 1;
+            if(S.last[k] && !S.fullAt[k]) S.fullAt[k] = S.subN[k];
+            S.dirty = true;
+          }
+          save(); tick();
+        }
+        if(cb) cb(ok, to);
+      });
+    };
+  }
+
+  /* ---- 반·번호 ---- */
+  function id(){
+    var c = $(CFG.cls), n = $(CFG.num); if(!c || !n) return null;
+    var cv = String(c.value || '').trim(), nv = String(n.value || '').trim().replace(/[\s\/\\'"]/g,'');
+    return cv && nv ? {c:cv, n:nv} : null;
+  }
+  function key(x){ return 'pk-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function save(){ var x = id(); if(!x || teacher) return; try{ localStorage.setItem(key(x), JSON.stringify(S)); }catch(e){} }
+  function load(){
+    var x = id(); if(!x) return;
+    try{
+      var o = JSON.parse(localStorage.getItem(key(x)) || 'null'); if(!o) return;
+      for(var i=0;i<N;i++){
+        if(o.times && o.times[i] && !S.times[i]) S.times[i] = o.times[i];
+        if(o.sc && o.sc[i] > S.sc[i]) S.sc[i] = o.sc[i];
+      }
+      ['flags','seen','subOk','last'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ if(o[k][z]) S[k][z] = true; }); });
+      ['subN','fa'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ S[k][z] = Math.max(S[k][z] || 0, o[k][z] || 0); }); });
+      if(o.fullAt) Object.keys(o.fullAt).forEach(function(z){ if(!S.fullAt[z]) S.fullAt[z] = o.fullAt[z]; });
+      if(o.cc) Object.keys(o.cc).forEach(function(z){ S.cc[z] = Math.max(S.cc[z] || 0, o.cc[z] || 0); });
+      if(o.ext) Object.keys(o.ext).forEach(function(z){ if(!S.ext[z]) S.ext[z] = o.ext[z]; });
+      if(o.dirty) S.dirty = true;
+    }catch(e){}
+  }
+  function stamp(){ var d = new Date(), z = function(v){ return String(v).padStart(2,'0'); };
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+
+  /* ---- 입력한 답 저장·되살리기 (같은 기기·같은 브라우저) ---- */
+  function akey(x){ return 'pk-ans-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function allFields(){
+    return $$('input,select,textarea').filter(function(e){
+      if(['button','submit','password','file','hidden','range'].indexOf(e.type) >= 0) return false;
+      if(e.closest('.pk-box') || e.classList.contains('pk-tcode')) return false;
+      if('#' + e.id === CFG.cls || '#' + e.id === CFG.num) return false;
+      return !!(e.id || (e.type === 'radio' && e.name));
+    });
+  }
+  function fkey(e){ return e.type === 'radio' ? 'r:' + e.name + ':' + e.value : (e.type === 'checkbox' ? 'c:' : 'v:') + e.id; }
+  var ansTimer = null;
+  function saveAns(){
+    var x = id(); if(!x || teacher || restoring) return;
+    clearTimeout(ansTimer);
+    ansTimer = setTimeout(function(){
+      var o = {};
+      try{ o = JSON.parse(localStorage.getItem(akey(x)) || '{}') || {}; }catch(e){ o = {}; }
+      allFields().forEach(function(e){
+        if(e.type === 'radio'){ if(e.checked) { $$('input[type=radio]').forEach(function(r){ if(r.name === e.name) delete o[fkey(r)]; }); o[fkey(e)] = 1; } }
+        else if(e.type === 'checkbox') o[fkey(e)] = e.checked ? 1 : 0;
+        else if(String(e.value).trim() !== '') o[fkey(e)] = e.value;
+        else delete o[fkey(e)];
+      });
+      try{ localStorage.setItem(akey(x), JSON.stringify(o)); }catch(e){}
+    }, 250);
+  }
+  function fire(e){ ['input','change'].forEach(function(t){ e.dispatchEvent(new Event(t, {bubbles:true})); }); }
+  function restoreAns(){
+    var x = id(); if(!x) return;
+    var o = null; try{ o = JSON.parse(localStorage.getItem(akey(x)) || 'null'); }catch(e){}
+    if(!o) return;
+    restoring = true;
+    try{
+      allFields().forEach(function(e){
+        var k = fkey(e);
+        if(!(k in o)) return;
+        if(e.type === 'radio'){
+          if(!document.querySelector('input[type=radio][name="'+e.name+'"]:checked')){ e.checked = true; fire(e); }
+        } else if(e.type === 'checkbox'){
+          if(!!o[k] !== e.checked){ e.checked = !!o[k]; fire(e); }
+        } else if(String(e.value).trim() === '' && o[k] !== ''){
+          if(e.tagName === 'SELECT' && ![].some.call(e.options, function(op){ return op.value === o[k]; })) return;
+          e.value = o[k]; fire(e);
+        }
+      });
+    }catch(err){}
+    setTimeout(function(){ restoring = false; }, 120);
+  }
+  document.addEventListener('input', saveAns, true);
+  document.addEventListener('change', saveAns, true);
+
+  /* ---- 시트로 보내기 ---- */
+  function formText(){
+    return FKEYS.map(function(x){
+      var n = S.subN[x[0]] || 0; if(!n) return '';
+      return (x[1] ? x[1] + ' ' : '') + n + '회' + (S.fullAt[x[0]] ? ' (' + S.fullAt[x[0]] + '회째 모두 정답)' : '');
+    }).filter(Boolean).join(' · ');
+  }
+  function cell(i){ return S.times[i] ? S.times[i] + (CFG.tabs[i].of ? ' (' + Math.max(0, S.sc[i]) + '/' + CFG.tabs[i].of + ')' : '') : ''; }
+  var retryT = null;
+  function send(){
+    var x = id(); if(!x || sending || teacher) return;
+    sending = true; sendErr = false; render();
+    var rec = { sim:'progress', sheet:CFG.title, simId:CFG.sim, classNum:x.c, studentId:x.n,
+      tabs: CFG.tabs.map(function(q){ return q.name; }).join('|'),
+      done: S.times.filter(Boolean).length + '/' + N, form: formText(), updated: new Date().toISOString() };
+    if(FKEYS.length) rec.hasForm = 1;
+    if(CFG.concept && CFG.concept.ext) rec.ext = CFG.concept.ext.map(function(z){ return [z[0], S.ext[z[1]] || '']; });
+    for(var i=0;i<N;i++) rec['t'+(i+1)] = cell(i);
+    S.dirty = false;
+    var fin = false;
+    function end(ok){ if(fin) return; fin = true; sending = false;
+      if(!ok){ S.dirty = true; sendErr = true; clearTimeout(retryT); retryT = setTimeout(function(){ sendErr = false; tick(); }, 20000); }
+      save(); render(); }
+    setTimeout(function(){ end(false); }, 9000);
+    try{ fetch(GAS, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(rec)})
+      .then(function(){ end(true); }).catch(function(){ end(false); }); }catch(e){ end(false); }
+  }
+
+  /* ---- 완료 확인 상자 (한 줄) ---- */
+  var boxes = [];
+  function mountBoxes(){
+    CFG.tabs.forEach(function(t, i){
+      if(t.box === false){ boxes.push(null); return; }
+      var b = document.createElement('div'); b.className = 'pk-box'; b.id = 'pkBox' + i;
+      var m = t.mount || {}, ref;
+      if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(b, ref);
+      else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(b, ref.nextSibling);
+      else if(m.append && (ref = $(m.append))) ref.appendChild(b);
+      else { boxes.push(null); return; }
+      boxes.push(b);
+    });
+  }
+  function itemsOf(t){ return (t.checks || []).map(function(c){ var ok = false; try{ ok = !!c[1](); }catch(e){} return [c[0], ok]; }); }
+  function isDone(i){ return !!S.times[i]; }
+  function render(){
+    var x = id();
+    CFG.tabs.forEach(function(t, i){
+      var b = boxes[i], done = isDone(i);
+      if(b){
+        var it = itemsOf(t), left = it.filter(function(z){ return !z[1]; }).map(function(z){ return z[0]; });
+        var h;
+        if(done){
+          h = '✓ ' + t.name + ' 완료' + (t.of ? ' (' + Math.max(0, S.sc[i]) + '/' + t.of + ' 정답)' : '');
+          if(!x) h += ' <span class="pk-w">· 맨 위에 반과 번호를 써야 기록돼요.</span>';
+          else if(sendErr) h += ' <span class="pk-e">· 기록을 보내지 못했어요.</span><button class="pk-re" data-pkre="1">다시 보내기</button>';
+        } else h = '아직 남은 활동: ' + left.join(', ');
+        b.className = 'pk-box' + (done ? ' all' : '');
+        if(b.innerHTML !== h) b.innerHTML = h;
+      }
+      if(t.tab){
+        var te = typeof t.tab === 'function' ? t.tab() : $(t.tab);
+        if(te){
+          var mk = te.querySelector('.pk-chk');
+          if(done && !mk){ mk = document.createElement('span'); mk.className = 'pk-chk'; mk.textContent = '✓'; (t.tabIn ? te.querySelector(t.tabIn) || te : te).insertBefore(mk, (t.tabIn ? te.querySelector(t.tabIn) || te : te).firstChild); }
+          else if(!done && mk) mk.remove();
+        }
+      }
+    });
+    if(idNote){ idNote.textContent = x ? '' : '반과 번호를 써야 활동 기록이 선생님께 전달돼요.'; }
+    if(idBar) idBar.classList.toggle('ok', !!x);
+  }
+  function tick(){
+    if(!teacher){
+      CFG.tabs.forEach(function(t, i){
+        var all = itemsOf(t).every(function(z){ return z[1]; });
+        if(!all) return;
+        if(t.of){
+          var s = 0; try{ s = +t.score() || 0; }catch(e){}
+          if(!S.times[i] || s > S.sc[i]){ S.times[i] = stamp(); S.sc[i] = s; S.dirty = true; save(); }
+        } else if(!S.times[i]){ S.times[i] = stamp(); S.dirty = true; save(); }
+      });
+      if(S.dirty && !sending && !sendErr && id()) send();
+    }
+    render(); cRender();
+  }
+
+  /* ---- 반·번호 칸을 맨 위로 ---- */
+  var idBar = null, idNote = null;
+  function placeId(){
+    var c = $(CFG.cls), bar = c && (c.closest('.idbar') || c.parentElement);
+    if(bar && CFG.idBefore){ var ref = $(CFG.idBefore); if(ref && !ref.contains(bar) && !bar.contains(ref)) ref.parentNode.insertBefore(bar, ref); }
+    if(!bar) return;
+    idBar = bar; bar.classList.add('pk-idbar-top');
+    [[CFG.cls,'반'],[CFG.num,'번호']].forEach(function(p){ var e = $(p[0]); if(e && !bar.querySelector('label[for="' + e.id + '"]') && !(e.previousElementSibling && /^(LABEL|B)$/.test(e.previousElementSibling.tagName))){ var l = document.createElement('label'); l.textContent = p[1]; e.parentNode.insertBefore(l, e); } });
+    idNote = document.createElement('span'); idNote.className = 'pk-idnote'; bar.appendChild(idNote);
+    var upd = function(){
+      var x = id(), k = x ? key(x) : '';
+      if(k && k !== curKey){ curKey = k; load(); restoreAns(); }
+      tick(); };
+    [CFG.cls, CFG.num].forEach(function(s){ var e = $(s); if(e){ e.addEventListener('input', upd); e.addEventListener('change', upd); } });
+    upd();
+  }
+
+  /* ---- '다음 탭으로' 버튼을 처음부터 보이게 ---- */
+  function fixNext(){
+    (CFG.nextFix || []).forEach(function(p){
+      var b = $(p[0]), panel = $(p[1]); if(!b || !panel) return;
+      var w = b.parentElement && b.parentElement.children.length === 1 && b.parentElement.tagName === 'DIV' ? b.parentElement : b;
+      panel.appendChild(w);
+    });
+    if(CFG.showSel) $$(CFG.showSel).forEach(function(e){ e.classList.remove('hidden'); });
+  }
+
+  /* ---- 바로 채점 문항: 틀리면 잠깐 대기 (5초, 같은 문항 또 틀리면 10초) ---- */
+  var WRONG = CFG.wrongSel || '.wrong,.bad,.badr,.no,.grade-bad';
+  var wrongN = {}, moRecs = [], mo = null, moT = null, moTarget = null;
+  function skipWait(t){
+    if(teacher || restoring || CFG.noWait) return true;
+    if(t.closest('.pk-box,.pk-tcode,.pk-idbar-top,.pk-wait,.pk-c')) return true;
+    if(CFG.waitSkip && t.closest(CFG.waitSkip)) return true;
+    return false;
+  }
+  function ctrlOf(t){
+    var c = t.closest('select,input,button,[role=button]');
+    if(!c) return null;
+    if(c.tagName === 'INPUT' && ['text','number','search','tel'].indexOf(c.type) >= 0 && !c.matches(CFG.waitText || '_')) return null;
+    return c;
+  }
+  function near(a, b){ var p = b; for(var k=0; k<9 && p; k++, p = p.parentElement){ if(p.contains(a)) return true; } return false; }
+  var CHK_RE = /확인|check|채점|정답|제출|submit|grade/i;
+  function isChk(b){ return b !== null && CHK_RE.test((b.id||'') + ' ' + (b.className||'') + ' ' + (b.textContent||'')); }
+  /* c 가 확인 버튼이 아니고, 가까운 곳(4단계 위까지)에 확인 버튼이 있으면 true */
+  function hasCheckBtn(c){
+    if(c.tagName === 'BUTTON' || c.matches('[role=button]')) return false;
+    var p = c.parentElement;
+    for(var k=0; k<4 && p; k++, p = p.parentElement){
+      var bs = $$('button,[role=button]', p).filter(function(b){ return isChk(b) && !b.closest('.pk-box,.pk-tcode,.pk-wait') && !b.hasAttribute('data-sol'); });
+      if(bs.length) return true;
+      if(p.matches('.tabpanel,.panel')) break;
+    }
+    return false;
+  }
+  function startWatch(e){
+    var t = e.target; if(!t || !t.closest) return;
+    var c = ctrlOf(t); if(!c || skipWait(c) || c.classList.contains('pk-locked')) return;
+    if(e.type === 'click' && c.tagName !== 'BUTTON' && !c.matches('[role=button]')) return;
+    if(hasCheckBtn(c)) return;                          // 확인 버튼이 있는 문항: 입력·선택만으로는 대기하지 않고, 확인을 눌렀을 때만
+    if(mo){ mo.disconnect(); clearTimeout(moT); }
+    moTarget = c;
+    moRecs = [];
+    mo = new MutationObserver(function(rs){ moRecs = moRecs.concat(rs); });
+    mo.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style'], characterData:true});
+    moT = setTimeout(endWatch, 40);
+  }
+  function endWatch(){
+    if(!mo) return;
+    var recs = moRecs.concat(mo.takeRecords()); mo.disconnect(); mo = null; moRecs = [];
+    var c = moTarget; moTarget = null; if(!c) return;
+    var hit = null;
+    recs.some(function(r){
+      var n = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      for(var k=0; k<3 && n && !hit; k++, n = n.parentElement){
+        var cand = n.matches(WRONG) ? n : n.querySelector(WRONG);
+        if(cand && vis(cand) && !cand.closest('.pk-box') && near(cand, c) && (!CFG.waitSkip || !cand.closest(CFG.waitSkip))) hit = cand;
+      }
+      return !!hit;
+    });
+    if(hit) lock(c, hit);
+  }
+  function lock(c, hit){
+    var ctrls = [c];
+    if(c.type === 'radio') ctrls = $$('input[type=radio]').filter(function(r){ return r.name === c.name; });
+    else if(c.tagName === 'BUTTON' && c.parentElement){
+      var sib = [].filter.call(c.parentElement.children, function(x){ return x.tagName === 'BUTTON' && x.className.split(' ')[0] === c.className.split(' ')[0]; });
+      if(sib.length >= 2 && !/check|확인/.test(c.className + c.textContent)) ctrls = sib;
+    }
+    var was = ctrls.map(function(x){ return x.disabled; });
+    if(was.every(Boolean)) return;                     // 이미 잠긴 문항(예상하기 결과 등)은 대기 없음
+    var k = c.id || c.name || (c.className + '|' + (c.parentElement && c.parentElement.id));
+    wrongN[k] = (wrongN[k] || 0) + 1;
+    var sec = wrongN[k] === 1 ? 10 : (wrongN[k] === 2 ? 20 : 30);
+    ctrls.forEach(function(x){ x.disabled = true; x.classList.add('pk-locked'); });
+    var w = document.createElement('div'); w.className = 'pk-wait';
+    var anchor = (hit === c || hit.tagName === 'INPUT' || hit.tagName === 'SELECT') ? (c.closest('td,label,.qline') || c) : hit;
+    if(anchor.tagName === 'TD') anchor.appendChild(w); else anchor.parentNode.insertBefore(w, anchor.nextSibling);
+    function txt(){ w.textContent = '⏳ ' + sec + '초 동안 힌트를 읽고 다시 생각해 보세요.'; }
+    txt();
+    var iv = setInterval(function(){
+      sec--; if(sec > 0 && !teacher){ txt(); return; }
+      clearInterval(iv); w.remove();
+      ctrls.forEach(function(x, j){ x.classList.remove('pk-locked'); if(!was[j]) x.disabled = false; });
+    }, 1000);
+  }
+  document.addEventListener('change', startWatch, true);
+  document.addEventListener('click', startWatch, true);
+
+  /* ---- 확인 방식 채점: 여러 칸을 모두 고른 뒤 '확인하기' → 틀린 칸만 표시, 모두 맞히면 원래 해설이 열림 ---- */
+  (CFG.batch || []).forEach(function(g, gi){
+    var sels = g.sels.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    if(!sels.length) return;
+    var done = {};
+    function nopt(x){ return [].filter.call(x.options, function(o){ return o.value !== ''; }).length; }
+    var allBin = sels.every(function(x){ return nopt(x) === 2; });
+    sels.forEach(function(x){
+      x.disabled = false; x.removeAttribute('disabled');
+      x.addEventListener('change', function(e){ if(!e.__kreplay) e.stopImmediatePropagation(); }, true);
+    });
+    var anchor = g.after ? $(g.after) : null;
+    var last = sels[sels.length - 1];
+    if(!anchor){
+      var tb = last.closest('table');
+      anchor = tb ? (tb.parentElement.classList.contains('ttable-wrap') ? tb.parentElement : tb) : (last.closest('.qrow') || last);
+    }
+    var wrap = document.createElement('div'); wrap.className = 'kchk-wrap';
+    wrap.innerHTML = '<button type="button" class="kchk" id="kchk' + gi + '">확인하기</button><div class="kfb"></div>';
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    var btn = wrap.querySelector('button'), fb = wrap.querySelector('.kfb');
+    function hintOf(x){
+      var id = g.hints && g.hints[x.id]; var h = id && document.getElementById(id);
+      return h ? h.textContent.trim() : '';
+    }
+    btn.addEventListener('click', function(){
+      var empty = sels.filter(function(x){ return !done[x.id] && !x.value; });
+      if(empty.length){ fb.className = 'kfb info'; fb.textContent = sels.length > 1 ? '모두 고른 뒤에 확인을 눌러 주세요.' : '먼저 하나를 골라 주세요.'; return; }
+      var wrong = [], ok = 0;
+      sels.forEach(function(x){
+        x.classList.remove('kbad', 'kok');
+        if(done[x.id]){ ok++; return; }
+        var acc = [].concat(g.ok[x.id]);
+        if(acc.indexOf(x.value) >= 0) ok++; else wrong.push(x);
+      });
+      if(!wrong.length){
+        sels.forEach(function(x){
+          if(!done[x.id]){
+            done[x.id] = 1;
+            var ev = new Event('change', {bubbles:true}); ev.__kreplay = true; x.dispatchEvent(ev);
+          }
+          x.classList.add('kok');
+          if(nopt(x) > 2 || sels.length === 1) x.classList.add('klock');
+        });
+        fb.className = 'kfb ok'; fb.textContent = '모두 맞혔어요!';
+        btn.style.display = 'none';
+        return;
+      }
+      var txt;
+      if(sels.length === 1){
+        txt = '아쉬워요. 다시 생각해 보세요.';
+      } else if(allBin){
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. 다시 생각해 보세요.';
+      } else {
+        wrong.forEach(function(x){ if(nopt(x) > 2) x.classList.add('kbad'); });
+        sels.forEach(function(x){ if(wrong.indexOf(x) < 0 && nopt(x) > 2){ x.classList.add('kok'); x.classList.add('klock'); } });
+        var nb = wrong.filter(function(x){ return nopt(x) <= 2; }).length;
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. ' + (nb ? '' : '빨간 칸을 ') + '다시 골라 보세요.';
+      }
+      var hs = wrong.map(hintOf).filter(Boolean);
+      if(hs.length) txt += ' 힌트: ' + hs[0];
+      fb.className = 'kfb bad'; fb.textContent = txt;
+    });
+  });
+  (function(){
+    var st = document.createElement('style');
+    st.textContent = '.kchk-wrap{margin:10px 0 4px}.kchk{margin-top:6px;padding:14px 26px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}'+
+      '.kchk:hover{filter:brightness(1.08)}.kfb{margin-top:10px;font-size:19px;font-weight:700;line-height:1.6}.kfb.bad{color:#c2410c}.kfb.ok{color:#15803d}.kfb.info{color:#5a6478}'+
+      'select.kbad{border-color:#d94f4f !important;background:#fdeeee !important}select.kok{border-color:#15a34a !important;background:#eefaf1 !important}select.klock{pointer-events:none}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---- 형성평가 채점 뒤: 틀린 문항 번호만, 풀이는 맞힌 문항 / 두 번째 제출부터 ---- */
+  var MARK_CLS = ['ok','bad','warnmark','okr','badr','grade-ok','grade-bad'];
+  function labelOf(el, f){
+    var q = el.closest(f.q || '.q') || el.closest('.panel') || f.areaEl;
+    var lab = q.querySelector('.qn,.qnum');
+    if(!lab){ var pq = q.parentElement && q.parentElement.closest('.panel,.q'); if(pq){ lab = pq.querySelector('.qn,.qnum'); } }
+    var num = lab ? lab.textContent.replace(/[^0-9]/g,'') : '';
+    var head = '';
+    if(f.sec){
+      var hs = $$(f.sec, f.areaEl).filter(function(h){ return h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING; });
+      var h = hs[hs.length - 1];
+      if(h && !h.querySelector('.qn,.qnum')) head = h.textContent.trim() + ' ';
+    }
+    return {q:q, label: num ? head + num + '번' : head.trim()};
+  }
+  FORMS.forEach(function(f){
+    document.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest(f.btn) || teacher) return;
+      setTimeout(function(){
+        f.areaEl = $(f.area); if(!f.areaEl) return;
+        var badSel = f.bad || 'input.bad,select.bad,textarea.bad,.badr,.grade-bad,.grade-group-note.bad', okSel = f.ok || 'input.ok,select.ok,textarea.ok,.okr,.grade-ok,.grade-group-note.ok';
+        var bads = $$(badSel, f.areaEl), oks = $$(okSel, f.areaEl);
+        if(!bads.length && !oks.length) return;            // 빈칸이 있어 채점하지 않음
+        S.fa[f.key] = (S.fa[f.key] || 0) + 1;
+        var n = S.fa[f.key];
+        var wrongQ = [], labels = [];
+        bads.forEach(function(b){ var L = labelOf(b, f); if(wrongQ.indexOf(L.q) < 0){ wrongQ.push(L.q); if(L.label && labels.indexOf(L.label) < 0) labels.push(L.label); } });
+        S.last[f.key] = !bads.length;
+        // 칸마다 붙은 표시 지우기
+        $$(badSel + ',' + okSel, f.areaEl).forEach(function(x){ MARK_CLS.forEach(function(c){ x.classList.remove(c); }); });
+        $$(f.notes || '.grade-correct-note,.grade-group-note', f.areaEl).forEach(function(x){ x.remove(); });
+        // 풀이
+        if(f.expl) $$(f.expl, f.areaEl).forEach(function(x){
+          var q = x.closest(f.q || '.q'); var wrong = q && wrongQ.some(function(w){ return w === q || w.contains(q) || q.contains(w); });
+          x.style.display = (!wrong || n >= 2) ? '' : 'none';
+        });
+        var m = $(f.msg);
+        if(m){
+          m.innerHTML = bads.length
+            ? '다시 생각해 볼 문항: <b>' + labels.join(', ') + '</b><br>고쳐서 다시 제출해 보세요.' + (f.expl ? (n >= 2 ? ' 틀린 문항의 풀이도 열었어요.' : ' 맞힌 문항은 풀이를 볼 수 있어요.') : '')
+            : '🎉 모두 맞았어요!' + (f.expl ? ' 문항 아래 풀이를 확인해 보세요.' : '');
+        }
+        save();
+      }, 0);
+    });
+  });
+
+  /* ---- 교사 코드 ---- */
+  function teacherOpen(){
+    if(teacher) return; teacher = true;
+    document.body.classList.add('pk-teacher');
+    var skip = CFG.panels ? $$(CFG.panels) : [];
+    $$('.hidden').forEach(function(e){ if(skip.indexOf(e) < 0) e.classList.remove('hidden'); });
+    $$('[style*="display:none"],[style*="display: none"]').forEach(function(e){
+      if(/(Box|box|Wrap|Reveal|reveal)$/.test(e.id || '') || e.matches(CFG.teacherShow || '_')) e.style.display = 'block'; });
+    $$('select:disabled,input:disabled,button:disabled,textarea:disabled').forEach(function(e){ e.disabled = false; e.classList.remove('pk-locked'); });
+    $$('.pk-wait').forEach(function(e){ e.remove(); });
+    new MutationObserver(function(){ $$('button:disabled').forEach(function(e){ if(e.textContent.indexOf('제출') < 0) e.disabled = false; }); })
+      .observe(document.body, {subtree:true, childList:true});
+    if(CFG.teacher) try{ CFG.teacher(); }catch(e){}
+    cRender(); render();
+  }
+  window.PK_TEACHER = teacherOpen;
+  function placeTeacher(){
+    if(CFG.tcodeSel){
+      document.addEventListener('input', function(e){
+        if(e.target && e.target.matches && e.target.matches(CFG.tcodeSel) && e.target.value.trim() === TEACHER_CODE) setTimeout(teacherOpen, 0);
+      }, true);
+      return;
+    }
+    var foot = null;
+    $$('div,footer').forEach(function(e){ if(!foot && e.children.length === 0 && /제작: 교사 이수진/.test(e.textContent)) foot = e; });
+    if(!foot) return;
+    var inp = document.createElement('input'); inp.type = 'password'; inp.className = 'pk-tcode'; inp.placeholder = '교사 코드'; inp.setAttribute('aria-label','교사 코드');
+    foot.appendChild(inp);
+    inp.addEventListener('input', function(){
+      if(inp.value.trim() === TEACHER_CODE){ inp.value = ''; teacherOpen();
+        if(!foot.querySelector('.pk-tmsg')){ var m = document.createElement('span'); m.className = 'pk-tmsg'; m.textContent = '교사 모드: 잠긴 활동을 모두 열었습니다.'; foot.appendChild(m); } }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var r = e.target.closest && e.target.closest('[data-pkre]');
+    if(r){ sendErr = false; clearTimeout(retryT); S.dirty = true; send(); }
+  });
+  (CFG.flagsOn || []).forEach(function(f){ K.on(f[0], f[1] || 'click', f[2]); });
+  if(CFG.init) try{ CFG.init(K); }catch(e){}
+  // 개인정보 안내 문장 지우기
+  $$('.privacy-note,.pnote').forEach(function(e){
+    var parts = e.innerHTML.split(/<br\s*\/?>/i).filter(function(x){ return !/제출한 내용은|이름 대신 번호/.test(x); });
+    if(!parts.join('').trim()) e.remove(); else e.innerHTML = parts.join('<br>');
+  });
+  /* ---- 개념기반 구성: 핵심 질문 · 탭별 질문 · 생각 정리 · 핵심 질문 답하기 · 전이 문항 ---- */
+  var CC = CFG.concept || null, cLock = {}, cWrong = {}, cLast = {}, cTimer = null, BL = {}, finEl = null;
+  var NUMS = '①②③④⑤⑥';
+  function place(el, m){
+    var ref;
+    if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(el, ref);
+    else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(el, ref.nextSibling);
+    else if(m.append && (ref = $(m.append))) ref.appendChild(el);
+    else return false;
+    return true;
+  }
+  function bindVal(st){
+    var e = st.bind && $(st.bind); if(!e || e.value === st.val) return;
+    if(e.tagName === 'SELECT' && ![].some.call(e.options, function(o){ return o.value === st.val; })) e.add(new Option(st.val, st.val));
+    e.value = st.val; fire(e);
+  }
+  function stepsHtml(bid){
+    var b = BL[bid], d = S.cc[bid] || 0, out = '';
+    b.steps.forEach(function(st, i){
+      if(!teacher && i > d) return;
+      var k = bid + ':' + i, num = b.steps.length > 1 ? NUMS.charAt(i) + ' ' : '';
+      out += '<div class="pk-st"><div class="pk-sq">' + num + st.q + '</div>';
+      if(i < d){
+        var okO = st.opts.filter(function(o){ return o.ok; })[0];
+        out += '<div class="pk-o done">✓ ' + okO.t + '</div>';
+        bindVal(st);
+      } else {
+        var secs = Math.ceil(((cLock[k] || 0) - Date.now()) / 1000), lk = secs > 0 && !teacher;
+        st.opts.forEach(function(o, j){
+          out += '<button type="button" class="pk-o' + (cLast[k] === j ? ' sel' : '') + '" data-b="' + bid + '" data-s="' + i + '" data-o="' + j + '"' + (lk ? ' disabled' : '') + '>' + o.t + '</button>';
+        });
+        if(cLast[k] !== undefined) out += '<div class="pk-hint">' + st.opts[cLast[k]].why + (lk ? '<br>⏳ ' + secs + '초 동안 힌트를 읽고 다시 생각해 보세요.' : '') + '</div>';
+      }
+      out += '</div>';
+    });
+    return out;
+  }
+  function thinkHtml(b){
+    if(b.when){
+      try{ if(b.when() && !S.flags[b.flag]) K.setFlag(b.flag); }catch(e){}
+      return S.flags[b.flag] ? '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + (b.sumTitle || '내가 정리한 생각') + '</span><br>' + b.sentence + '</div>' : '';
+    }
+    var h = '<div class="pk-ch">🧩 ' + (b.title || '생각 정리') + ' <small>' + (b.sub || '한 단계씩 골라 보세요') + '</small></div>' + stepsHtml(b.id);
+    if((S.cc[b.id] || 0) >= b.steps.length) h += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ 내가 정리한 생각</span><br>' + b.sentence + '</div>';
+    return h;
+  }
+  function keyReport(txt){
+    var F = CC.final.essay, hit = F.keys.filter(function(k){ return k[1].test(txt); });
+    return { hit: hit, all: F.keys };
+  }
+  function finalRender(){
+    var F = CC.final; if(!finEl) return;
+    var col = '';
+    F.collect.forEach(function(c){
+      var b = BL[c.think];
+      if(c.hide && !teacher) return;
+      if(S.flags[b.flag] || teacher) col += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + c.name + '</span>' + ((c.hide && !teacher) ? ' 완료' : '<br>' + b.sentence) + '</div>';
+      else col += '<div class="pk-sent no"><b>○ ' + c.name + '</b> 아직 완료하지 않았어요. <button type="button" class="pk-go" data-go="' + c.go + '">이 탭으로 가기</button></div>';
+    });
+    finEl.querySelector('[data-r=col]').innerHTML = col;
+    finEl.querySelector('[data-r=fs]').innerHTML = stepsHtml('fs');
+    var fsDone = (S.cc.fs || 0) >= BL.fs.steps.length;
+    finEl.querySelector('[data-r=essay]').style.display = (fsDone || teacher) ? '' : 'none';
+    var eo = !!S.flags.essayOk, efb = '';
+    if(eo){
+      var txt = (S.ext.essay || ''), r = keyReport(txt);
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; });
+      efb = '<div class="pk-keys"><b>✓ 내 글에 들어 있는 핵심</b><br>' + (r.hit.length ? r.hit.map(function(k){ return k[0]; }).join(' · ') : '없어요') +
+        (miss.length ? '<br><b style="color:#c2410c">○ 빠진 핵심</b><br><span style="color:#c2410c">' + miss.map(function(k){ return k[0]; }).join(' · ') + '</span> <small>— 글에 보태 쓰면 더 좋아요.</small>' : '<br><b style="color:#15803d">빠진 핵심이 없어요!</b>') +
+        '<br><small>컴퓨터가 단어를 찾아본 결과라 정확하지 않을 수 있어요. 아래 모범 답안과 비교해 보세요.</small></div>' +
+        '<div class="pk-sent"><b>📌 모범 답안</b><br>' + F.essay.model + '</div>';
+    }
+    finEl.querySelector('[data-r=efb]').innerHTML = efb;
+    if(F.transfer){
+      var trShow = eo || teacher;
+      finEl.querySelector('[data-r=trwrap]').style.display = trShow ? '' : 'none';
+      finEl.querySelector('[data-r=tr]').innerHTML = trShow ? stepsHtml('tr') : '';
+      var trDone = (S.cc.tr || 0) >= 1;
+      finEl.querySelector('[data-r=trok]').innerHTML = trDone ? '<div class="pk-sent"><b>✓ 전이 문항 정답</b><br>' + (F.transfer.done || '') + '</div>' : '';
+    }
+  }
+  function cRender(){
+    if(!CC) return;
+    CC.thinks.forEach(function(b){ var el = $('.pk-c[data-id="' + b.id + '"]'); if(el){ var h = thinkHtml(b); if(el.innerHTML !== h) el.innerHTML = h; } });
+    finalRender();
+    var lockedNow = Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); });
+    if(lockedNow && !cTimer){ cTimer = setInterval(function(){ cRender(); if(!Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); })){ clearInterval(cTimer); cTimer = null; } }, 1000); }
+  }
+  function buildConcept(){
+    if(!CC) return;
+    var cs = document.createElement('style');
+    cs.textContent =
+      '.pk-core{border:2px solid #2d4ea2;border-left-width:8px;background:#f3f6ff;border-radius:14px;padding:14px 18px;margin:18px 0;font-size:20px;line-height:1.75;color:#16202f}'+
+      '.pk-core .k{font-weight:900;color:#2d4ea2}'+
+      '.pk-cq{border-left:6px solid #2d4ea2;background:#f3f6ff;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:20px;font-weight:700;color:#16202f}'+
+      '.pk-cq b{color:#2d4ea2}'+
+      '.pk-c{background:#fff;border:2px solid #d3dbe6;border-radius:16px;padding:16px 18px;margin:18px 0;font-size:19px;line-height:1.7;color:#16202f}'+
+      '.pk-c:empty{display:none}'+
+      '.pk-ch{font-size:21px;font-weight:900;margin-bottom:8px}.pk-ch small{font-size:16px;font-weight:700;color:#6b7a90;margin-left:6px}'+
+      '.pk-sq{font-weight:800;margin:10px 0 4px}'+
+      '.pk-o{display:block;width:100%;text-align:left;padding:11px 14px;margin:7px 0;border:2px solid #d3dbe6;border-radius:12px;background:#fff;font:inherit;font-size:19px;color:#16202f;cursor:pointer;line-height:1.55}'+
+      '.pk-o:hover:not(:disabled):not(.done){border-color:#2d4ea2;background:#f3f6ff}'+
+      '.pk-o.sel{border-color:#d9670f;background:#fff7ed}'+
+      '.pk-o.done{background:#e7f7ee;border-color:#15a34a;color:#15803d;font-weight:700;cursor:default}'+
+      '.pk-o:disabled{opacity:.55;cursor:not-allowed}'+
+      '.pk-hint{margin:6px 0;padding:9px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-weight:700;font-size:18px}'+
+      '.pk-sent{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#e7f7ee;border:2px solid #15a34a;color:#14532d;font-size:19px}'+
+      '.pk-sent.pk-mine{background:#f4efff;border-color:#7c5cc4;color:#3b2a7a}'+
+      '.pk-tag{display:inline-block;margin-bottom:8px;padding:4px 14px;border-radius:999px;background:#7c5cc4;color:#fff;font-weight:800;font-size:17px}'+
+      '.pk-sent.no{background:#f4f5f8;border:2px dashed #c9d1e6;color:#5a6478}'+
+      '.pk-go{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #2d4ea2;background:#fff;color:#2d4ea2;font:inherit;font-size:16px;font-weight:800;cursor:pointer}'+
+      '.pk-fq{padding:10px 14px;border-radius:12px;background:#f3f6ff;border:2px solid #2d4ea2;margin:6px 0 10px;font-size:20px}'+
+      '.pk-essay textarea{display:block;width:100%;min-height:110px;box-sizing:border-box;margin:8px 0;padding:10px 12px;border:2px solid #d3dbe6;border-radius:12px;font:inherit;font-size:19px;line-height:1.6;resize:vertical}'+
+      '.pk-ebtn{padding:9px 20px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}'+
+      '.pk-emsg{margin:6px 0;color:#c2412a;font-weight:800;font-size:18px}'+
+      '.pk-keys{margin:10px 0;padding:10px 14px;border-radius:12px;background:#f4f5f8;font-size:18px}.pk-keys small{color:#6b7a90}';
+    document.head.appendChild(cs);
+    // 핵심 질문 박스
+    if(CC.core){
+      var core = document.createElement('div'); core.className = 'pk-core'; core.id = 'pkCore';
+      core.innerHTML = '<span class="k">핵심 개념</span> ' + CC.core.concepts + '<br><span class="k">핵심 질문</span> ' + CC.core.q;
+      place(core, CC.core.mount || {after:'.story'});
+    }
+    // 탭별 개념적 질문
+    (CC.cq || []).forEach(function(c){
+      var t = $(c.sel); if(!t) return;
+      var d = document.createElement('div'); d.className = 'pk-cq'; d.innerHTML = '🔎 <b>이 탭의 질문</b> · ' + c.text;
+      t.insertBefore(d, t.firstChild);
+    });
+    // 생각 정리
+    (CC.thinks || []).forEach(function(b){
+      BL[b.id] = b;
+      var el = document.createElement('div'); el.className = 'pk-c'; el.setAttribute('data-id', b.id);
+      place(el, b.mount);
+    });
+    // 핵심 질문 답하기
+    if(CC.final){
+      var F = CC.final;
+      BL.fs = {id:'fs', steps:F.steps, flag:'fsOk'};
+      if(F.transfer) BL.tr = {id:'tr', steps:[F.transfer], flag:'transferOk'};
+      finEl = document.createElement('div'); finEl.className = 'pk-c'; finEl.id = 'pkFinal';
+      finEl.innerHTML = '<div class="pk-ch">🎯 ' + (F.title || '핵심 질문에 답하기') + '</div>' +
+        '<div class="pk-fq"><b>핵심 질문</b> ' + CC.core.q + '</div>' +
+        '<div data-r="col"></div><div data-r="fs"></div>' +
+        '<div class="pk-essay" data-r="essay" style="display:none"><div class="pk-sq">' + (CC.final.essay.q || '이제 핵심 질문의 답을 직접 써 보세요.') + '</div>' +
+        (CC.final.essay.hint === '' ? '' : '<div>' + (CC.final.essay.hint || '위에서 정리한 문장을 이음말(<b>그래서, 따라서, ~므로, ~면</b>)로 이어 쓰면 돼요.') + '</div>') +
+        '<textarea id="coreEssay" placeholder="' + (CC.final.essay.ph || '이음말을 넣어 이어 써 보세요.') + '"></textarea>' +
+        '<button type="button" class="pk-ebtn" id="pkEssayBtn">확인하기</button><div class="pk-emsg" data-r="emsg"></div><div data-r="efb"></div></div>' +
+        '<div data-r="trwrap" style="display:none"><div class="pk-ch" style="margin-top:14px">🚀 새로운 상황에 적용하기</div><div data-r="tr"></div><div data-r="trok"></div></div>';
+      place(finEl, F.mount);
+    }
+    BL.fs && (BL.fs.onDone = function(){ K.setFlag('fsOk'); });
+    CC.thinks.forEach(function(b){ b.onDone = function(){ K.setFlag(b.flag); }; });
+    if(BL.tr) BL.tr.onDone = function(){ K.setFlag('transferOk'); S.ext.tr = '정답 (' + ((cWrong['tr:0'] || 0) + 1) + '번째 시도)'; S.dirty = true; };
+    document.addEventListener('click', function(e){
+      var t = e.target; if(!t.closest) return;
+      var g = t.closest('[data-go]'); if(g){ var tb = $(g.getAttribute('data-go')); if(tb) tb.click(); return; }
+      if(t.closest('#pkEssayBtn')){ essayCheck(); return; }
+      var o = t.closest('.pk-o[data-b]'); if(!o || o.disabled) return;
+      var bid = o.getAttribute('data-b'), s = +o.getAttribute('data-s'), j = +o.getAttribute('data-o');
+      var b = BL[bid], st = b.steps[s], opt = st.opts[j], k = bid + ':' + s;
+      if(opt.ok){
+        delete cLast[k]; delete cLock[k];
+        S.cc[bid] = Math.max(S.cc[bid] || 0, s + 1);
+        if(st.bind) bindVal(st);
+        if(S.cc[bid] >= b.steps.length && b.onDone) b.onDone();
+        S.dirty = true; save();
+      } else {
+        cWrong[k] = (cWrong[k] || 0) + 1; cLast[k] = j;
+        var sec = cWrong[k] === 1 ? 10 : (cWrong[k] === 2 ? 20 : 30);
+        if(!teacher) cLock[k] = Date.now() + sec * 1000;
+      }
+      cRender(); tick();
+    });
+  }
+  function essayCheck(){
+    var ta = $('#coreEssay'), m = finEl.querySelector('[data-r=emsg]'), txt = (ta.value || '').trim();
+    var conn = /그래서|따라서|그러므로|므로|니까|하면|이면|라면|때문/.test(txt);
+    if(txt.length < CC.final.essay.min){ m.textContent = CC.final.essay.min + '자 이상 써 보세요.'; return; }
+    if(!conn && !CC.final.essay.noConn){ m.textContent = '이음말(그래서, 따라서, ~므로, ~면)을 넣어 이어 써 보세요.'; return; }
+    var r = keyReport(txt), need = CC.final.essay.need || 2;
+    if(r.hit.length < need){
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; }).map(function(k){ return k[0]; });
+      m.textContent = '핵심이 조금 부족해요. 빠진 것: ' + miss.join(', ') + ' — 보태서 다시 써 보세요.'; return;
+    }
+    m.textContent = '';
+    S.ext.essay = txt; S.ext.keys = r.hit.length + '/' + r.all.length + ' (' + r.hit.map(function(k){ return k[0]; }).join(', ') + ')';
+    K.setFlag('essayOk'); S.dirty = true; save(); cRender(); tick();
+  }
+
+  if(!CFG.plainTabs) (function(){ var s = document.createElement('style'); s.textContent = '.mtab .md,.tabbtn .md,.tab .md{display:none!important}.mtab,.tabbtn,.tab{display:flex!important;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;align-self:stretch;min-height:78px;padding-top:12px!important;padding-bottom:12px!important}.mtab .mt,.tabbtn .mt,.tab .mt{margin-top:2px!important;line-height:1.3}.tabnav,.tabs,#tabs{align-items:stretch}'; document.head.appendChild(s); })();
+  fixNext(); buildConcept(); mountBoxes(); placeId(); placeTeacher(); render();
+  if(CFG.tabsRoot && $(CFG.tabsRoot)) new MutationObserver(function(){ render(); }).observe($(CFG.tabsRoot), {childList:true, subtree:true});
+  setInterval(tick, 1200);
+})();
+</script>
+</body>
+</html>

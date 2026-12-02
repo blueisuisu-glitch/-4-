@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>질량은 변할까? — 아레스 4 프로젝트</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --line:#d3dbe6; --line2:#e2e8f0;
+    --ink:#16202f; --dim:#5a6478; --faint:#94a0b4;
+    --accent:#15a34a; --accent-bg:#e7f7ee; --accent-line:#a7e0be;
+    --warn:#d9670f; --warn-bg:#fdf0e4; --warn-line:#f2c79a;
+    --bad:#d63c33; --bad-bg:#fdeceb; --bad-line:#f2b3ae;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI','Malgun Gothic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1120px;margin:0 auto;padding:26px 20px 70px}
+
+  header{margin-bottom:22px}
+  .eyebrow{font-size:20px;letter-spacing:.2em;color:var(--warn);
+    text-transform:uppercase;font-weight:800;margin-bottom:10px}
+  h1{font-size:42px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+
+  .story{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);
+    border-radius:0 16px 16px 0;padding:20px 24px;margin-bottom:22px;font-size:23px;line-height:1.65;color:var(--ink)}
+  .story b{color:var(--warn)}
+
+  .idbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .idbar label{font-size:20px;font-weight:700;color:var(--dim);white-space:nowrap}
+  .idbar select, .idbar input[type=text]{
+    background:#f8fafc;border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    font-family:inherit;font-size:22px;padding:11px 14px;outline:none}
+  .idbar select{width:120px}
+  .idbar input[type=text]{width:110px}
+
+  .tabnav{display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+  .tabbtn{flex:1;min-width:200px;padding:16px 14px;border:none;background:transparent;cursor:pointer;
+    font-family:inherit;font-size:19px;font-weight:700;color:var(--faint);border-bottom:4px solid transparent;
+    margin-bottom:-2px;transition:.15s;text-align:center}
+  .tabbtn:hover{color:var(--dim)}
+  .tabbtn.on{color:var(--warn);border-bottom-color:var(--warn)}
+  .tabpanel{display:none}
+  .tabpanel.show{display:block}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:26px 28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(20,30,50,.05)}
+  h2{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:16px}
+  h2.big{font-size:23px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:800;margin-bottom:14px}
+  .qnum{color:var(--warn);font-weight:800;margin-right:6px}
+
+  .note{margin-top:0;padding:18px 20px;background:#f8fafc;
+    border-left:4px solid var(--warn);border-radius:0 12px 12px 0;
+    font-size:18px;line-height:1.65;color:var(--ink)}
+
+  .ttable-wrap{overflow-x:auto;margin-top:16px}
+  table.rt{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}
+  table.rt th{background:#f8fafc;color:var(--dim);font-weight:700;font-size:14px;
+    padding:12px 8px;border:1px solid var(--line);text-align:center}
+  table.rt td{border:1px solid var(--line2);padding:8px;text-align:center;vertical-align:middle}
+  table.rt td.rowlbl{background:#f8fafc;font-weight:700;color:var(--dim);white-space:nowrap;padding:12px 10px}
+  table.rt input[type=text], table.rt input[type=number]{width:100%;min-width:80px;border:1.5px solid var(--line);
+    border-radius:8px;padding:9px 6px;font-family:inherit;font-size:16px;text-align:center;color:var(--ink);background:#fff}
+  table.rt input:focus{outline:none;border-color:var(--warn);background:var(--warn-bg)}
+  table.rt .unit{color:var(--faint);font-size:14px;margin-left:2px}
+  table.rt select{width:100%;min-width:140px;border:1.5px solid var(--warn-line);border-radius:8px;
+    padding:9px 6px;font-family:inherit;font-size:18px;text-align:center;color:var(--ink);background:#fff}
+  table.rt select:focus{outline:none;border-color:var(--warn);background:var(--warn-bg)}
+  select option[value=""]{color:#999}
+  select option:not([value=""]){color:var(--ink)}
+
+  .q{margin-bottom:22px}
+  .q:last-child{margin-bottom:0}
+  .q label{display:block;font-size:20px;font-weight:700;margin-bottom:12px;line-height:1.5}
+  .qrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+  .qrow select{background:#f8fafc;border:2px solid var(--warn-line);color:var(--ink);border-radius:10px;
+    padding:10px 14px;font-family:inherit;font-size:18px}
+  textarea{width:100%;background:#f8fafc;border:2px solid var(--line);color:var(--ink);border-radius:12px;
+    padding:14px;font-family:inherit;font-size:18px;line-height:1.55;outline:none;resize:vertical;min-height:70px}
+  textarea:focus{border-color:var(--warn);background:#fff}
+
+  .blanksent{font-size:19px;line-height:2.4;background:#f8fafc;border-radius:12px;padding:16px 18px}
+  .blank{display:inline-block;background:#fff;border:2px solid var(--warn-line);border-radius:8px;
+    padding:6px 10px;font-family:inherit;font-size:17px;color:var(--ink);margin:0 2px}
+  .blank.wide{min-width:180px}
+
+  .ctrl-list{display:flex;flex-direction:column;gap:10px;background:#f8fafc;border-radius:12px;padding:14px 16px}
+  .ctrl-list label{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;color:var(--ink);
+    margin-bottom:0;cursor:pointer}
+  .ctrl-list input[type=checkbox]{width:20px;height:20px;accent-color:var(--warn);cursor:pointer;flex-shrink:0}
+
+  .lawword-reason{color:var(--accent);font-weight:800}
+  .lawword-def{color:#2563c9;font-weight:800}
+  .emph-red{color:var(--bad);font-weight:800}
+  .emph-blue{color:#2563c9;font-weight:800}
+  .blankline{font-size:19px;line-height:2;color:var(--ink);background:#f8fafc;border:1px solid var(--line);
+    border-radius:12px;padding:16px 18px}
+  .blankinput{width:120px;padding:8px 10px;margin:0 3px;border:2px solid var(--warn-line);border-radius:9px;
+    background:#fff;color:var(--warn);font-family:inherit;font-size:17px;font-weight:800;text-align:center;vertical-align:middle}
+  .blankinput:focus{outline:none;border-color:var(--warn);background:var(--warn-bg)}
+  .readbox{background:#eef4ff;border:1.5px solid #b9d3f5;border-radius:14px;padding:18px 20px;
+    margin-bottom:16px;font-size:17px;line-height:1.65;color:var(--ink)}
+  .readbox .rb-tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.04em;
+    color:#2563c9;background:#dbe8ff;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+
+  .done-btn{width:100%;margin-top:4px;padding:20px;border-radius:16px;border:none;background:var(--accent);color:#fff;
+    font-weight:800;font-size:23px;cursor:pointer;font-family:inherit;box-shadow:0 2px 5px rgba(21,163,74,.22)}
+  .done-btn:hover{filter:brightness(1.06)}
+  .done-btn:disabled{opacity:.5;cursor:not-allowed}
+  .tab-next{display:inline-block;margin-top:18px;padding:14px 22px;border-radius:12px;border:none;
+    background:var(--warn);color:#fff;font-weight:800;font-size:19px;cursor:pointer;font-family:inherit}
+  .status{margin-top:14px;padding:14px 18px;border-radius:12px;font-size:18px;font-weight:700;
+    text-align:center;display:none}
+  .status.show{display:block}
+  .status.ok{background:var(--accent-bg);color:#0f5c30;border:1px solid var(--accent-line)}
+  .status.err{background:var(--bad-bg);color:#a12a22;border:1px solid var(--bad-line)}
+
+  .grade-ok{border-color:var(--accent) !important;background:var(--accent-bg) !important}
+  .grade-bad{border-color:var(--bad) !important;background:var(--bad-bg) !important}
+  .grade-correct-note{font-size:13px;color:var(--bad);margin-top:4px;text-align:left}
+  .grade-review-note{font-size:13px;color:var(--dim);margin-top:4px;text-align:left;font-style:italic}
+  .grade-group-note{font-size:13px;margin-top:8px;text-align:left}
+  .grade-group-note.ok{color:var(--accent);font-weight:700}
+  .grade-group-note.bad{color:var(--bad);font-weight:700}
+  .grade-summary{background:#fff;border:2px solid var(--line);
+    border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:18px;font-weight:700;
+    text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.08);display:none}
+  .grade-summary.show{display:block}
+  .grade-summary .sub{display:block;font-size:14px;font-weight:400;color:var(--dim);margin-top:4px}
+
+  .tabbtn .mn{font-size:16px;font-weight:900;color:var(--warn)}
+  .tabbtn .mt{font-size:21px;font-weight:800;margin-top:2px;line-height:1.3}
+  .tabnav{border-bottom:none;gap:10px}
+  .tabbtn{border:2px solid #d3dbe6;border-radius:14px;background:#fff;margin-bottom:0;border-bottom:2px solid #d3dbe6;min-height:84px}
+  .tabbtn.on{color:var(--warn);border-color:var(--warn);background:#fdf0e4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">아레스 4 프로젝트</div>
+    <h1>기체가 발생하거나 앙금이 생겨도 질량은 변할까?</h1>
+  </header>
+
+  <div class="story">
+    화성 기지에서는 토양 속 <b>탄산칼슘</b>을 분리하거나, 폐수 속 물질을 <b>앙금으로 가라앉혀</b> 걸러내는
+    작업이 자주 필요하다. 그런데 반응이 일어나 기체가 빠져나가거나 뿌연 앙금이 생기면, 마치 물질의
+    질량이 사라지거나 새로 생긴 것처럼 보인다. <b>정말 질량이 변할까?</b> 두 가지 반응으로 직접 확인해보자.
+  </div>
+
+  <div class="idbar">
+    <label for="classNum">반</label>
+    <select id="classNum">
+      <option value="">선택</option>
+      <option value="1">1반</option>
+      <option value="2">2반</option>
+      <option value="3">3반</option>
+      <option value="4">4반</option>
+    </select>
+    <label for="sid">번호</label>
+    <input type="text" id="sid" placeholder="예: 15" inputmode="numeric" autocomplete="off">
+  </div>
+
+  <div class="tabnav" id="tabnav">
+    <button class="tabbtn on" id="mtab1" data-tab="tab2" type="button"><div class="mn">1</div><div class="mt">기체 발생 반응</div></button>
+    <button class="tabbtn" id="mtab2" data-tab="tab3" type="button"><div class="mn">2</div><div class="mt">앙금 생성 반응</div></button>
+  </div>
+
+  <div class="tabpanel show" id="tab2">
+    <div class="panel">
+      <h2 class="big">탐구 문제</h2>
+      <div class="note">
+        기체가 발생하는 반응에서, 반응 용기의 입구를 막았는지 여부에 따라 측정되는 질량은 달라질까?
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">가설 세우기</h2>
+      <div class="q">
+        <label><span class="qnum">1.</span> 위 탐구 문제에 대한 나의 가설을 세워보세요.</label>
+        <textarea id="hypothesis" placeholder="~라면, ~할 것이다 형식으로 써보세요"></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">변인 설정</h2>
+      <div class="q">
+        <div class="note" style="margin-bottom:12px">
+          <b>조작변인</b>이란, 원인이 되는 조건을 알아보기 위해 실험자가 일부러 다르게 설정하는 값이에요.
+        </div>
+        <label><span class="qnum">2.</span> 이번 실험(탐구 A·B)에서 조작변인은 무엇인가요?</label>
+        <div class="qrow">
+          <select id="varManip">
+            <option value="">선택하세요</option>
+            <option value="seal">반응 용기의 입구를 막았는지 여부(개방/밀폐)</option>
+            <option value="amount">탄산칼슘의 양</option>
+            <option value="conc">염산의 농도</option>
+          </select>
+        </div>
+      </div>
+      <div class="q">
+        <div class="note" style="margin-bottom:12px">
+          <b>종속변인</b>이란, 조작변인에 따라 결과적으로 달라지는 값, 즉 우리가 측정해서 확인하는 값이에요.
+        </div>
+        <label><span class="qnum">3.</span> 이번 실험에서 종속변인은 무엇인가요?</label>
+        <div class="qrow">
+          <select id="varDep">
+            <option value="">선택하세요</option>
+            <option value="mass">반응 전·후의 질량</option>
+            <option value="speed">기체가 발생하는 속도</option>
+            <option value="color">용액의 색깔 변화</option>
+          </select>
+        </div>
+      </div>
+      <div class="q">
+        <div class="note" style="margin-bottom:12px">
+          <b>통제변인</b>이란, 조작변인과 종속변인을 뺀 나머지 조건들 중, 결과에 영향을 주지 않도록
+          처음부터 끝까지 똑같이 맞춰야 하는 값들이에요.
+        </div>
+        <label><span class="qnum">4.</span> 이번 실험에서 통제변인이 될 수 있는 것을 모두 고르세요.</label>
+        <div class="ctrl-list">
+          <label><input type="checkbox" id="ctrlG_amount"> 탄산칼슘의 양</label>
+          <label><input type="checkbox" id="ctrlG_conc"> 염산의 농도</label>
+          <label><input type="checkbox" id="ctrlG_volume"> 염산의 양</label>
+          <label><input type="checkbox" id="ctrlG_seal"> 삼각플라스크 입구를 막았는지 여부</label>
+          <label><input type="checkbox" id="ctrlG_temp"> 실험실의 온도</label>
+          <label><input type="checkbox" id="ctrlG_flask"> 삼각플라스크의 크기</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">탐구 과정</h2>
+      <div class="note" style="line-height:2">
+        <b>탐구 A (입구를 막지 않음)</b><br>
+        <span class="qnum">1.</span> 작은 비커에 탄산칼슘 2g을 담는다.<br>
+        <span class="qnum">2.</span> 묽은 염산을 넣은 삼각플라스크와 탄산칼슘 비커를 함께 전자저울에 올려 질량을 측정한다.<br>
+        <span class="qnum">3.</span> 탄산칼슘을 삼각플라스크에 넣고 반응을 관찰한 뒤, 질량을 측정한다.<br><br>
+        <b>탐구 B (풍선으로 입구를 막음)</b><br>
+        <span class="qnum">1.</span> 풍선에 탄산칼슘 2g을 넣은 뒤, 그 풍선을 염산이 든 삼각플라스크 입구에 씌운다.<br>
+        <span class="qnum">2.</span> 풍선을 씌운 채로 전자저울에 올려 질량을 측정한다.<br>
+        <span class="qnum">3.</span> 풍선을 들어 올려 안에 있던 탄산칼슘을 염산에 넣고 반응을 관찰한 뒤, 질량을 측정한다.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">탐구 결과</h2>
+      <div class="ttable-wrap">
+        <table class="rt">
+          <thead>
+            <tr><th></th><th>반응 전 질량</th><th>반응 후 질량</th><th>질량 차이</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="rowlbl">탐구 A<br><span style="font-weight:400;font-size:13px">(입구를 막지 않음)</span></td>
+              <td><input type="number" step="0.1" id="gA_before"><span class="unit">g</span></td>
+              <td><input type="number" step="0.1" id="gA_after"><span class="unit">g</span></td>
+              <td><input type="text" id="gA_diff"></td>
+            </tr>
+            <tr>
+              <td class="rowlbl">탐구 B<br><span style="font-weight:400;font-size:13px">(풍선으로 막음)</span></td>
+              <td><input type="number" step="0.1" id="gB_before"><span class="unit">g</span></td>
+              <td><input type="number" step="0.1" id="gB_after"><span class="unit">g</span></td>
+              <td><input type="text" id="gB_diff"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">결과 해석</h2>
+
+      <div class="q">
+        <label><span class="qnum">1.</span> 탐구 A와 탐구 B에서 반응 전후 질량에 차이가 나는 이유는 무엇인가요?</label>
+        <textarea id="gA_reason" placeholder="이유를 서술하세요"></textarea>
+      </div>
+
+      <div class="q">
+        <label><span class="qnum">2.</span> 탐구 A와 탐구 B 중 질량 차이가 더 크게 나타난 쪽은 어디인가요? 그 이유는 무엇인가요?</label>
+        <div class="qrow">
+          <select id="gBigger">
+            <option value="">선택하세요</option>
+            <option value="A">탐구 A(입구를 막지 않음)</option>
+            <option value="B">탐구 B(풍선으로 막음)</option>
+          </select>
+        </div>
+        <textarea id="gBigger_reason" placeholder="이유를 서술하세요"></textarea>
+      </div>
+
+      <div class="q">
+        <label><span class="qnum">3.</span> 예상하기 — 삼각플라스크 입구를 완전히 밀폐했다면, 반응 전·후 질량은 어떨까요?</label>
+        <div class="qrow">
+          <select id="gPredict">
+            <option value="">선택하세요</option>
+            <option value="same">반응 전후 질량이 같을 것이다</option>
+            <option value="diff">반응 전후 질량이 다를 것이다</option>
+          </select>
+        </div>
+        <textarea id="gPredict_reason" placeholder="그렇게 예상한 이유를 서술하세요"></textarea>
+      </div>
+      <div class="grade-summary" id="gradeSummary1">
+        <span id="gradeSummary1Main"></span>
+        <span class="sub">채점은 객관식(선택·체크박스·빈칸) 문항만 자동으로 확인해요. 서술형과 측정값은 선생님이 따로 확인할게요.</span>
+      </div>
+      <button class="done-btn" id="submit1Btn">1차 제출하기</button>
+      <div class="status" id="submit1Status"></div>
+      <button type="button" class="tab-next" id="toTab3Btn">다음 탭으로 →</button>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab3">
+    <div class="panel">
+      <h2 class="big">탐구 문제</h2>
+      <div class="note">
+        탄산 나트륨 수용액과 염화 칼슘 수용액이 반응해 뿌연 앙금이 생겨도, 반응 전·후 물질의 총 질량은 같을까?
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">가설 세우기</h2>
+      <div class="q">
+        <label><span class="qnum">1.</span> 위 탐구 문제에 대한 나의 가설을 세워보세요.</label>
+        <textarea id="hypothesis2" placeholder="~라면, ~할 것이다 형식으로 써보세요"></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">변인 설정</h2>
+      <div class="q">
+        <label><span class="qnum">2.</span> 이번 실험에서 조작변인은 무엇인가요?</label>
+        <div class="qrow">
+          <select id="varManip2">
+            <option value="">선택하세요</option>
+            <option value="mix">두 수용액을 섞었는지 여부(반응 전/후)</option>
+            <option value="temp">수용액의 온도</option>
+            <option value="conc">수용액의 농도</option>
+          </select>
+        </div>
+      </div>
+      <div class="q">
+        <label><span class="qnum">3.</span> 이번 실험에서 종속변인은 무엇인가요?</label>
+        <div class="qrow">
+          <select id="varDep2">
+            <option value="">선택하세요</option>
+            <option value="mass">반응 전·후의 총 질량</option>
+            <option value="color">앙금의 색깔</option>
+            <option value="speed">앙금이 생기는 속도</option>
+          </select>
+        </div>
+      </div>
+      <div class="q">
+        <label><span class="qnum">4.</span> 이번 실험에서 통제변인이 될 수 있는 것을 모두 고르세요.</label>
+        <div class="ctrl-list">
+          <label><input type="checkbox" id="ctrlP_amount"> 두 수용액의 양</label>
+          <label><input type="checkbox" id="ctrlP_conc"> 두 수용액의 농도</label>
+          <label><input type="checkbox" id="ctrlP_mix"> 두 수용액을 섞었는지 여부</label>
+          <label><input type="checkbox" id="ctrlP_temp"> 측정할 때의 온도</label>
+          <label><input type="checkbox" id="ctrlP_vial"> 바이알병 밀폐 여부</label>
+          <label><input type="checkbox" id="ctrlP_time"> 측정하는 시간</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">탐구 과정</h2>
+      <div class="note" style="line-height:2">
+        <span class="qnum">1.</span> 두 개의 바이알에 각각 탄산 나트륨 수용액과 염화 칼슘 수용액을 넣은 후, 두 바이알을 함께
+        전자저울에 올려 질량을 측정한다.<br>
+        <span class="qnum">2.</span> 한 바이알 속 수용액을 다른 바이알에 부어 섞은 후, 두 바이알을 전자저울에 올려 질량을
+        측정한다.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">탐구 결과</h2>
+      <div class="ttable-wrap">
+        <table class="rt">
+          <thead><tr><th>반응 전 물질의 총 질량</th><th>반응 후 물질의 총 질량</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><input type="number" step="0.1" id="pBefore"><span class="unit">g</span></td>
+              <td><input type="number" step="0.1" id="pAfter"><span class="unit">g</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="big">결과 해석</h2>
+
+      <div class="q">
+        <label><span class="qnum">1.</span> 탄산 나트륨 수용액과 염화 칼슘 수용액을 섞으면 어떤 변화가 일어나나요?</label>
+        <textarea id="pChange" placeholder="관찰한 변화를 서술하세요"></textarea>
+      </div>
+
+      <div class="q">
+        <label><span class="qnum">2.</span> 탄산 나트륨 수용액과 염화 칼슘 수용액의 반응 전·후 질량 변화를 비교하시오.</label>
+        <textarea id="pReason" placeholder="비교 결과와 이유를 서술하세요"></textarea>
+      </div>
+
+      <div class="q">
+        <label><span class="qnum">3.</span> 탐구 1에서 예상한 "입구를 완전히 밀폐했을 때"의 결과와, 탐구 2(앙금 생성 반응)의 실제 결과에서 공통으로 나타나는 특징은 무엇인가요?</label>
+        <textarea id="lawCommon" placeholder="여기에 적어보세요"></textarea>
+      </div>
+
+            <div class="q">
+        <label><span class="qnum">4.</span> 그렇다면 왜 그럴까요? 아래 화학 반응 모형을 보고, 물질과 원자의 종류와 개수를 확인해 답을 찾아봅시다.</label>
+        <div class="note" style="margin-bottom:16px">
+          <b>Na₂CO₃ + CaCl₂ → 2NaCl + CaCO₃</b>
+        </div>
+        <svg viewBox="0 0 620 190" style="width:100%;max-width:620px;display:block;margin:0 auto 16px">
+          <!-- Na2CO3 -->
+          <circle cx="95" cy="75" r="17" fill="#3b82f6" stroke="#2456a0" stroke-width="1.3"/>
+          <text x="95" y="81" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">C</text>
+          <circle cx="95" cy="46" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="95" y="51" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <circle cx="70" cy="92" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="70" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <circle cx="120" cy="92" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="120" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <circle cx="42" cy="106" r="14" fill="#f5c542" stroke="#b58a1c" stroke-width="1.3"/>
+          <text x="42" y="111" text-anchor="middle" font-size="12" font-weight="800" fill="#5a4408">Na</text>
+          <circle cx="148" cy="106" r="14" fill="#f5c542" stroke="#b58a1c" stroke-width="1.3"/>
+          <text x="148" y="111" text-anchor="middle" font-size="12" font-weight="800" fill="#5a4408">Na</text>
+          <text x="95" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="var(--dim)">탄산 나트륨</text>
+
+          <text x="180" y="85" text-anchor="middle" font-size="26" fill="var(--faint)">+</text>
+
+          <!-- CaCl2 -->
+          <circle cx="206" cy="75" r="15" fill="#22c55e" stroke="#15803d" stroke-width="1.3"/>
+          <text x="206" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Cl</text>
+          <circle cx="235" cy="75" r="17" fill="#f97316" stroke="#b8500f" stroke-width="1.3"/>
+          <text x="235" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Ca</text>
+          <circle cx="264" cy="75" r="15" fill="#22c55e" stroke="#15803d" stroke-width="1.3"/>
+          <text x="264" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Cl</text>
+          <text x="235" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="var(--dim)">염화 칼슘</text>
+
+          <text x="305" y="85" text-anchor="middle" font-size="30" fill="var(--accent)">→</text>
+
+          <!-- 2 NaCl -->
+          <circle cx="365" cy="55" r="14" fill="#f5c542" stroke="#b58a1c" stroke-width="1.3"/>
+          <text x="365" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#5a4408">Na</text>
+          <circle cx="392" cy="55" r="15" fill="#22c55e" stroke="#15803d" stroke-width="1.3"/>
+          <text x="392" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Cl</text>
+          <circle cx="365" cy="100" r="14" fill="#f5c542" stroke="#b58a1c" stroke-width="1.3"/>
+          <text x="365" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#5a4408">Na</text>
+          <circle cx="392" cy="100" r="15" fill="#22c55e" stroke="#15803d" stroke-width="1.3"/>
+          <text x="392" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Cl</text>
+          <text x="378" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="var(--dim)">염화 나트륨</text>
+
+          <text x="440" y="85" text-anchor="middle" font-size="26" fill="var(--faint)">+</text>
+
+          <!-- CaCO3 -->
+          <circle cx="530" cy="27" r="17" fill="#f97316" stroke="#b8500f" stroke-width="1.3"/>
+          <text x="530" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Ca</text>
+          <circle cx="530" cy="75" r="17" fill="#3b82f6" stroke="#2456a0" stroke-width="1.3"/>
+          <text x="530" y="81" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">C</text>
+          <circle cx="530" cy="51" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="530" y="56" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <circle cx="505" cy="92" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="505" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <circle cx="555" cy="92" r="15" fill="#ef4444" stroke="#a92c2c" stroke-width="1.3"/>
+          <text x="555" y="97" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">O</text>
+          <text x="530" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="var(--dim)">탄산 칼슘(앙금)</text>
+        </svg>
+
+        <div style="margin-bottom:10px;font-weight:700;color:var(--dim);font-size:16px">(1) 물질의 종류와 입자 수 확인하기</div>
+        <div class="ttable-wrap">
+          <table class="rt">
+            <thead><tr><th></th><th>반응 물질</th><th>생성 물질</th></tr></thead>
+            <tbody>
+              <tr><td class="rowlbl">물질 종류</td>
+                <td>
+                  <select id="molKind_l1" style="margin-bottom:6px">
+                    <option value="">선택하세요</option>
+                    <option value="na2co3">탄산 나트륨</option>
+                    <option value="cacl2">염화 칼슘</option>
+                    <option value="nacl">염화 나트륨</option>
+                    <option value="caco3">탄산 칼슘</option>
+                  </select>
+                  <select id="molKind_l2">
+                    <option value="">선택하세요</option>
+                    <option value="na2co3">탄산 나트륨</option>
+                    <option value="cacl2">염화 칼슘</option>
+                    <option value="nacl">염화 나트륨</option>
+                    <option value="caco3">탄산 칼슘</option>
+                  </select>
+                </td>
+                <td>
+                  <select id="molKind_r1" style="margin-bottom:6px">
+                    <option value="">선택하세요</option>
+                    <option value="na2co3">탄산 나트륨</option>
+                    <option value="cacl2">염화 칼슘</option>
+                    <option value="nacl">염화 나트륨</option>
+                    <option value="caco3">탄산 칼슘</option>
+                  </select>
+                  <select id="molKind_r2">
+                    <option value="">선택하세요</option>
+                    <option value="na2co3">탄산 나트륨</option>
+                    <option value="cacl2">염화 칼슘</option>
+                    <option value="nacl">염화 나트륨</option>
+                    <option value="caco3">탄산 칼슘</option>
+                  </select>
+                </td>
+              </tr>
+              <tr><td class="rowlbl">입자 총 개수</td><td><input type="text" id="molCount_l"></td><td><input type="text" id="molCount_r"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="qrow" style="margin-top:14px;margin-bottom:20px">
+          <label style="font-size:18px;font-weight:700;margin:0">반응 전·후 물질의 종류와 입자 수는</label>
+          <select id="molSame">
+            <option value="">선택하세요</option>
+            <option value="same">같다</option>
+            <option value="diff">다르다</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:10px;font-weight:700;color:var(--dim);font-size:16px">(2) 원자의 개수와 종류 확인하기</div>
+        <div class="ttable-wrap">
+          <table class="rt">
+            <thead><tr><th>원자</th><th>반응 물질 (개수)</th><th>생성 물질 (개수)</th></tr></thead>
+            <tbody>
+              <tr><td class="rowlbl">탄소</td><td><input type="text" id="atC_l"></td><td><input type="text" id="atC_r"></td></tr>
+              <tr><td class="rowlbl">산소</td><td><input type="text" id="atO_l"></td><td><input type="text" id="atO_r"></td></tr>
+              <tr><td class="rowlbl">나트륨</td><td><input type="text" id="atNa_l"></td><td><input type="text" id="atNa_r"></td></tr>
+              <tr><td class="rowlbl">염소</td><td><input type="text" id="atCl_l"></td><td><input type="text" id="atCl_r"></td></tr>
+              <tr><td class="rowlbl">칼슘</td><td><input type="text" id="atCa_l"></td><td><input type="text" id="atCa_r"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="qrow" style="margin-top:14px;margin-bottom:20px">
+          <label style="font-size:18px;font-weight:700;margin:0">반응 전·후 원자의 종류와 개수는</label>
+          <select id="atSame">
+            <option value="">선택하세요</option>
+            <option value="same">같다</option>
+            <option value="diff">다르다</option>
+          </select>
+        </div>
+      </div>
+
+<div class="q">
+        <label><span class="qnum">5.</span> 실험에서 반응 전후 질량이 항상 일정하게 나타나는 <span class="lawword-reason">근거</span>를 빈칸에 채워 완성하세요.</label>
+        <div class="blankline">
+          <b>화학 반응이 일어나 물질의 종류가 바뀌어도 반응 <span class="emph-red">전</span>과 <span class="emph-blue">후</span> 질량이 일정하게 나타나는
+          <span class="lawword-reason">근거</span>는,</b> 화학 반응에 참여하는 물질을 이루는
+          <input type="text" class="blankinput" id="lawReason_0" placeholder="낱말">
+          의 <input type="text" class="blankinput" id="lawReason_1" placeholder="낱말">
+          와 <input type="text" class="blankinput" id="lawReason_2" placeholder="낱말">
+          가 반응 전후에 달라지지 않기 때문이다.
+        </div>
+      </div>
+
+      <div class="q">
+        <label><span class="qnum">6.</span> 아래 글을 읽고, 빈칸을 채워 <span class="emph-red">질량 보존 법칙</span>의 <span class="lawword-def">정의</span>를 완성하세요.</label>
+        <div class="readbox">
+          <span class="rb-tag">읽어보기</span><br>
+          이 법칙은 18세기 후반 프랑스의 과학자 <b>라부아지에</b>가 발견했어요. 그는 밀폐된 용기 안에서 여러
+          화학 반응을 진행시키며 반응 전후의 질량을 정밀한 저울로 재보았고, 그 결과를 하나의 법칙으로
+          정리했어요.
+        </div>
+        <div class="blankline">
+          <span class="emph-red">질량 보존 법칙</span>은, 화학 반응이 일어나도 반응
+          <span class="emph-red">전</span>과 <span class="emph-blue">후</span> 물질의
+          <input type="text" class="blankinput" id="lawDef_0" placeholder="낱말">
+          은 서로 <input type="text" class="blankinput" id="lawDef_1" placeholder="낱말">
+          는 법칙이다.
+        </div>
+      </div>
+
+      <div class="grade-summary" id="gradeSummary2">
+        <span id="gradeSummary2Main"></span>
+        <span class="sub">채점은 객관식(선택·체크박스·빈칸) 문항만 자동으로 확인해요. 서술형과 측정값은 선생님이 따로 확인할게요.</span>
+      </div>
+      <button class="done-btn" id="submit2Btn">2차 제출하기</button>
+      <div class="status" id="submit2Status"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzdapQzEDTejuSgrpX39izgCwxvljDXmRUeaXmB9tmqHU6OMQYsE0veCUhX02SVmHE/exec';
+  function submitToSheet(sim, record, onDone){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      onDone(false, true);
+    }, 8000);
+    try{
+      var payload = Object.assign({sim: sim}, record);
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload)
+      }).then(function(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        onDone(true, false);
+      }).catch(function(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        onDone(false, false);
+      });
+    } catch(e){
+      if(!done){
+        done = true;
+        clearTimeout(timer);
+        onDone(false, false);
+      }
+    }
+  }
+(function(){
+  'use strict';
+  var TEACHER_CODE = 'dltndltn';
+  var STORE_PREFIX = 'sub-massconserve-';
+
+  var tabBtns = [].slice.call(document.querySelectorAll('.tabbtn'));
+  var tabPanels = { tab2: document.getElementById('tab2'), tab3: document.getElementById('tab3') };
+  tabBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      tabBtns.forEach(function(x){ x.classList.toggle('on', x===b); });
+      Object.keys(tabPanels).forEach(function(k){
+        tabPanels[k].classList.toggle('show', k===b.dataset.tab);
+      });
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  var toTab3Btn = document.getElementById('toTab3Btn');
+  if(toTab3Btn) toTab3Btn.addEventListener('click', function(){
+    var tab3Btn = document.querySelector('.tabbtn[data-tab="tab3"]');
+    if(tab3Btn) tab3Btn.click();
+  });
+
+  function sanitizeId(raw){
+    return String(raw||'').trim().replace(/[\s\/\\'"]/g,'');
+  }
+
+  var STORE_PREFIX_1 = 'sub-massconserve-1st-';
+  var STORE_PREFIX_2 = 'sub-massconserve-2nd-';
+
+  var elId = { classNum: document.getElementById('classNum'), sid: document.getElementById('sid') };
+
+  // 탐구1(기체발생) 필드
+  var g1OptionalIds = ['hypothesis','varManip','varDep','gA_before','gA_after','gA_diff','gB_before','gB_after','gB_diff'];
+  var ctrlGIds = ['ctrlG_amount','ctrlG_conc','ctrlG_volume','ctrlG_seal','ctrlG_temp','ctrlG_flask'];
+  var g1RequiredTextIds = ['gA_reason','gBigger_reason','gPredict_reason'];
+  var g1RequiredSelectIds = ['gBigger','gPredict'];
+
+  // 탐구2(앙금생성) 필드
+  var g2OptionalIds = ['hypothesis2','varManip2','varDep2','pBefore','pAfter'];
+  var ctrlPIds = ['ctrlP_amount','ctrlP_conc','ctrlP_mix','ctrlP_temp','ctrlP_vial','ctrlP_time'];
+  var g2RequiredTextIds = ['pChange','pReason','lawCommon','molCount_l','molCount_r'];
+  var g2RequiredSelectIds = ['molKind_l1','molKind_l2','molKind_r1','molKind_r2','molSame','atSame'];
+  var atomIds = ['atC_l','atC_r','atO_l','atO_r','atNa_l','atNa_r','atCl_l','atCl_r','atCa_l','atCa_r'];
+  var blankIds2 = ['lawReason_0','lawReason_1','lawReason_2','lawDef_0','lawDef_1'];
+
+  // ---- 채점 ----
+  var SELECT_KEY1 = { varManip:'seal', varDep:'mass', gBigger:'A', gPredict:'same' };
+  var SELECT_KEY2 = { varManip2:'mix', varDep2:'mass', molSame:'diff', atSame:'same',
+    atC_l:'1', atC_r:'1', atO_l:'3', atO_r:'3', atNa_l:'2', atNa_r:'2',
+    atCl_l:'2', atCl_r:'2', atCa_l:'1', atCa_r:'1',
+    molCount_l:'2', molCount_r:'3' };
+
+  var CHECKBOX_GROUPS = {
+    ctrlG: { ids: ctrlGIds, correct: ['ctrlG_amount','ctrlG_conc','ctrlG_volume','ctrlG_temp','ctrlG_flask'] },
+    ctrlP: { ids: ctrlPIds, correct: ['ctrlP_amount','ctrlP_conc','ctrlP_temp','ctrlP_vial','ctrlP_time'] }
+  };
+
+  var SET_PAIRS = [
+    { ids:['molKind_l1','molKind_l2'], target:['na2co3','cacl2'] },
+    { ids:['molKind_r1','molKind_r2'], target:['nacl','caco3'] }
+  ];
+
+  var BLANK_ANSWERS = {
+    lawReason_0: ['원자'],
+    lawReason_1: ['종류'],
+    lawReason_2: ['개수','수'],
+    lawDef_0: ['질량','총질량','총 질량'],
+    lawDef_1: ['같다','같음','같아진다']
+  };
+
+  var DIFF_PAIRS = [
+    { diffId:'gA_diff', beforeId:'gA_before', afterId:'gA_after' },
+    { diffId:'gB_diff', beforeId:'gB_before', afterId:'gB_after' }
+  ];
+
+  function normBlank(s){ return String(s||'').trim().replace(/\s+/g,''); }
+
+  function clearGradeMark(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.classList.remove('grade-ok','grade-bad');
+    var note = document.getElementById(id+'_gradenote');
+    if(note) note.remove();
+  }
+
+  function clearCheckboxGroupNotes(){
+    Object.keys(CHECKBOX_GROUPS).forEach(function(gname){
+      var note = document.getElementById(gname + '_groupnote');
+      if(note) note.remove();
+    });
+  }
+
+  function markField(id, ok, wrongMsg){
+    var el = document.getElementById(id);
+    if(!el) return;
+    clearGradeMark(id);
+    el.classList.add(ok ? 'grade-ok' : 'grade-bad');
+    if(!ok){
+      var note = document.createElement('div');
+      note.id = id + '_gradenote';
+      note.className = 'grade-correct-note';
+      note.textContent = wrongMsg || '다시 생각해보세요.';
+      el.insertAdjacentElement('afterend', note);
+    }
+  }
+
+  function gradeSelectKey(key, counter){
+    Object.keys(key).forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      counter.total++;
+      var ok = (el.value||'').trim() === key[id];
+      if(ok) counter.correct++;
+      markField(id, ok);
+    });
+  }
+
+  function gradeCheckboxGroups(groupNames, counter){
+    groupNames.forEach(function(gname){
+      var g = CHECKBOX_GROUPS[gname];
+      var firstEl = document.getElementById(g.ids[0]);
+      if(!firstEl) return;
+      counter.total++;
+      var correctSet = {}; g.correct.forEach(function(id){ correctSet[id]=true; });
+      var allOk = true;
+      g.ids.forEach(function(id){
+        var el = document.getElementById(id);
+        if(el.checked !== !!correctSet[id]) allOk = false;
+      });
+      if(allOk) counter.correct++;
+      var lastEl = document.getElementById(g.ids[g.ids.length-1]);
+      var noteId = gname + '_groupnote';
+      var oldNote = document.getElementById(noteId);
+      if(oldNote) oldNote.remove();
+      var note = document.createElement('div');
+      note.id = noteId;
+      note.className = 'grade-group-note ' + (allOk ? 'ok' : 'bad');
+      note.textContent = allOk ? '✓ 정답이에요.' : '✗ 다시 확인해보세요.';
+      var container = lastEl.closest('.ctrl-list') || lastEl.parentElement;
+      container.insertAdjacentElement('afterend', note);
+    });
+  }
+
+  function gradeSetPairs(pairs, counter){
+    pairs.forEach(function(pair){
+      var els = pair.ids.map(function(id){ return document.getElementById(id); });
+      if(!els[0] || !els[1]) return;
+      counter.total++;
+      var vals = els.map(function(el){ return el.value; }).filter(Boolean).slice().sort();
+      var target = pair.target.slice().sort();
+      var ok = vals.length===target.length && vals.every(function(v,i){ return v===target[i]; });
+      if(ok) counter.correct++;
+      els.forEach(function(el){ markField(el.id, ok, ok?undefined:'짝을 다시 확인해보세요.'); });
+    });
+  }
+
+  function gradeBlanks(blankMap, counter){
+    Object.keys(blankMap).forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      counter.total++;
+      var v = normBlank(el.value);
+      var accepted = blankMap[id].map(normBlank);
+      var ok = accepted.indexOf(v) !== -1;
+      if(ok) counter.correct++;
+      markField(id, ok);
+    });
+  }
+
+  function gradeDiffPairs(pairs, counter){
+    pairs.forEach(function(p){
+      var diffEl = document.getElementById(p.diffId);
+      var beforeEl = document.getElementById(p.beforeId);
+      var afterEl = document.getElementById(p.afterId);
+      if(!diffEl || !beforeEl || !afterEl) return;
+      var diffStr = diffEl.value.trim();
+      if(!diffStr) return;
+      var before = parseFloat(beforeEl.value), after = parseFloat(afterEl.value);
+      if(isNaN(before) || isNaN(after)) return;
+      var expected = before - after;
+      var given = parseFloat(diffStr.replace(/[^0-9.\-]/g,''));
+      counter.total++;
+      var ok = !isNaN(given) && Math.abs(given - expected) < 0.05;
+      if(ok) counter.correct++;
+      markField(p.diffId, ok, '측정한 값(전−후)과 다시 비교해보세요.');
+    });
+  }
+
+  function markReview(ids){
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      var noteId = id + '_gradenote';
+      if(document.getElementById(noteId)) return;
+      var note = document.createElement('div');
+      note.id = noteId;
+      note.className = 'grade-review-note';
+      note.textContent = '✏️ 서술형·측정값이라 선생님이 직접 확인할게요.';
+      el.insertAdjacentElement('afterend', note);
+    });
+  }
+
+  function showGradeSummary(id, mainId, counter){
+    var summary = document.getElementById(id);
+    document.getElementById(mainId).textContent =
+      '채점 결과: 객관식 ' + counter.total + '문제 중 ' + counter.correct + '개 정답이에요.';
+    summary.classList.add('show');
+    summary.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
+  function runGrading1(){
+    var counter = { total:0, correct:0 };
+    gradeSelectKey(SELECT_KEY1, counter);
+    gradeCheckboxGroups(['ctrlG'], counter);
+    gradeDiffPairs(DIFF_PAIRS, counter);
+    markReview(['hypothesis','gA_before','gA_after','gB_before','gB_after','gA_reason','gBigger_reason','gPredict_reason']);
+    showGradeSummary('gradeSummary1','gradeSummary1Main', counter);
+  }
+
+  function runGrading2(){
+    var counter = { total:0, correct:0 };
+    gradeSelectKey(SELECT_KEY2, counter);
+    gradeCheckboxGroups(['ctrlP'], counter);
+    gradeSetPairs(SET_PAIRS, counter);
+    gradeBlanks(BLANK_ANSWERS, counter);
+    markReview(['hypothesis2','pBefore','pAfter','pChange','pReason','lawCommon']);
+    showGradeSummary('gradeSummary2','gradeSummary2Main', counter);
+  }
+
+  // 답을 고치면 채점 표시는 지워짐 (다시 제출해야 새로 채점됨)
+  Object.keys(SELECT_KEY1).concat(Object.keys(SELECT_KEY2)).concat(Object.keys(BLANK_ANSWERS)).concat(['gA_diff','gB_diff'])
+    .forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener('input', function(){ clearGradeMark(id); });
+      el.addEventListener('change', function(){ clearGradeMark(id); });
+    });
+  SET_PAIRS.forEach(function(pair){
+    pair.ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.addEventListener('change', function(){ clearGradeMark(id); });
+    });
+  });
+  ctrlGIds.concat(ctrlPIds).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('change', clearCheckboxGroupNotes);
+  });
+
+  function makeSubmitHandler(opts){
+    var btn = document.getElementById(opts.btnId);
+    var statusEl = document.getElementById(opts.statusId);
+    function showStatus(msg, ok){
+      statusEl.textContent = msg;
+      statusEl.className = 'status show ' + (ok ? 'ok' : 'err');
+    }
+    btn.addEventListener('click', function(){
+      var classNum = elId.classNum.value;
+      var sid = sanitizeId(elId.sid.value);
+      if(!classNum){ showStatus('반을 선택해주세요.', false); return; }
+      if(!sid){ showStatus('번호를 입력해주세요.', false); return; }
+
+      var record = { classNum: classNum, studentId: sid, ts: new Date().toISOString() };
+      var missing = false;
+
+      opts.optionalIds.forEach(function(id){
+        var el = document.getElementById(id);
+        record[id] = el ? el.value : '';
+      });
+      if(opts.ctrlIds){
+        var checked = opts.ctrlIds.filter(function(id){ return document.getElementById(id).checked; });
+        record[opts.ctrlKey] = checked.join(', ');
+      }
+      opts.requiredTextIds.forEach(function(id){
+        var v = document.getElementById(id).value.trim();
+        if(!v) missing = true;
+        record[id] = v;
+      });
+      opts.requiredSelectIds.forEach(function(id){
+        var v = document.getElementById(id).value;
+        if(!v) missing = true;
+        record[id] = v;
+      });
+
+      if(missing){ showStatus('결과 해석의 빈 칸을 모두 채워주세요.', false); return; }
+
+      if(opts.gradeFn) opts.gradeFn();
+
+      btn.disabled = true;
+      btn.textContent = '제출 중...';
+
+      submitToSheet('massconserve', Object.assign({ stage: opts.stage }, record), function(ok, timedOut){
+        btn.disabled = false;
+        btn.textContent = opts.label;
+        if(ok){ showStatus('제출 완료! 다시 제출하면 해당 칸만 덮어써요.', true); }
+        else if(timedOut){ showStatus('응답이 없어요. 인터넷 연결을 확인하고 다시 시도해주세요.', false); }
+        else { showStatus('제출에 실패했어요. 네트워크를 확인하고 다시 시도해주세요.', false); }
+      });
+    });
+  }
+
+  makeSubmitHandler({
+    btnId: 'submit1Btn', statusId: 'submit1Status', prefix: STORE_PREFIX_1, label: '1차 제출하기', stage: '1',
+    optionalIds: g1OptionalIds, ctrlIds: ctrlGIds, ctrlKey: 'ctrlG',
+    requiredTextIds: g1RequiredTextIds, requiredSelectIds: g1RequiredSelectIds,
+    gradeFn: runGrading1
+  });
+
+  makeSubmitHandler({
+    btnId: 'submit2Btn', statusId: 'submit2Status', prefix: STORE_PREFIX_2, label: '2차 제출하기', stage: '2',
+    optionalIds: g2OptionalIds, ctrlIds: ctrlPIds, ctrlKey: 'ctrlP',
+    requiredTextIds: g2RequiredTextIds.concat(atomIds).concat(blankIds2), requiredSelectIds: g2RequiredSelectIds,
+    gradeFn: runGrading2
+  });
+
+})();
+</script>
+<div style="text-align:center;font-size:13px;font-weight:700;color:#6b7280;padding:18px 10px 10px;">제작: 교사 이수진 · 무단 복제·재배포 금지</div>
+<script>window.PK_CFG=function(K){
+  function tabDone(i){ return K.has('#mtab'+i+' .pk-chk'); }
+  return {
+  sim:'massconserve', title:'질량 보존 법칙 실험', cls:'#classNum', num:'#sid', idBefore:'#tabnav',
+  noWait:true, formKeys:[['massconserve:1','탐구 1'],['massconserve:2','탐구 2']],
+  forms:[{key:'massconserve:1', btn:'#submit1Btn', area:'#tab2', msg:'#gradeSummary1Main', sec:'h2'},
+         {key:'massconserve:2', btn:'#submit2Btn', area:'#tab3', msg:'#gradeSummary2Main', sec:'h2'}],
+  tabs:[
+    {name:'기체 발생 반응', tab:'#mtab1', tabIn:'.mt', mount:{before:'#toTab3Btn'}, checks:[['1차 제출',K.sub('massconserve:1')]]},
+    {name:'앙금 생성 반응', tab:'#mtab2', tabIn:'.mt', mount:{after:'#submit2Status'}, checks:[['2차 제출',K.sub('massconserve:2')],['핵심 질문에 답하기',K.flags(['essayOk'])]]}
+  ],
+  concept:{
+    core:{mount:{after:'.story'}, concepts:'<b>질량 보존</b> · <b>화학 반응</b> · <b>원자</b>', q:'화학 반응으로 물질이 바뀌어도 전체 질량은 왜 변하지 않을까?'},
+    cq:[{sel:'#tab2', text:'기체가 빠져나가면 질량은 정말 줄어들까?'},
+        {sel:'#tab3', text:'앙금이 생기면 질량은 늘어날까?'}],
+    thinks:[
+      {id:'g', flag:'think_g', when:tabDone(1), mount:{before:'#toTab3Btn'}, sentence:'기체가 발생하는 반응도 <b>밀폐된 용기</b>에서는 반응 전후 질량이 <b>같다</b>.<br>입구를 막지 않으면 기체가 빠져나가 질량이 <b>줄어든 것처럼</b> 측정된다.'},
+      {id:'p', flag:'think_p', when:K.sub('massconserve:2'), mount:{after:'#submit2Status'}, sentence:'앙금이 생겨도 <b>밀폐</b>된 상태에서 질량은 <b>변하지 않는다</b>.<br>반응 전후 <b>원자의 종류와 수</b>가 같으므로, 물질이 바뀌어도 총 질량은 <b>보존</b>된다.'}],
+    final:{mount:{after:'#submit2Status'}, title:'핵심 질문에 답하기',
+      collect:[{think:'g',name:'1탭 기체 발생 반응',go:'#mtab1'},{think:'p',name:'2탭 앙금 생성 반응',go:'#mtab2',hide:true}],
+      steps:[],
+      essay:{min:20,
+        keys:[['밀폐(닫힌 용기)',/밀폐|막|닫|빠져나/],['원자의 종류·수가 같음',/원자|입자/],['질량이 같음',/같|일정|보존|변하지/]],
+        model:'화학 반응이 일어나도 <b>원자의 종류와 수는 변하지 않기</b> 때문에, <b>밀폐된 용기</b>에서는 반응 전후 전체 질량이 <b>같다</b>.<br>기체가 빠져나가면 질량이 줄어든 것처럼 보일 뿐이다.'}
+    },
+    ext:[['핵심 질문 답(서술)','essay']]
+  }};};
+</script>
+<script>/* ===== 탭 완료 기록 + 답 되살리기 + 틀린 뒤 잠깐 대기 + 교사 코드 (아레스4 공통 v2) ===== */
+(function(){
+  "use strict";
+  if(typeof window.PK_CFG !== 'function') return;
+  var CFG = null;
+  var TEACHER_CODE = 'dltndltn';
+  var GAS = 'https://script.google.com/macros/s/AKfycbzdapQzEDTejuSgrpX39izgCwxvljDXmRUeaXmB9tmqHU6OMQYsE0veCUhX02SVmHE/exec';
+  var N = 0;
+  /* times: 탭별 완료 시각, sc: 점수형 탭의 맞힌 개수, subN: 형성평가 제출 횟수,
+     fullAt: 모두 맞힌 제출 차례, fa: 형성평가 채점 횟수, last: 마지막 채점에서 모두 맞혔는지 */
+  var S = { times:[], sc:[], flags:{}, seen:{}, subOk:{}, subN:{}, fullAt:{}, fa:{}, last:{}, cc:{}, ext:{}, dirty:false };
+  var sending = false, sendErr = false, teacher = false, restoring = false, curKey = '';
+  function $(s){ return document.querySelector(s); }
+  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
+  function vis(e){ return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
+
+  /* ---- 스타일 ---- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.pk-box{border:2px dashed #c9d1e6;border-radius:14px;padding:12px 16px;margin:18px 0 6px;background:#fff;font-family:inherit;font-size:18px;font-weight:700;color:#5a6478}'+
+    '.pk-box.all{border:2px solid #15a34a;background:#e7f7ee;color:#15803d;font-weight:900}'+
+    '.pk-box .pk-w{color:#b45309}.pk-box .pk-e{color:#c2412a}'+
+    '.pk-re{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #c2412a;background:#fff;color:#c2412a;font-weight:800;cursor:pointer;font-family:inherit;font-size:16px}'+
+    '.pk-idnote{font-size:16px;color:#c2412a;font-weight:800;margin-left:6px}'+
+    '.pk-idbar-top{border:2px solid #d9670f !important}.pk-idbar-top.ok{border-color:#15a34a !important}'+
+    '.pk-idbar-top{display:flex !important;align-items:center !important;flex-wrap:wrap !important;gap:12px !important;padding:12px 18px !important;border-radius:14px !important;background:#f8fafc !important}'+
+    '.pk-idbar-top label,.pk-idbar-top b{display:inline !important;margin:0 !important;font-size:20px !important;font-weight:700 !important;color:#5a6478 !important;white-space:nowrap}'+
+    '.pk-idbar-top select,.pk-idbar-top input{flex:none !important;display:inline-block !important;margin:0 !important;font:inherit !important;font-size:21px !important;padding:9px 12px !important;border:1px solid #d3dbe6 !important;border-radius:10px !important;background:#fff !important;font-weight:400 !important;box-sizing:border-box !important}'+
+    '.pk-idbar-top .savenote{display:none !important}'+
+    '.tabbtn,.tabs>.tab{box-sizing:border-box !important;min-height:84px !important;padding:12px 10px !important;border:2px solid #d3dbe6 !important;border-radius:14px !important;background:#fff !important;color:#94a0b4 !important;font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif !important;font-size:19px !important;font-weight:700 !important;text-align:center !important;line-height:1.3 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;box-shadow:none !important}'+
+    '.tabbtn.on,.tabs>.tab.on,.tabs>.tab.active{color:#d9670f !important;border-color:#d9670f !important;background:#fdf0e4 !important}'+
+    '.tabbtn.asstab{border-style:dashed !important;border-color:#d9670f !important}'+
+    '.tabbtn .mn,.tabs>.tab .mn{display:block !important;font-size:16px !important;font-weight:700 !important;color:#d9670f !important}'+
+    '.tabbtn .mt,.tabs>.tab .mt{display:block !important;font-family:inherit !important;font-size:21px !important;font-weight:700 !important;color:inherit !important;margin-top:2px !important;line-height:1.3 !important}'+
+    '.tabbtn .md,.tabs>.tab .md{display:none !important}'+
+    '.tabbtn.adv .mn{color:var(--info,#2f6fd0) !important}.tabbtn.adv.on{color:var(--info,#2f6fd0) !important;border-color:var(--info,#2f6fd0) !important;background:var(--info-bg,#eaf1fd) !important}'+
+    '.pk-idbar-top select{width:110px !important}.pk-idbar-top input{width:100px !important;text-align:center}'+
+    '.pk-chk{display:inline-block;margin-right:5px;color:#15a34a;font-weight:900}'+
+    '.pk-tcode{font:inherit;font-size:13px;border:1px solid #d3dbe6;border-radius:8px;padding:4px 8px;width:120px;margin-left:8px}'+
+    '.pk-tmsg{display:block;margin-top:6px;color:#15803d;font-weight:800}'+
+    '.pk-wait{display:block;margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-size:17px;font-weight:800}'+
+    '.pk-locked{opacity:.55;cursor:not-allowed !important}'+
+    'body.pk-teacher .pk-box{display:none !important}';
+  document.head.appendChild(css);
+
+  /* ---- 확인용 함수 ---- */
+  function fieldsIn(sel){
+    var out = [];
+    $$(sel).forEach(function(el){
+      if(el.matches && el.matches('select,textarea,input')) out.push(el);
+      else out = out.concat($$('select,textarea,input', el));
+    });
+    return out.filter(function(e){
+      if(['range','checkbox','hidden','button','submit','password'].indexOf(e.type) >= 0) return false;
+      if(e.id === CFG.cls.slice(1) || e.id === CFG.num.slice(1)) return false;
+      return true;
+    });
+  }
+  var K = window.PK = {
+    filled: function(sel){ return function(){
+      var f = fieldsIn(sel); if(!f.length) return false;
+      var radios = {};
+      return f.every(function(e){
+        if(e.type === 'radio'){ if(radios[e.name] !== undefined) return true; radios[e.name] = 1;
+          return !!document.querySelector('input[name="'+e.name+'"]:checked'); }
+        return String(e.value || '').trim() !== '';
+      });
+    }; },
+    flag: function(n){ return function(){ return !!S.flags[n]; }; },
+    flags: function(arr){ return function(){ return arr.every(function(n){ return !!S.flags[n]; }); }; },
+    on: function(sel, ev, n){ document.addEventListener(ev, function(e){ if(e.target.closest && e.target.closest(sel)){ S.flags[n] = true; save(); } }, true); },
+    sub: function(k){ return function(){ return !!S.subOk[k]; }; },
+    hasClass: function(sel, c){ return function(){ var e = $(sel); return !!e && e.classList.contains(c); }; },
+    has: function(sel){ return function(){ return !!$(sel); }; },
+    all: function(){ var a = [].slice.call(arguments); return function(){ return a.every(function(f){ return f(); }); }; },
+    setFlag: function(n){ S.flags[n] = true; save(); },
+    setExt: function(k, v){ S.ext[k] = v; S.dirty = true; save(); }
+  };
+  CFG = window.PK_CFG(K); N = CFG.tabs.length;
+  for(var i=0;i<N;i++){ S.times.push(''); S.sc.push(-1); }
+  var FORMS = CFG.forms || [];
+  var FKEYS = CFG.formKeys || FORMS.map(function(f){ return [f.key, '']; });
+
+  /* ---- 기존 제출(형성평가 등) 성공 기록 ---- */
+  var orig = window.submitToSheet;
+  if(typeof orig === 'function'){
+    window.submitToSheet = function(sim, rec, cb){
+      var k = sim + (rec && rec.stage ? ':' + rec.stage : '');
+      return orig(sim, rec, function(ok, to){
+        if(ok && !teacher){
+          S.subOk[sim] = true; S.subOk[k] = true;
+          if(FKEYS.some(function(x){ return x[0] === k; })){
+            S.subN[k] = (S.subN[k] || 0) + 1;
+            if(S.last[k] && !S.fullAt[k]) S.fullAt[k] = S.subN[k];
+            S.dirty = true;
+          }
+          save(); tick();
+        }
+        if(cb) cb(ok, to);
+      });
+    };
+  }
+
+  /* ---- 반·번호 ---- */
+  function id(){
+    var c = $(CFG.cls), n = $(CFG.num); if(!c || !n) return null;
+    var cv = String(c.value || '').trim(), nv = String(n.value || '').trim().replace(/[\s\/\\'"]/g,'');
+    return cv && nv ? {c:cv, n:nv} : null;
+  }
+  function key(x){ return 'pk-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function save(){ var x = id(); if(!x || teacher) return; try{ localStorage.setItem(key(x), JSON.stringify(S)); }catch(e){} }
+  function load(){
+    var x = id(); if(!x) return;
+    try{
+      var o = JSON.parse(localStorage.getItem(key(x)) || 'null'); if(!o) return;
+      for(var i=0;i<N;i++){
+        if(o.times && o.times[i] && !S.times[i]) S.times[i] = o.times[i];
+        if(o.sc && o.sc[i] > S.sc[i]) S.sc[i] = o.sc[i];
+      }
+      ['flags','seen','subOk','last'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ if(o[k][z]) S[k][z] = true; }); });
+      ['subN','fa'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ S[k][z] = Math.max(S[k][z] || 0, o[k][z] || 0); }); });
+      if(o.fullAt) Object.keys(o.fullAt).forEach(function(z){ if(!S.fullAt[z]) S.fullAt[z] = o.fullAt[z]; });
+      if(o.cc) Object.keys(o.cc).forEach(function(z){ S.cc[z] = Math.max(S.cc[z] || 0, o.cc[z] || 0); });
+      if(o.ext) Object.keys(o.ext).forEach(function(z){ if(!S.ext[z]) S.ext[z] = o.ext[z]; });
+      if(o.dirty) S.dirty = true;
+    }catch(e){}
+  }
+  function stamp(){ var d = new Date(), z = function(v){ return String(v).padStart(2,'0'); };
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+
+  /* ---- 입력한 답 저장·되살리기 (같은 기기·같은 브라우저) ---- */
+  function akey(x){ return 'pk-ans-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function allFields(){
+    return $$('input,select,textarea').filter(function(e){
+      if(['button','submit','password','file','hidden','range'].indexOf(e.type) >= 0) return false;
+      if(e.closest('.pk-box') || e.classList.contains('pk-tcode')) return false;
+      if('#' + e.id === CFG.cls || '#' + e.id === CFG.num) return false;
+      return !!(e.id || (e.type === 'radio' && e.name));
+    });
+  }
+  function fkey(e){ return e.type === 'radio' ? 'r:' + e.name + ':' + e.value : (e.type === 'checkbox' ? 'c:' : 'v:') + e.id; }
+  var ansTimer = null;
+  function saveAns(){
+    var x = id(); if(!x || teacher || restoring) return;
+    clearTimeout(ansTimer);
+    ansTimer = setTimeout(function(){
+      var o = {};
+      try{ o = JSON.parse(localStorage.getItem(akey(x)) || '{}') || {}; }catch(e){ o = {}; }
+      allFields().forEach(function(e){
+        if(e.type === 'radio'){ if(e.checked) { $$('input[type=radio]').forEach(function(r){ if(r.name === e.name) delete o[fkey(r)]; }); o[fkey(e)] = 1; } }
+        else if(e.type === 'checkbox') o[fkey(e)] = e.checked ? 1 : 0;
+        else if(String(e.value).trim() !== '') o[fkey(e)] = e.value;
+        else delete o[fkey(e)];
+      });
+      try{ localStorage.setItem(akey(x), JSON.stringify(o)); }catch(e){}
+    }, 250);
+  }
+  function fire(e){ ['input','change'].forEach(function(t){ e.dispatchEvent(new Event(t, {bubbles:true})); }); }
+  function restoreAns(){
+    var x = id(); if(!x) return;
+    var o = null; try{ o = JSON.parse(localStorage.getItem(akey(x)) || 'null'); }catch(e){}
+    if(!o) return;
+    restoring = true;
+    try{
+      allFields().forEach(function(e){
+        var k = fkey(e);
+        if(!(k in o)) return;
+        if(e.type === 'radio'){
+          if(!document.querySelector('input[type=radio][name="'+e.name+'"]:checked')){ e.checked = true; fire(e); }
+        } else if(e.type === 'checkbox'){
+          if(!!o[k] !== e.checked){ e.checked = !!o[k]; fire(e); }
+        } else if(String(e.value).trim() === '' && o[k] !== ''){
+          if(e.tagName === 'SELECT' && ![].some.call(e.options, function(op){ return op.value === o[k]; })) return;
+          e.value = o[k]; fire(e);
+        }
+      });
+    }catch(err){}
+    setTimeout(function(){ restoring = false; }, 120);
+  }
+  document.addEventListener('input', saveAns, true);
+  document.addEventListener('change', saveAns, true);
+
+  /* ---- 시트로 보내기 ---- */
+  function formText(){
+    return FKEYS.map(function(x){
+      var n = S.subN[x[0]] || 0; if(!n) return '';
+      return (x[1] ? x[1] + ' ' : '') + n + '회' + (S.fullAt[x[0]] ? ' (' + S.fullAt[x[0]] + '회째 모두 정답)' : '');
+    }).filter(Boolean).join(' · ');
+  }
+  function cell(i){ return S.times[i] ? S.times[i] + (CFG.tabs[i].of ? ' (' + Math.max(0, S.sc[i]) + '/' + CFG.tabs[i].of + ')' : '') : ''; }
+  var retryT = null;
+  function send(){
+    var x = id(); if(!x || sending || teacher) return;
+    sending = true; sendErr = false; render();
+    var rec = { sim:'progress', sheet:CFG.title, simId:CFG.sim, classNum:x.c, studentId:x.n,
+      tabs: CFG.tabs.map(function(q){ return q.name; }).join('|'),
+      done: S.times.filter(Boolean).length + '/' + N, form: formText(), updated: new Date().toISOString() };
+    if(FKEYS.length) rec.hasForm = 1;
+    if(CFG.concept && CFG.concept.ext) rec.ext = CFG.concept.ext.map(function(z){ return [z[0], S.ext[z[1]] || '']; });
+    for(var i=0;i<N;i++) rec['t'+(i+1)] = cell(i);
+    S.dirty = false;
+    var fin = false;
+    function end(ok){ if(fin) return; fin = true; sending = false;
+      if(!ok){ S.dirty = true; sendErr = true; clearTimeout(retryT); retryT = setTimeout(function(){ sendErr = false; tick(); }, 20000); }
+      save(); render(); }
+    setTimeout(function(){ end(false); }, 9000);
+    try{ fetch(GAS, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(rec)})
+      .then(function(){ end(true); }).catch(function(){ end(false); }); }catch(e){ end(false); }
+  }
+
+  /* ---- 완료 확인 상자 (한 줄) ---- */
+  var boxes = [];
+  function mountBoxes(){
+    CFG.tabs.forEach(function(t, i){
+      if(t.box === false){ boxes.push(null); return; }
+      var b = document.createElement('div'); b.className = 'pk-box'; b.id = 'pkBox' + i;
+      var m = t.mount || {}, ref;
+      if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(b, ref);
+      else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(b, ref.nextSibling);
+      else if(m.append && (ref = $(m.append))) ref.appendChild(b);
+      else { boxes.push(null); return; }
+      boxes.push(b);
+    });
+  }
+  function itemsOf(t){ return (t.checks || []).map(function(c){ var ok = false; try{ ok = !!c[1](); }catch(e){} return [c[0], ok]; }); }
+  function isDone(i){ return !!S.times[i]; }
+  function render(){
+    var x = id();
+    CFG.tabs.forEach(function(t, i){
+      var b = boxes[i], done = isDone(i);
+      if(b){
+        var it = itemsOf(t), left = it.filter(function(z){ return !z[1]; }).map(function(z){ return z[0]; });
+        var h;
+        if(done){
+          h = '✓ ' + t.name + ' 완료' + (t.of ? ' (' + Math.max(0, S.sc[i]) + '/' + t.of + ' 정답)' : '');
+          if(!x) h += ' <span class="pk-w">· 맨 위에 반과 번호를 써야 기록돼요.</span>';
+          else if(sendErr) h += ' <span class="pk-e">· 기록을 보내지 못했어요.</span><button class="pk-re" data-pkre="1">다시 보내기</button>';
+        } else h = '아직 남은 활동: ' + left.join(', ');
+        b.className = 'pk-box' + (done ? ' all' : '');
+        if(b.innerHTML !== h) b.innerHTML = h;
+      }
+      if(t.tab){
+        var te = typeof t.tab === 'function' ? t.tab() : $(t.tab);
+        if(te){
+          var mk = te.querySelector('.pk-chk');
+          if(done && !mk){ mk = document.createElement('span'); mk.className = 'pk-chk'; mk.textContent = '✓'; (t.tabIn ? te.querySelector(t.tabIn) || te : te).insertBefore(mk, (t.tabIn ? te.querySelector(t.tabIn) || te : te).firstChild); }
+          else if(!done && mk) mk.remove();
+        }
+      }
+    });
+    if(idNote){ idNote.textContent = x ? '' : '반과 번호를 써야 활동 기록이 선생님께 전달돼요.'; }
+    if(idBar) idBar.classList.toggle('ok', !!x);
+  }
+  function tick(){
+    if(!teacher){
+      CFG.tabs.forEach(function(t, i){
+        var all = itemsOf(t).every(function(z){ return z[1]; });
+        if(!all) return;
+        if(t.of){
+          var s = 0; try{ s = +t.score() || 0; }catch(e){}
+          if(!S.times[i] || s > S.sc[i]){ S.times[i] = stamp(); S.sc[i] = s; S.dirty = true; save(); }
+        } else if(!S.times[i]){ S.times[i] = stamp(); S.dirty = true; save(); }
+      });
+      if(S.dirty && !sending && !sendErr && id()) send();
+    }
+    render(); cRender();
+  }
+
+  /* ---- 반·번호 칸을 맨 위로 ---- */
+  var idBar = null, idNote = null;
+  function placeId(){
+    var c = $(CFG.cls), bar = c && (c.closest('.idbar') || c.parentElement);
+    if(bar && CFG.idBefore){ var ref = $(CFG.idBefore); if(ref && !ref.contains(bar) && !bar.contains(ref)) ref.parentNode.insertBefore(bar, ref); }
+    if(!bar) return;
+    idBar = bar; bar.classList.add('pk-idbar-top');
+    [[CFG.cls,'반'],[CFG.num,'번호']].forEach(function(p){ var e = $(p[0]); if(e && !bar.querySelector('label[for="' + e.id + '"]') && !(e.previousElementSibling && /^(LABEL|B)$/.test(e.previousElementSibling.tagName))){ var l = document.createElement('label'); l.textContent = p[1]; e.parentNode.insertBefore(l, e); } });
+    idNote = document.createElement('span'); idNote.className = 'pk-idnote'; bar.appendChild(idNote);
+    var upd = function(){
+      var x = id(), k = x ? key(x) : '';
+      if(k && k !== curKey){ curKey = k; load(); restoreAns(); }
+      tick(); };
+    [CFG.cls, CFG.num].forEach(function(s){ var e = $(s); if(e){ e.addEventListener('input', upd); e.addEventListener('change', upd); } });
+    upd();
+  }
+
+  /* ---- '다음 탭으로' 버튼을 처음부터 보이게 ---- */
+  function fixNext(){
+    (CFG.nextFix || []).forEach(function(p){
+      var b = $(p[0]), panel = $(p[1]); if(!b || !panel) return;
+      var w = b.parentElement && b.parentElement.children.length === 1 && b.parentElement.tagName === 'DIV' ? b.parentElement : b;
+      panel.appendChild(w);
+    });
+    if(CFG.showSel) $$(CFG.showSel).forEach(function(e){ e.classList.remove('hidden'); });
+  }
+
+  /* ---- 바로 채점 문항: 틀리면 잠깐 대기 (5초, 같은 문항 또 틀리면 10초) ---- */
+  var WRONG = CFG.wrongSel || '.wrong,.bad,.badr,.no,.grade-bad';
+  var wrongN = {}, moRecs = [], mo = null, moT = null, moTarget = null;
+  function skipWait(t){
+    if(teacher || restoring || CFG.noWait) return true;
+    if(t.closest('.pk-box,.pk-tcode,.pk-idbar-top,.pk-wait,.pk-c')) return true;
+    if(CFG.waitSkip && t.closest(CFG.waitSkip)) return true;
+    return false;
+  }
+  function ctrlOf(t){
+    var c = t.closest('select,input,button,[role=button]');
+    if(!c) return null;
+    if(c.tagName === 'INPUT' && ['text','number','search','tel'].indexOf(c.type) >= 0 && !c.matches(CFG.waitText || '_')) return null;
+    return c;
+  }
+  function near(a, b){ var p = b; for(var k=0; k<9 && p; k++, p = p.parentElement){ if(p.contains(a)) return true; } return false; }
+  var CHK_RE = /확인|check|채점|정답|제출|submit|grade/i;
+  function isChk(b){ return b !== null && CHK_RE.test((b.id||'') + ' ' + (b.className||'') + ' ' + (b.textContent||'')); }
+  /* c 가 확인 버튼이 아니고, 가까운 곳(4단계 위까지)에 확인 버튼이 있으면 true */
+  function hasCheckBtn(c){
+    if(c.tagName === 'BUTTON' || c.matches('[role=button]')) return false;
+    var p = c.parentElement;
+    for(var k=0; k<4 && p; k++, p = p.parentElement){
+      var bs = $$('button,[role=button]', p).filter(function(b){ return isChk(b) && !b.closest('.pk-box,.pk-tcode,.pk-wait') && !b.hasAttribute('data-sol'); });
+      if(bs.length) return true;
+      if(p.matches('.tabpanel,.panel')) break;
+    }
+    return false;
+  }
+  function startWatch(e){
+    var t = e.target; if(!t || !t.closest) return;
+    var c = ctrlOf(t); if(!c || skipWait(c) || c.classList.contains('pk-locked')) return;
+    if(e.type === 'click' && c.tagName !== 'BUTTON' && !c.matches('[role=button]')) return;
+    if(hasCheckBtn(c)) return;                          // 확인 버튼이 있는 문항: 입력·선택만으로는 대기하지 않고, 확인을 눌렀을 때만
+    if(mo){ mo.disconnect(); clearTimeout(moT); }
+    moTarget = c;
+    moRecs = [];
+    mo = new MutationObserver(function(rs){ moRecs = moRecs.concat(rs); });
+    mo.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style'], characterData:true});
+    moT = setTimeout(endWatch, 40);
+  }
+  function endWatch(){
+    if(!mo) return;
+    var recs = moRecs.concat(mo.takeRecords()); mo.disconnect(); mo = null; moRecs = [];
+    var c = moTarget; moTarget = null; if(!c) return;
+    var hit = null;
+    recs.some(function(r){
+      var n = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      for(var k=0; k<3 && n && !hit; k++, n = n.parentElement){
+        var cand = n.matches(WRONG) ? n : n.querySelector(WRONG);
+        if(cand && vis(cand) && !cand.closest('.pk-box') && near(cand, c) && (!CFG.waitSkip || !cand.closest(CFG.waitSkip))) hit = cand;
+      }
+      return !!hit;
+    });
+    if(hit) lock(c, hit);
+  }
+  function lock(c, hit){
+    var ctrls = [c];
+    if(c.type === 'radio') ctrls = $$('input[type=radio]').filter(function(r){ return r.name === c.name; });
+    else if(c.tagName === 'BUTTON' && c.parentElement){
+      var sib = [].filter.call(c.parentElement.children, function(x){ return x.tagName === 'BUTTON' && x.className.split(' ')[0] === c.className.split(' ')[0]; });
+      if(sib.length >= 2 && !/check|확인/.test(c.className + c.textContent)) ctrls = sib;
+    }
+    var was = ctrls.map(function(x){ return x.disabled; });
+    if(was.every(Boolean)) return;                     // 이미 잠긴 문항(예상하기 결과 등)은 대기 없음
+    var k = c.id || c.name || (c.className + '|' + (c.parentElement && c.parentElement.id));
+    wrongN[k] = (wrongN[k] || 0) + 1;
+    var sec = wrongN[k] === 1 ? 10 : (wrongN[k] === 2 ? 20 : 30);
+    ctrls.forEach(function(x){ x.disabled = true; x.classList.add('pk-locked'); });
+    var w = document.createElement('div'); w.className = 'pk-wait';
+    var anchor = (hit === c || hit.tagName === 'INPUT' || hit.tagName === 'SELECT') ? (c.closest('td,label,.qline') || c) : hit;
+    if(anchor.tagName === 'TD') anchor.appendChild(w); else anchor.parentNode.insertBefore(w, anchor.nextSibling);
+    function txt(){ w.textContent = '⏳ ' + sec + '초 동안 힌트를 읽고 다시 생각해 보세요.'; }
+    txt();
+    var iv = setInterval(function(){
+      sec--; if(sec > 0 && !teacher){ txt(); return; }
+      clearInterval(iv); w.remove();
+      ctrls.forEach(function(x, j){ x.classList.remove('pk-locked'); if(!was[j]) x.disabled = false; });
+    }, 1000);
+  }
+  document.addEventListener('change', startWatch, true);
+  document.addEventListener('click', startWatch, true);
+
+  /* ---- 확인 방식 채점: 여러 칸을 모두 고른 뒤 '확인하기' → 틀린 칸만 표시, 모두 맞히면 원래 해설이 열림 ---- */
+  (CFG.batch || []).forEach(function(g, gi){
+    var sels = g.sels.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    if(!sels.length) return;
+    var done = {};
+    function nopt(x){ return [].filter.call(x.options, function(o){ return o.value !== ''; }).length; }
+    var allBin = sels.every(function(x){ return nopt(x) === 2; });
+    sels.forEach(function(x){
+      x.disabled = false; x.removeAttribute('disabled');
+      x.addEventListener('change', function(e){ if(!e.__kreplay) e.stopImmediatePropagation(); }, true);
+    });
+    var anchor = g.after ? $(g.after) : null;
+    var last = sels[sels.length - 1];
+    if(!anchor){
+      var tb = last.closest('table');
+      anchor = tb ? (tb.parentElement.classList.contains('ttable-wrap') ? tb.parentElement : tb) : (last.closest('.qrow') || last);
+    }
+    var wrap = document.createElement('div'); wrap.className = 'kchk-wrap';
+    wrap.innerHTML = '<button type="button" class="kchk" id="kchk' + gi + '">확인하기</button><div class="kfb"></div>';
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    var btn = wrap.querySelector('button'), fb = wrap.querySelector('.kfb');
+    function hintOf(x){
+      var id = g.hints && g.hints[x.id]; var h = id && document.getElementById(id);
+      return h ? h.textContent.trim() : '';
+    }
+    btn.addEventListener('click', function(){
+      var empty = sels.filter(function(x){ return !done[x.id] && !x.value; });
+      if(empty.length){ fb.className = 'kfb info'; fb.textContent = sels.length > 1 ? '모두 고른 뒤에 확인을 눌러 주세요.' : '먼저 하나를 골라 주세요.'; return; }
+      var wrong = [], ok = 0;
+      sels.forEach(function(x){
+        x.classList.remove('kbad', 'kok');
+        if(done[x.id]){ ok++; return; }
+        var acc = [].concat(g.ok[x.id]);
+        if(acc.indexOf(x.value) >= 0) ok++; else wrong.push(x);
+      });
+      if(!wrong.length){
+        sels.forEach(function(x){
+          if(!done[x.id]){
+            done[x.id] = 1;
+            var ev = new Event('change', {bubbles:true}); ev.__kreplay = true; x.dispatchEvent(ev);
+          }
+          x.classList.add('kok');
+          if(nopt(x) > 2 || sels.length === 1) x.classList.add('klock');
+        });
+        fb.className = 'kfb ok'; fb.textContent = '모두 맞혔어요!';
+        btn.style.display = 'none';
+        return;
+      }
+      var txt;
+      if(sels.length === 1){
+        txt = '아쉬워요. 다시 생각해 보세요.';
+      } else if(allBin){
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. 다시 생각해 보세요.';
+      } else {
+        wrong.forEach(function(x){ if(nopt(x) > 2) x.classList.add('kbad'); });
+        sels.forEach(function(x){ if(wrong.indexOf(x) < 0 && nopt(x) > 2){ x.classList.add('kok'); x.classList.add('klock'); } });
+        var nb = wrong.filter(function(x){ return nopt(x) <= 2; }).length;
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. ' + (nb ? '' : '빨간 칸을 ') + '다시 골라 보세요.';
+      }
+      var hs = wrong.map(hintOf).filter(Boolean);
+      if(hs.length) txt += ' 힌트: ' + hs[0];
+      fb.className = 'kfb bad'; fb.textContent = txt;
+    });
+  });
+  (function(){
+    var st = document.createElement('style');
+    st.textContent = '.kchk-wrap{margin:10px 0 4px}.kchk{margin-top:6px;padding:14px 26px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}'+
+      '.kchk:hover{filter:brightness(1.08)}.kfb{margin-top:10px;font-size:19px;font-weight:700;line-height:1.6}.kfb.bad{color:#c2410c}.kfb.ok{color:#15803d}.kfb.info{color:#5a6478}'+
+      'select.kbad{border-color:#d94f4f !important;background:#fdeeee !important}select.kok{border-color:#15a34a !important;background:#eefaf1 !important}select.klock{pointer-events:none}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---- 형성평가 채점 뒤: 틀린 문항 번호만, 풀이는 맞힌 문항 / 두 번째 제출부터 ---- */
+  var MARK_CLS = ['ok','bad','warnmark','okr','badr','grade-ok','grade-bad'];
+  function labelOf(el, f){
+    var q = el.closest(f.q || '.q') || el.closest('.panel') || f.areaEl;
+    var lab = q.querySelector('.qn,.qnum');
+    if(!lab){ var pq = q.parentElement && q.parentElement.closest('.panel,.q'); if(pq){ lab = pq.querySelector('.qn,.qnum'); } }
+    var num = lab ? lab.textContent.replace(/[^0-9]/g,'') : '';
+    var head = '';
+    if(f.sec){
+      var hs = $$(f.sec, f.areaEl).filter(function(h){ return h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING; });
+      var h = hs[hs.length - 1];
+      if(h && !h.querySelector('.qn,.qnum')) head = h.textContent.trim() + ' ';
+    }
+    return {q:q, label: num ? head + num + '번' : head.trim()};
+  }
+  FORMS.forEach(function(f){
+    document.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest(f.btn) || teacher) return;
+      setTimeout(function(){
+        f.areaEl = $(f.area); if(!f.areaEl) return;
+        var badSel = f.bad || 'input.bad,select.bad,textarea.bad,.badr,.grade-bad,.grade-group-note.bad', okSel = f.ok || 'input.ok,select.ok,textarea.ok,.okr,.grade-ok,.grade-group-note.ok';
+        var bads = $$(badSel, f.areaEl), oks = $$(okSel, f.areaEl);
+        if(!bads.length && !oks.length) return;            // 빈칸이 있어 채점하지 않음
+        S.fa[f.key] = (S.fa[f.key] || 0) + 1;
+        var n = S.fa[f.key];
+        var wrongQ = [], labels = [];
+        bads.forEach(function(b){ var L = labelOf(b, f); if(wrongQ.indexOf(L.q) < 0){ wrongQ.push(L.q); if(L.label && labels.indexOf(L.label) < 0) labels.push(L.label); } });
+        S.last[f.key] = !bads.length;
+        // 칸마다 붙은 표시 지우기
+        $$(badSel + ',' + okSel, f.areaEl).forEach(function(x){ MARK_CLS.forEach(function(c){ x.classList.remove(c); }); });
+        $$(f.notes || '.grade-correct-note,.grade-group-note', f.areaEl).forEach(function(x){ x.remove(); });
+        // 풀이
+        if(f.expl) $$(f.expl, f.areaEl).forEach(function(x){
+          var q = x.closest(f.q || '.q'); var wrong = q && wrongQ.some(function(w){ return w === q || w.contains(q) || q.contains(w); });
+          x.style.display = (!wrong || n >= 2) ? '' : 'none';
+        });
+        var m = $(f.msg);
+        if(m){
+          m.innerHTML = bads.length
+            ? '다시 생각해 볼 문항: <b>' + labels.join(', ') + '</b><br>고쳐서 다시 제출해 보세요.' + (f.expl ? (n >= 2 ? ' 틀린 문항의 풀이도 열었어요.' : ' 맞힌 문항은 풀이를 볼 수 있어요.') : '')
+            : '🎉 모두 맞았어요!' + (f.expl ? ' 문항 아래 풀이를 확인해 보세요.' : '');
+        }
+        save();
+      }, 0);
+    });
+  });
+
+  /* ---- 교사 코드 ---- */
+  function teacherOpen(){
+    if(teacher) return; teacher = true;
+    document.body.classList.add('pk-teacher');
+    var skip = CFG.panels ? $$(CFG.panels) : [];
+    $$('.hidden').forEach(function(e){ if(skip.indexOf(e) < 0) e.classList.remove('hidden'); });
+    $$('[style*="display:none"],[style*="display: none"]').forEach(function(e){
+      if(/(Box|box|Wrap|Reveal|reveal)$/.test(e.id || '') || e.matches(CFG.teacherShow || '_')) e.style.display = 'block'; });
+    $$('select:disabled,input:disabled,button:disabled,textarea:disabled').forEach(function(e){ e.disabled = false; e.classList.remove('pk-locked'); });
+    $$('.pk-wait').forEach(function(e){ e.remove(); });
+    new MutationObserver(function(){ $$('button:disabled').forEach(function(e){ if(e.textContent.indexOf('제출') < 0) e.disabled = false; }); })
+      .observe(document.body, {subtree:true, childList:true});
+    if(CFG.teacher) try{ CFG.teacher(); }catch(e){}
+    cRender(); render();
+  }
+  window.PK_TEACHER = teacherOpen;
+  function placeTeacher(){
+    if(CFG.tcodeSel){
+      document.addEventListener('input', function(e){
+        if(e.target && e.target.matches && e.target.matches(CFG.tcodeSel) && e.target.value.trim() === TEACHER_CODE) setTimeout(teacherOpen, 0);
+      }, true);
+      return;
+    }
+    var foot = null;
+    $$('div,footer').forEach(function(e){ if(!foot && e.children.length === 0 && /제작: 교사 이수진/.test(e.textContent)) foot = e; });
+    if(!foot) return;
+    var inp = document.createElement('input'); inp.type = 'password'; inp.className = 'pk-tcode'; inp.placeholder = '교사 코드'; inp.setAttribute('aria-label','교사 코드');
+    foot.appendChild(inp);
+    inp.addEventListener('input', function(){
+      if(inp.value.trim() === TEACHER_CODE){ inp.value = ''; teacherOpen();
+        if(!foot.querySelector('.pk-tmsg')){ var m = document.createElement('span'); m.className = 'pk-tmsg'; m.textContent = '교사 모드: 잠긴 활동을 모두 열었습니다.'; foot.appendChild(m); } }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var r = e.target.closest && e.target.closest('[data-pkre]');
+    if(r){ sendErr = false; clearTimeout(retryT); S.dirty = true; send(); }
+  });
+  (CFG.flagsOn || []).forEach(function(f){ K.on(f[0], f[1] || 'click', f[2]); });
+  if(CFG.init) try{ CFG.init(K); }catch(e){}
+  // 개인정보 안내 문장 지우기
+  $$('.privacy-note,.pnote').forEach(function(e){
+    var parts = e.innerHTML.split(/<br\s*\/?>/i).filter(function(x){ return !/제출한 내용은|이름 대신 번호/.test(x); });
+    if(!parts.join('').trim()) e.remove(); else e.innerHTML = parts.join('<br>');
+  });
+  /* ---- 개념기반 구성: 핵심 질문 · 탭별 질문 · 생각 정리 · 핵심 질문 답하기 · 전이 문항 ---- */
+  var CC = CFG.concept || null, cLock = {}, cWrong = {}, cLast = {}, cTimer = null, BL = {}, finEl = null;
+  var NUMS = '①②③④⑤⑥';
+  function place(el, m){
+    var ref;
+    if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(el, ref);
+    else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(el, ref.nextSibling);
+    else if(m.append && (ref = $(m.append))) ref.appendChild(el);
+    else return false;
+    return true;
+  }
+  function bindVal(st){
+    var e = st.bind && $(st.bind); if(!e || e.value === st.val) return;
+    if(e.tagName === 'SELECT' && ![].some.call(e.options, function(o){ return o.value === st.val; })) e.add(new Option(st.val, st.val));
+    e.value = st.val; fire(e);
+  }
+  function stepsHtml(bid){
+    var b = BL[bid], d = S.cc[bid] || 0, out = '';
+    b.steps.forEach(function(st, i){
+      if(!teacher && i > d) return;
+      var k = bid + ':' + i, num = b.steps.length > 1 ? NUMS.charAt(i) + ' ' : '';
+      out += '<div class="pk-st"><div class="pk-sq">' + num + st.q + '</div>';
+      if(i < d){
+        var okO = st.opts.filter(function(o){ return o.ok; })[0];
+        out += '<div class="pk-o done">✓ ' + okO.t + '</div>';
+        bindVal(st);
+      } else {
+        var secs = Math.ceil(((cLock[k] || 0) - Date.now()) / 1000), lk = secs > 0 && !teacher;
+        st.opts.forEach(function(o, j){
+          out += '<button type="button" class="pk-o' + (cLast[k] === j ? ' sel' : '') + '" data-b="' + bid + '" data-s="' + i + '" data-o="' + j + '"' + (lk ? ' disabled' : '') + '>' + o.t + '</button>';
+        });
+        if(cLast[k] !== undefined) out += '<div class="pk-hint">' + st.opts[cLast[k]].why + (lk ? '<br>⏳ ' + secs + '초 동안 힌트를 읽고 다시 생각해 보세요.' : '') + '</div>';
+      }
+      out += '</div>';
+    });
+    return out;
+  }
+  function thinkHtml(b){
+    if(b.when){
+      try{ if(b.when() && !S.flags[b.flag]) K.setFlag(b.flag); }catch(e){}
+      return S.flags[b.flag] ? '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + (b.sumTitle || '내가 정리한 생각') + '</span><br>' + b.sentence + '</div>' : '';
+    }
+    var h = '<div class="pk-ch">🧩 ' + (b.title || '생각 정리') + ' <small>' + (b.sub || '한 단계씩 골라 보세요') + '</small></div>' + stepsHtml(b.id);
+    if((S.cc[b.id] || 0) >= b.steps.length) h += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ 내가 정리한 생각</span><br>' + b.sentence + '</div>';
+    return h;
+  }
+  function keyReport(txt){
+    var F = CC.final.essay, hit = F.keys.filter(function(k){ return k[1].test(txt); });
+    return { hit: hit, all: F.keys };
+  }
+  function finalRender(){
+    var F = CC.final; if(!finEl) return;
+    var col = '';
+    F.collect.forEach(function(c){
+      var b = BL[c.think];
+      if(c.hide && !teacher) return;
+      if(S.flags[b.flag] || teacher) col += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + c.name + '</span>' + ((c.hide && !teacher) ? ' 완료' : '<br>' + b.sentence) + '</div>';
+      else col += '<div class="pk-sent no"><b>○ ' + c.name + '</b> 아직 완료하지 않았어요. <button type="button" class="pk-go" data-go="' + c.go + '">이 탭으로 가기</button></div>';
+    });
+    finEl.querySelector('[data-r=col]').innerHTML = col;
+    finEl.querySelector('[data-r=fs]').innerHTML = stepsHtml('fs');
+    var fsDone = (S.cc.fs || 0) >= BL.fs.steps.length;
+    finEl.querySelector('[data-r=essay]').style.display = (fsDone || teacher) ? '' : 'none';
+    var eo = !!S.flags.essayOk, efb = '';
+    if(eo){
+      var txt = (S.ext.essay || ''), r = keyReport(txt);
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; });
+      efb = '<div class="pk-keys"><b>✓ 내 글에 들어 있는 핵심</b><br>' + (r.hit.length ? r.hit.map(function(k){ return k[0]; }).join(' · ') : '없어요') +
+        (miss.length ? '<br><b style="color:#c2410c">○ 빠진 핵심</b><br><span style="color:#c2410c">' + miss.map(function(k){ return k[0]; }).join(' · ') + '</span> <small>— 글에 보태 쓰면 더 좋아요.</small>' : '<br><b style="color:#15803d">빠진 핵심이 없어요!</b>') +
+        '<br><small>컴퓨터가 단어를 찾아본 결과라 정확하지 않을 수 있어요. 아래 모범 답안과 비교해 보세요.</small></div>' +
+        '<div class="pk-sent"><b>📌 모범 답안</b><br>' + F.essay.model + '</div>';
+    }
+    finEl.querySelector('[data-r=efb]').innerHTML = efb;
+    if(F.transfer){
+      var trShow = eo || teacher;
+      finEl.querySelector('[data-r=trwrap]').style.display = trShow ? '' : 'none';
+      finEl.querySelector('[data-r=tr]').innerHTML = trShow ? stepsHtml('tr') : '';
+      var trDone = (S.cc.tr || 0) >= 1;
+      finEl.querySelector('[data-r=trok]').innerHTML = trDone ? '<div class="pk-sent"><b>✓ 전이 문항 정답</b><br>' + (F.transfer.done || '') + '</div>' : '';
+    }
+  }
+  function cRender(){
+    if(!CC) return;
+    CC.thinks.forEach(function(b){ var el = $('.pk-c[data-id="' + b.id + '"]'); if(el){ var h = thinkHtml(b); if(el.innerHTML !== h) el.innerHTML = h; } });
+    finalRender();
+    var lockedNow = Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); });
+    if(lockedNow && !cTimer){ cTimer = setInterval(function(){ cRender(); if(!Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); })){ clearInterval(cTimer); cTimer = null; } }, 1000); }
+  }
+  function buildConcept(){
+    if(!CC) return;
+    var cs = document.createElement('style');
+    cs.textContent =
+      '.pk-core{border:2px solid #2d4ea2;border-left-width:8px;background:#f3f6ff;border-radius:14px;padding:14px 18px;margin:18px 0;font-size:20px;line-height:1.75;color:#16202f}'+
+      '.pk-core .k{font-weight:900;color:#2d4ea2}'+
+      '.pk-cq{border-left:6px solid #2d4ea2;background:#f3f6ff;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:20px;font-weight:700;color:#16202f}'+
+      '.pk-cq b{color:#2d4ea2}'+
+      '.pk-c{background:#fff;border:2px solid #d3dbe6;border-radius:16px;padding:16px 18px;margin:18px 0;font-size:19px;line-height:1.7;color:#16202f}'+
+      '.pk-c:empty{display:none}'+
+      '.pk-ch{font-size:21px;font-weight:900;margin-bottom:8px}.pk-ch small{font-size:16px;font-weight:700;color:#6b7a90;margin-left:6px}'+
+      '.pk-sq{font-weight:800;margin:10px 0 4px}'+
+      '.pk-o{display:block;width:100%;text-align:left;padding:11px 14px;margin:7px 0;border:2px solid #d3dbe6;border-radius:12px;background:#fff;font:inherit;font-size:19px;color:#16202f;cursor:pointer;line-height:1.55}'+
+      '.pk-o:hover:not(:disabled):not(.done){border-color:#2d4ea2;background:#f3f6ff}'+
+      '.pk-o.sel{border-color:#d9670f;background:#fff7ed}'+
+      '.pk-o.done{background:#e7f7ee;border-color:#15a34a;color:#15803d;font-weight:700;cursor:default}'+
+      '.pk-o:disabled{opacity:.55;cursor:not-allowed}'+
+      '.pk-hint{margin:6px 0;padding:9px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-weight:700;font-size:18px}'+
+      '.pk-sent{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#e7f7ee;border:2px solid #15a34a;color:#14532d;font-size:19px}'+
+      '.pk-sent.pk-mine{background:#f4efff;border-color:#7c5cc4;color:#3b2a7a}'+
+      '.pk-tag{display:inline-block;margin-bottom:8px;padding:4px 14px;border-radius:999px;background:#7c5cc4;color:#fff;font-weight:800;font-size:17px}'+
+      '.pk-sent.no{background:#f4f5f8;border:2px dashed #c9d1e6;color:#5a6478}'+
+      '.pk-go{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #2d4ea2;background:#fff;color:#2d4ea2;font:inherit;font-size:16px;font-weight:800;cursor:pointer}'+
+      '.pk-fq{padding:10px 14px;border-radius:12px;background:#f3f6ff;border:2px solid #2d4ea2;margin:6px 0 10px;font-size:20px}'+
+      '.pk-essay textarea{display:block;width:100%;min-height:110px;box-sizing:border-box;margin:8px 0;padding:10px 12px;border:2px solid #d3dbe6;border-radius:12px;font:inherit;font-size:19px;line-height:1.6;resize:vertical}'+
+      '.pk-ebtn{padding:9px 20px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}'+
+      '.pk-emsg{margin:6px 0;color:#c2412a;font-weight:800;font-size:18px}'+
+      '.pk-keys{margin:10px 0;padding:10px 14px;border-radius:12px;background:#f4f5f8;font-size:18px}.pk-keys small{color:#6b7a90}';
+    document.head.appendChild(cs);
+    // 핵심 질문 박스
+    if(CC.core){
+      var core = document.createElement('div'); core.className = 'pk-core'; core.id = 'pkCore';
+      core.innerHTML = '<span class="k">핵심 개념</span> ' + CC.core.concepts + '<br><span class="k">핵심 질문</span> ' + CC.core.q;
+      place(core, CC.core.mount || {after:'.story'});
+    }
+    // 탭별 개념적 질문
+    (CC.cq || []).forEach(function(c){
+      var t = $(c.sel); if(!t) return;
+      var d = document.createElement('div'); d.className = 'pk-cq'; d.innerHTML = '🔎 <b>이 탭의 질문</b> · ' + c.text;
+      t.insertBefore(d, t.firstChild);
+    });
+    // 생각 정리
+    (CC.thinks || []).forEach(function(b){
+      BL[b.id] = b;
+      var el = document.createElement('div'); el.className = 'pk-c'; el.setAttribute('data-id', b.id);
+      place(el, b.mount);
+    });
+    // 핵심 질문 답하기
+    if(CC.final){
+      var F = CC.final;
+      BL.fs = {id:'fs', steps:F.steps, flag:'fsOk'};
+      if(F.transfer) BL.tr = {id:'tr', steps:[F.transfer], flag:'transferOk'};
+      finEl = document.createElement('div'); finEl.className = 'pk-c'; finEl.id = 'pkFinal';
+      finEl.innerHTML = '<div class="pk-ch">🎯 ' + (F.title || '핵심 질문에 답하기') + '</div>' +
+        '<div class="pk-fq"><b>핵심 질문</b> ' + CC.core.q + '</div>' +
+        '<div data-r="col"></div><div data-r="fs"></div>' +
+        '<div class="pk-essay" data-r="essay" style="display:none"><div class="pk-sq">' + (CC.final.essay.q || '이제 핵심 질문의 답을 직접 써 보세요.') + '</div>' +
+        (CC.final.essay.hint === '' ? '' : '<div>' + (CC.final.essay.hint || '위에서 정리한 문장을 이음말(<b>그래서, 따라서, ~므로, ~면</b>)로 이어 쓰면 돼요.') + '</div>') +
+        '<textarea id="coreEssay" placeholder="' + (CC.final.essay.ph || '이음말을 넣어 이어 써 보세요.') + '"></textarea>' +
+        '<button type="button" class="pk-ebtn" id="pkEssayBtn">확인하기</button><div class="pk-emsg" data-r="emsg"></div><div data-r="efb"></div></div>' +
+        '<div data-r="trwrap" style="display:none"><div class="pk-ch" style="margin-top:14px">🚀 새로운 상황에 적용하기</div><div data-r="tr"></div><div data-r="trok"></div></div>';
+      place(finEl, F.mount);
+    }
+    BL.fs && (BL.fs.onDone = function(){ K.setFlag('fsOk'); });
+    CC.thinks.forEach(function(b){ b.onDone = function(){ K.setFlag(b.flag); }; });
+    if(BL.tr) BL.tr.onDone = function(){ K.setFlag('transferOk'); S.ext.tr = '정답 (' + ((cWrong['tr:0'] || 0) + 1) + '번째 시도)'; S.dirty = true; };
+    document.addEventListener('click', function(e){
+      var t = e.target; if(!t.closest) return;
+      var g = t.closest('[data-go]'); if(g){ var tb = $(g.getAttribute('data-go')); if(tb) tb.click(); return; }
+      if(t.closest('#pkEssayBtn')){ essayCheck(); return; }
+      var o = t.closest('.pk-o[data-b]'); if(!o || o.disabled) return;
+      var bid = o.getAttribute('data-b'), s = +o.getAttribute('data-s'), j = +o.getAttribute('data-o');
+      var b = BL[bid], st = b.steps[s], opt = st.opts[j], k = bid + ':' + s;
+      if(opt.ok){
+        delete cLast[k]; delete cLock[k];
+        S.cc[bid] = Math.max(S.cc[bid] || 0, s + 1);
+        if(st.bind) bindVal(st);
+        if(S.cc[bid] >= b.steps.length && b.onDone) b.onDone();
+        S.dirty = true; save();
+      } else {
+        cWrong[k] = (cWrong[k] || 0) + 1; cLast[k] = j;
+        var sec = cWrong[k] === 1 ? 10 : (cWrong[k] === 2 ? 20 : 30);
+        if(!teacher) cLock[k] = Date.now() + sec * 1000;
+      }
+      cRender(); tick();
+    });
+  }
+  function essayCheck(){
+    var ta = $('#coreEssay'), m = finEl.querySelector('[data-r=emsg]'), txt = (ta.value || '').trim();
+    var conn = /그래서|따라서|그러므로|므로|니까|하면|이면|라면|때문/.test(txt);
+    if(txt.length < CC.final.essay.min){ m.textContent = CC.final.essay.min + '자 이상 써 보세요.'; return; }
+    if(!conn && !CC.final.essay.noConn){ m.textContent = '이음말(그래서, 따라서, ~므로, ~면)을 넣어 이어 써 보세요.'; return; }
+    var r = keyReport(txt), need = CC.final.essay.need || 2;
+    if(r.hit.length < need){
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; }).map(function(k){ return k[0]; });
+      m.textContent = '핵심이 조금 부족해요. 빠진 것: ' + miss.join(', ') + ' — 보태서 다시 써 보세요.'; return;
+    }
+    m.textContent = '';
+    S.ext.essay = txt; S.ext.keys = r.hit.length + '/' + r.all.length + ' (' + r.hit.map(function(k){ return k[0]; }).join(', ') + ')';
+    K.setFlag('essayOk'); S.dirty = true; save(); cRender(); tick();
+  }
+
+  if(!CFG.plainTabs) (function(){ var s = document.createElement('style'); s.textContent = '.mtab .md,.tabbtn .md,.tab .md{display:none!important}.mtab,.tabbtn,.tab{display:flex!important;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;align-self:stretch;min-height:78px;padding-top:12px!important;padding-bottom:12px!important}.mtab .mt,.tabbtn .mt,.tab .mt{margin-top:2px!important;line-height:1.3}.tabnav,.tabs,#tabs{align-items:stretch}'; document.head.appendChild(s); })();
+  fixNext(); buildConcept(); mountBoxes(); placeId(); placeTeacher(); render();
+  if(CFG.tabsRoot && $(CFG.tabsRoot)) new MutationObserver(function(){ render(); }).observe($(CFG.tabsRoot), {childList:true, subtree:true});
+  setInterval(tick, 1200);
+})();
+</script>
+</body>
+</html>
