@@ -337,7 +337,7 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 </div>
 <div class="summary hidden" id="t2dSum">
 <table class="stab sexchr">
-<tr><th><span class="tag auto">상염색체</span></th><td>1번~22번 염색체(<b>44개</b>, 22쌍)입니다.<br>남녀 모두 <b>같은 모양과 크기</b>를 가집니다.</td></tr>
+<tr><th><span class="tag auto">상염색체</span></th><td>성별과 관계없이 <b>한 쌍의 두 염색체는 모양과 크기가 같습니다.</b><br>상염색체는 모두 <b>22쌍(44개)</b>입니다.</td></tr>
 <tr><th><span class="tag sex">성염색체</span></th><td>23번째 쌍(<b>2개</b>)입니다.<br>남녀에 따라 다르며, 여자는 <b>XX</b>, 남자는 <b>XY</b>입니다.</td></tr>
 </table>
 </div>
@@ -1055,6 +1055,25 @@ function teacherOpen(){if(TEACHER)return;TEACHER=true;document.body.classList.ad
 /* ===================== 시작 ===================== */
 t1Init();t1bInit();t2aInit();t2bInit();t2cInit();t2dInit();t3zInit();t3aInit();t3bInit();t3QzInit();t4Init();
 </script>
+
+<style>
+.rangebox{background:#fff4e6;border:2px solid #f0a35e;border-radius:14px;padding:10px 14px 8px}
+.rangebox .rhint{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:16px;color:#c2570b;margin-bottom:2px}
+.rangebox .rhint b{display:inline-block;animation:rnudge 1s ease-in-out infinite}
+.rangebox.used .rhint b{animation:none}
+@keyframes rnudge{0%,100%{transform:translateX(-4px)}50%{transform:translateX(5px)}}
+.rangebox input[type=range]{-webkit-appearance:none;appearance:none;height:14px;border-radius:8px;background:#f6cfa5;outline:none}
+.rangebox input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#ff7a00;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:grab}
+.rangebox input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ff7a00;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:grab}
+.rangebox:not(.used) input[type=range]::-webkit-slider-thumb{animation:rpulse 1.2s ease-in-out infinite}
+@keyframes rpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,0,.6)}50%{box-shadow:0 0 0 10px rgba(255,122,0,0)}}
+</style>
+<script>
+document.querySelectorAll('.rangebox').forEach(function(b){
+  var h=document.createElement('div'); h.className='rhint'; h.innerHTML='<b>◀</b> 주황 손잡이를 끌어 보세요 <b>▶</b>'; b.insertBefore(h,b.firstChild);
+  var r=b.querySelector('input[type=range]'); if(r) r.addEventListener('input',function(){ b.classList.add('used'); });
+});
+</script>
 <script>window.PK_CFG=function(K){
   function items(n){ return TAB_ITEMS[n].map(function(x){ return [x[0], x[1]]; }); }
   return {
@@ -1260,7 +1279,7 @@ t1Init();t1bInit();t2aInit();t2bInit();t2cInit();t2dInit();t3zInit();t3aInit();t
       tabs: CFG.tabs.map(function(q){ return q.name; }).join('|'),
       done: S.times.filter(Boolean).length + '/' + N, form: formText(), updated: new Date().toISOString() };
     if(FKEYS.length) rec.hasForm = 1;
-    if(CFG.concept && CFG.concept.ext) rec.ext = CFG.concept.ext.map(function(z){ return [z[0], S.ext[z[1]] || '']; });
+    if(CFG.concept && CFG.concept.ext) rec.ext = CFG.concept.ext.map(function(z){ return [z[0], S.ext[z[1]] || (z[1] === 'essay' && S.ext.essayDraft ? '(미통과) ' + S.ext.essayDraft : '')]; });
     for(var i=0;i<N;i++) rec['t'+(i+1)] = cell(i);
     S.dirty = false;
     var fin = false;
@@ -1781,6 +1800,7 @@ t1Init();t1bInit();t2aInit();t2bInit();t2cInit();t2dInit();t3zInit();t3aInit();t
   }
   function essayCheck(){
     var ta = $('#coreEssay'), m = finEl.querySelector('[data-r=emsg]'), txt = (ta.value || '').trim();
+    if(txt && !S.ext.essay){ S.ext.essayDraft = txt; S.dirty = true; save(); }
     var conn = /그래서|따라서|그러므로|므로|니까|하면|이면|라면|때문/.test(txt);
     if(txt.length < CC.final.essay.min){ m.textContent = CC.final.essay.min + '자 이상 써 보세요.'; return; }
     if(!conn && !CC.final.essay.noConn){ m.textContent = '이음말(그래서, 따라서, ~므로, ~면)을 넣어 이어 써 보세요.'; return; }
