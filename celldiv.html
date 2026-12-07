@@ -150,6 +150,16 @@ body.teacher .lockmsg{display:none}
 body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher #t3NoRep,body.teacher #t3RepPart{display:block!important}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}.prow{grid-template-columns:1fr}.stat{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sqslots{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.sqslot{display:flex;gap:12px;align-items:center;min-height:48px;border:2px dashed #c4cbd9;border-radius:12px;padding:6px 14px;background:#fff;font-size:16px;line-height:1.5}
+.sqslot b{width:28px;height:28px;border-radius:50%;background:#1f2937;color:#fff;display:grid;place-items:center;flex:none;font-size:15px}
+.sqslot i{color:#8a93a8;font-style:normal}
+.sqslot.filled{border-style:solid;border-color:#9aa4b6;cursor:pointer;background:#f8fafc}
+.sqslot.ok{border-color:var(--ok);background:var(--okL)}
+.sqslot.no{border-color:var(--bad);background:var(--badL)}
+.sqpool{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.sqcard{text-align:left;border:2px solid #cfd6e2;border-radius:12px;background:#f3f6fb;padding:10px 14px;font-size:16px;line-height:1.5;cursor:pointer;font-family:inherit;color:inherit}
+.sqcard:hover{border-color:#d9670f}
 </style>
 </head>
 <body>
@@ -394,11 +404,10 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 <div class="qbox" id="t3Q"></div>
 </div>
 <div class="card hidden" id="t3Quiz">
-<h3>활동 3 · 단계별 특징 퀴즈</h3>
-<p class="lead">각 설명은 어느 단계의 특징일까요?</p>
-<p class="lead">헷갈리면 위에서 단계를 다시 넘겨 보며 확인해 보세요.</p>
+<h3>활동 3 · 일어나는 순서</h3>
+<p class="lead">핵분열에서 일어나는 일을 순서대로 놓아 보세요.<br>카드를 누르면 1번부터 차례로 놓이고, 놓인 카드를 누르면 다시 내려가요.</p>
 <div class="quizlist" id="t3QzList"></div>
-<div class="row"><button class="btn dark" id="t3QzChk">채점하기</button></div>
+<div class="row"><button class="btn dark" id="t3QzChk">확인하기</button></div>
 <div id="t3QzFb"></div>
 <div class="summary hidden" id="t3QzSum">
 <table class="stab"><tr><th>간기</th><td><span class="k">DNA 복제</span>가 일어나 유전 물질의 양이 2배가 됩니다.<br>세포 주기에서 <span class="k">가장 긴</span> 시기입니다.</td></tr>
@@ -780,16 +789,16 @@ const T3Q={
     desc:'분열하기 전의 간기입니다.<br>염색체가 <b class="key">실처럼 풀어진 염색사</b> 상태로 핵 속에 있습니다.'},
   inter:{q:'세포 안의 염색체는 몇 개인가요?<br><span class="note">붙어 있는 두 가닥은 염색체 1개로 세요.</span>',ans:4,hint:'두 가닥이 붙어 있으면 염색체 1개입니다. 색깔별로 다시 세어 보세요.',
     q2:'복제 전과 비교하여 달라진 것은 무엇인가요?',opts:['DNA의 양이 2배가 되었다','염색체 수가 2배가 되었다','핵막이 사라졌다'],ans2:0,hint2:'가닥이 늘어난 것과 염색체가 늘어난 것은 같을까요? 활동 1의 확대 장면을 떠올려 보세요.',
-    desc:'DNA가 <b class="key">복제</b>되어 두 가닥(<b class="key">염색 분체</b>)이 나란히 붙어 있습니다.<br>염색체 수는 그대로 4개, <b class="key">DNA의 양은 2배</b>입니다.<br>아직 실처럼 풀어져 있습니다.'},
+    desc:'DNA가 <b class="key">복제</b>되어 <b class="key">염색 분체</b> 2개가 붙어 있는 염색체가 만들어졌습니다.<br>염색체 수는 그대로 4개, <b class="key">DNA의 양은 2배</b>입니다.<br>아직 실처럼 풀어져 있습니다.'},
   pro:{q:'세포 안의 염색체는 몇 개인가요?<br><span class="note">X자 모양 하나를 염색체 1개로 세요.</span>',ans:4,hint:'X자 모양의 개수를 다시 세어 보세요.',
-    q2:'전기에 일어나는 변화는 무엇인가요?',opts:['핵막이 사라지고, 염색사가 뭉쳐 염색체가 나타난다','염색 분체가 나뉘어 양쪽 끝으로 이동한다','핵막이 다시 생기고 염색체가 풀어진다'],ans2:0,hint2:'간기와 비교해 핵막과 염색체 모양이 어떻게 달라졌는지 보세요.',
+    q2:'전기에 일어나는 변화는 무엇인가요?',opts:['핵막이 사라지고, 염색사가 뭉쳐 염색체가 나타난다','염색체가 염색 분체로 분리되어 양쪽 끝으로 이동한다','핵막이 다시 생기고 염색체가 풀어진다'],ans2:0,hint2:'간기와 비교해 핵막과 염색체 모양이 어떻게 달라졌는지 보세요.',
     desc:'염색사가 <b class="key">굵고 짧게 뭉쳐</b> 염색체가 뚜렷하게 보입니다.<br><b class="key">핵막이 사라지고</b>, 세포 양쪽 끝에서 <b class="key">방추사</b>가 만들어지기 시작합니다.'},
   meta:{q:'세포 안의 염색체는 몇 개인가요?',ans:4,hint:'X자 모양의 개수를 다시 세어 보세요.',
     q2:'염색체들은 세포의 어디에 모여 있나요?',opts:['세포의 가운데','세포의 양쪽 끝','세포 전체에 흩어져 있다'],ans2:0,hint2:'세포의 양쪽 끝과 가운데 중 염색체가 어디에 있는지 다시 살펴보세요.',
     desc:'염색체 4개가 <b class="key">세포 가운데</b>에 늘어서고, 양쪽에서 온 방추사가 붙습니다.<br>염색체가 가장 뚜렷하여 <b class="key">모양과 수를 관찰하기 좋습니다</b>.'},
   ana:{dual:true,q:'양쪽 끝으로 이동하는 염색체는 각각 몇 개인가요?<br><span class="note">떨어져 나간 염색 분체는 각각 염색체 1개로 세요.</span>',ans:4,hint:'왼쪽과 오른쪽 끝으로 가는 염색체를 하나씩 세어 보세요.',
-    q2:'후기에 일어나는 변화는 무엇인가요?',opts:['염색 분체가 분리되어 양쪽 끝으로 이동한다','상동 염색체끼리 짝을 지어 이동한다','염색체가 복제된다'],ans2:0,hint2:'중기에 붙어 있던 두 가닥이 어떻게 되었는지 보세요.',
-    desc:'<b class="key">염색 분체가 분리</b>되어 양쪽 끝으로 이동하고, 각각 하나의 염색체가 됩니다.<br>양쪽에 네 가지 색 염색체가 <b class="key">하나씩, 똑같이</b> 나뉩니다.'},
+    q2:'후기에 일어나는 변화는 무엇인가요?',opts:['염색체가 염색 분체로 분리되어 양쪽 끝으로 이동한다','상동 염색체끼리 짝을 지어 이동한다','염색체가 복제된다'],ans2:0,hint2:'중기에 붙어 있던 두 가닥이 어떻게 되었는지 보세요.',
+    desc:'염색체가 <b class="key">염색 분체로 분리</b>되어 양쪽 끝으로 이동하고, 각각 하나의 염색체가 됩니다.<br>양쪽에 네 가지 색 염색체가 <b class="key">하나씩, 똑같이</b> 나뉩니다.'},
   telo:{q:'딸핵 하나에 들어 있는 염색체는 몇 개인가요?',ans:4,hint:'한쪽 핵 안의 염색체를 하나씩 세어 보세요.',
     q2:'핵이 두 개가 되었습니다.<br>그렇다면 세포도 두 개가 되었다고 할 수 있을까요?',opts:['예, 세포도 두 개가 되었다','아니요, 아직 세포는 하나이다'],ans2:1,hint2:'바깥쪽 세포막을 따라가 보세요. 세포가 둘로 나뉘었나요?',
     desc:'<b class="key">핵막이 다시 생기고</b> 염색체가 풀어지면서 <b class="key">딸핵 두 개</b>가 만들어집니다.<br>딸핵의 염색체 수는 원래 세포와 같은 4개입니다.<br>아직 <b class="key">세포질은 나누어지지 않았습니다</b>.',next:true}};
@@ -833,13 +842,24 @@ const QZ=[['염색체가 세포 가운데에 한 줄로 늘어선다.','중기']
  ['핵막이 다시 생기고 염색체가 풀어져 핵이 2개가 된다.','말기'],
  ['세포 주기에서 가장 긴 시간을 차지한다.','간기'],
  ['방추사가 만들어지기 시작한다.','전기']];
-function t3QzInit(){$('#t3QzList').innerHTML=QZ.map((q,i)=>`<div class="qzrow"><span class="qt">${i+1}. ${q[0]}</span><select class="blank" id="qz${i}"><option value="">선택</option>${QZ_ST.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('');
-  QZ.forEach((q,i)=>$('#qz'+i).onchange=e=>e.target.classList.remove('ok','no'));
-  $('#t3QzChk').onclick=t3QzCheck;}
-function t3QzCheck(){let n=0,empty=0;QZ.forEach((q,i)=>{const el=$('#qz'+i);el.classList.remove('ok','no');if(!el.value){empty++;return;}const ok=el.value===q[1];if(ok)n++;el.classList.add(ok?'ok':'no');});
-  if(empty&&!TEACHER){$('#t3QzFb').innerHTML=`<div class="fb no">아직 고르지 않은 문항이 ${empty}개 있어요.</div>`;return;}
-  if(n===QZ.length){$('#t3QzFb').innerHTML='<div class="fb ok">모두 맞았어요! 단계별 특징을 정리해 봅시다.</div>';show('#t3QzSum');}
-  else $('#t3QzFb').innerHTML=`<div class="fb no">${QZ.length}문항 중 ${n}문항을 맞혔어요.<br>빨간 칸의 단계를 다시 생각해 보세요.</div>`;}
+/* ----- 순서 배열 활동: 카드를 눌러 일어나는 순서대로 놓기 ----- */
+const SEQ={};
+function seqInit(o){const n=o.items.length,S={slots:Array(n).fill(null),done:false,mark:null};SEQ[o.key]=Object.assign(S,{o});const L=$(o.list);
+  function render(){let h='<div class="sqslots">'+S.slots.map((v,i)=>`<div class="sqslot${v==null?'':' filled'}${S.mark&&S.mark[i]?' '+S.mark[i]:''}" data-i="${i}"><b>${i+1}</b><span>${v==null?'<i>아래 카드를 눌러 놓으세요</i>':o.items[v]}</span></div>`).join('')+'</div><div class="sqpool">'+o.order.filter(k=>!S.slots.includes(k)).map(k=>`<button type="button" class="sqcard" data-k="${k}">${o.items[k]}</button>`).join('')+'</div>';
+    L.innerHTML=h;
+    L.querySelectorAll('.sqcard').forEach(b=>b.onclick=()=>{if(S.done)return;const i=S.slots.indexOf(null);if(i<0)return;S.slots[i]=+b.dataset.k;S.mark=null;$(o.fb).innerHTML='';render();});
+    L.querySelectorAll('.sqslot.filled').forEach(b=>b.onclick=()=>{if(S.done)return;S.slots[+b.dataset.i]=null;S.mark=null;$(o.fb).innerHTML='';render();});}
+  S.render=render;
+  S.check=()=>{if(S.slots.includes(null)&&!TEACHER){$(o.fb).innerHTML='<div class="fb no">카드를 모두 놓은 뒤에 확인해 주세요.</div>';return;}
+    S.mark=S.slots.map((v,i)=>v==null?'':(v===i?'ok':'no'));const ok=S.slots.every((v,i)=>v===i);
+    if(ok){S.done=true;$(o.fb).innerHTML='<div class="fb ok">순서가 맞아요! 각 단계의 특징을 정리해 봅시다.</div>';show(o.sum);o.onDone&&o.onDone();}
+    else $(o.fb).innerHTML='<div class="fb no">빨간 칸의 순서를 다시 생각해 보세요.<br>앞에서 일어난 일이 뒤에서 일어나는 일의 조건이 되는지 따져 보세요.</div>';
+    render();};
+  $(o.chk).onclick=S.check;render();return S;}
+function seqFill(key){const S=SEQ[key];S.slots=S.o.items.map((_,i)=>i);S.done=false;S.check();}
+
+const QZITEMS=['DNA가 복제되어 염색 분체 2개가 붙어 있는 염색체가 만들어진다.','핵막이 사라지고, 굵고 짧게 뭉친 염색체가 나타난다.','염색체가 세포 가운데에 한 줄로 늘어선다.','염색체가 염색 분체로 분리되어 양쪽 끝으로 이동한다.','핵막이 다시 생기고 염색체가 풀어져 핵이 2개가 된다.'];
+function t3QzInit(){seqInit({key:'t3Qz',list:'#t3QzList',chk:'#t3QzChk',fb:'#t3QzFb',sum:'#t3QzSum',items:QZITEMS,order:[3,0,4,2,1]});}
 
 function telNuclei(lx,rx_,y,sc=.72){let h='';[[lx,1],[rx_,-1]].forEach(([nx,side])=>{h+=`<ellipse cx="${nx.toFixed(1)}" cy="${y}" rx="58" ry="62" fill="${NUC_FILL}" stroke="${NUC_LINE}" stroke-width="2.5"/>`;
     h+=`<g transform="translate(${nx.toFixed(1)},${y})">${T4_TH.map(th=>threadSVG(th,0,2.8)).join('')}</g>`;});return h;}
@@ -1043,7 +1063,7 @@ function teacherOpen(){if(TEACHER)return;TEACHER=true;document.body.classList.ad
   T2a.zoom=true;T2a.found=true;T2a.cyto=true;show('#t2aBack');drawCell();$('#t2aInfo').innerHTML='<p>핵 속에 실처럼 풀어진 구조가 보입니다.</p><p>이것이 <span class="k">염색사</span>입니다.</p><p>염색사에는 세포가 자라고, 세포 소기관을 만들고, 생명 활동을 하는 데 필요한 <span class="k">유전 정보</span>가 들어 있습니다.</p>';
   T2b.c=1;T2b.maxed=true;$('#t2bRange').value=100;drawCoil();t2bShowCmp();
   T2b.rev=new Set(['chrom','protein','dna','gene']);drawChain();
-  show('#t3Quiz');QZ.forEach((q,i)=>$('#qz'+i).value=q[1]);t3QzCheck();
+  show('#t3Quiz');seqFill('t3Qz');
   $('#fb1').value='DNA';$('#fb2').value='단백질';$('#fb3').value='DNA';t2bFill();
   [['blue',0,0],['pink',0,1],['purple',1,0],['teal',1,1],['green',2,0],['orange',2,1]].forEach(([id,si,k])=>{T2c.slot[id]=[si,k];T2c.pos[id]=slotPos(id,si,k);});t2cCheck();t2cQPick(1);t2dShow(null);
   // 탭 3
