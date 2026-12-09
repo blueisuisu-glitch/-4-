@@ -160,7 +160,7 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 .sqpool{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .sqcard{text-align:left;border:2px solid #cfd6e2;border-radius:12px;background:#f3f6fb;padding:10px 14px;font-size:16px;line-height:1.5;cursor:pointer;font-family:inherit;color:inherit}
 .sqcard:hover{border-color:#d9670f}
-</style>
+#t1bObs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#t1bObs .opt{width:100%}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -225,26 +225,19 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 <div class="card">
 <h3>활동 2 · 큰 세포 하나와 작은 세포 여덟 개</h3>
 <p class="lead">A는 한 변 2 cm 정육면체 1개, B는 한 변 1 cm 정육면체 8개입니다.<br>두 경우 모두 <span class="k">전체 부피는 8 cm³</span>로 같습니다.</p>
+<div id="t1bLab">
+<div class="sec">
+<p class="lead">A와 B를 <span class="k">비커</span>에 넣고 ‘용액 채우기’를 누른 뒤, 아래 <span class="k">단면</span>이 물드는 모습을 관찰해 보세요.</p>
+<div class="row"><button class="btn h" id="t1bPlay">▶ 용액 채우기</button><button class="btn" id="t1bReset">처음 상태로</button></div>
+<div class="rangebox"><div>표면에서 안쪽으로 스며든 거리: <b><span id="t1bDist">0.00</span> cm</b></div><input type="range" id="t1bRange" min="0" max="50" value="0"><div class="lbls"><span>0 cm</span><span>0.25 cm</span><span>0.5 cm</span></div></div>
 <div class="stage"><svg id="diffSvg" viewBox="0 0 760 440"></svg></div>
-<div class="sec">
-<h4 class="step">예상하기</h4>
-<p class="lead">어느 쪽이 <span class="k">물질 교환</span>에 더 유리할까요?</p>
-<div class="opts" id="t1bPred"></div>
-<div class="lockmsg" id="t1bLock">예상을 고르면 실험이 열립니다.</div>
-</div>
-<div id="t1bLab" class="locked">
-<div class="sec">
-<h4 class="step">실험하기</h4>
-<p class="lead">‘물질 넣기’를 누르고, 아래 <span class="k">단면</span>이 물드는 모습을 관찰해 보세요.</p>
-<div class="row"><button class="btn h" id="t1bPlay">▶ 물질 넣기</button><button class="btn" id="t1bReset">처음 상태로</button></div>
-<div class="rangebox"><div>표면에서 안쪽으로 이동한 거리: <b><span id="t1bDist">0.00</span> cm</b></div><input type="range" id="t1bRange" min="0" max="100" value="0"><div class="lbls"><span>0 cm</span><span>0.5 cm</span><span>1 cm</span></div></div>
-<p class="note">※ 모든 표면에서 같은 거리만큼 물질이 들어온다고 가정한 개념 모형임<br>실제 확산 속도를 나타낸 것은 아님</p>
-<table class="cmp"><thead><tr><th></th><th>전체 부피</th><th>총표면적</th><th>물질이 들어간 부피</th></tr></thead>
+<p class="note">※ 모든 표면에서 같은 거리만큼 용액이 스며든다고 가정한 개념 모형임<br>실제 확산 속도를 나타낸 것은 아님</p>
+<table class="cmp"><thead><tr><th></th><th>전체 부피</th><th>총표면적</th><th>용액이 스며든 부피</th></tr></thead>
 <tbody><tr><td>A</td><td>8 cm³</td><td>6 × 2 × 2 = 24 cm²</td><td id="t1bPA">0%</td></tr><tr><td>B</td><td>8 cm³</td><td>8 × (6 × 1 × 1) = 48 cm²</td><td id="t1bPB">0%</td></tr></tbody></table>
 </div>
 <div class="sec">
-<h4 class="step">관찰하기</h4>
-<p class="lead">물질이 0.5 cm 이동했을 때, <span class="k">중심까지 물질이 도달한 쪽</span>은?</p>
+<h4 class="step">까닭 찾기</h4>
+<p class="lead">B에서 <span class="k">중심까지 용액이 먼저 도달</span>한 까닭은 무엇일까요?</p>
 <div class="opts" id="t1bObs"></div>
 <div class="row"><button class="btn dark" id="t1bCmpBtn" disabled>확인하기</button></div>
 <div id="t1bCmp"></div>
@@ -258,8 +251,8 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 </div>
 </div>
 <div class="summary hidden" id="t1bSum">
-<p>세포가 커지기만 하면 <span class="k">부피에 비해 표면적이 작아져</span> 물질 교환이 불리해집니다.</p>
-<p>그래서 생물은 <span class="k">세포 분열로 세포 수를 늘리며</span> 자랍니다.</p>
+<p>세포가 커지기만 하면 <span class="k">부피에 비해 표면적이 작아져</span> 중심까지 물질이 닿기 어렵고, 물질 교환이 불리해집니다.</p>
+<p>그래서 생물은 <span class="k">물질이 중심까지 닿을 수 있는 크기에서 분열해 세포 수를 늘리며</span> 자랍니다.</p>
 </div>
 <div id="done1"></div>
 <div class="nextbar"><button class="btn dark" data-go="2">다음 탭으로 →</button></div>
@@ -581,34 +574,38 @@ function drawCube(L){const svg=$('#cubeSvg');if(!L){svg.innerHTML='<text x="260"
     +`<text x="505" y="26" text-anchor="end" font-size="15" fill="#5b6475">작은 한 칸 = 1 cm × 1 cm</text>`;}
 
 
-const T1b={pred:null,d:0,sec:false,anim:null,obs:null,open:false};
+const T1b={pred:null,fill:0,d:0,sec:false,anim:null,obs:null,open:false};
 const T1bP=['A (큰 정육면체 1개)','B (작은 정육면체 8개)','둘 다 같다'];
-const T1bO=['A만','B만','A와 B 모두','둘 다 아님'];
+const T1bO=['A보다 전체 부피가 더 커서 더 많이 스며들어서','A보다 정육면체가 더 많아서 용액이 더 많이 닿아서','정육면체 하나가 작아서 중심까지 거리가 짧아서','B에서는 용액이 더 빠른 속도로 퍼져서'];
 const GEL='#ffeeb0',SUB='#4fc2c9';
 function t1bInit(){
-  makeChoice($('#t1bPred'),T1bP,i=>{T1b.pred=i;$('#t1bPred').dataset.lock='1';T1b.open=true;unlock('#t1bLab');hide('#t1bLock');t1bSync();});
+  T1b.open=true;
   makeChoice($('#t1bObs'),T1bO,i=>{T1b.obs=i;$('#t1bCmpBtn').disabled=false;});
   $('#t1bPlay').onclick=t1bPlay;
-  $('#t1bRange').oninput=e=>{if(T1b.anim){T1b.anim.stop();T1b.anim=null;}T1b.d=e.target.value/100;t1bSync();};
+  $('#t1bRange').oninput=e=>{if(T1b.anim){T1b.anim.stop();T1b.anim=null;}T1b.d=e.target.value/100;if(T1b.d>0)T1b.fill=1;t1bSync();};
   $('#t1bCmpBtn').onclick=t1bCompare;$('#t1bSumBtn').onclick=()=>show('#t1bSum');
-  $('#t1bReset').onclick=()=>{if(T1b.anim){T1b.anim.stop();T1b.anim=null;}T1b.d=0;t1bSync();};
+  $('#t1bReset').onclick=()=>{if(T1b.anim){T1b.anim.stop();T1b.anim=null;}T1b.d=0;T1b.fill=0;t1bSync();};
   t1bSync();}
 STOP_HOOKS.push(()=>{T1b.anim=null;});
 function t1bPlay(){if(T1b.anim)T1b.anim.stop();const d0=T1b.d>=.5?0:T1b.d;
-  T1b.anim=tween(Math.max(400,3200*(.5-d0)/.5),k=>{T1b.d=d0+(.5-d0)*k;t1bSync();},()=>{T1b.anim=null;T1b.d=.5;t1bSync();});}
+  const go=()=>{T1b.anim=tween(Math.max(400,3200*(.5-d0)/.5),k=>{T1b.d=d0+(.5-d0)*k;t1bSync();},()=>{T1b.anim=null;T1b.d=.5;t1bSync();});};
+  if(T1b.fill<1)T1b.anim=tween(1000,k=>{T1b.fill=k;t1bSync();},()=>{T1b.fill=1;T1b.anim=null;go();});else go();}
 function t1bSync(){$('#t1bRange').value=Math.round(T1b.d*100);$('#t1bDist').textContent=T1b.d.toFixed(2);
   if(T1b.open){const d=T1b.d;$('#t1bPA').textContent=f1(100*(1-Math.pow(Math.max(0,1-d),3)))+'%';$('#t1bPB').textContent=f1(100*(1-Math.pow(Math.max(0,1-2*d),3)))+'%';}
   drawDiff();}
 function box3d(x0,y0,a,F,T,R){const dx=a*.45,dy=-a*.3,st='stroke="#a7811f" stroke-width="1.6" stroke-linejoin="round"',P=q=>P2(q).join(' ');
   return `<polygon points="${P([[x0,y0],[x0+a,y0],[x0+a,y0-a],[x0,y0-a]])}" fill="${F}" ${st}/><polygon points="${P([[x0,y0-a],[x0+a,y0-a],[x0+a+dx,y0-a+dy],[x0+dx,y0-a+dy]])}" fill="${T}" ${st}/><polygon points="${P([[x0+a,y0],[x0+a+dx,y0+dy],[x0+a+dx,y0-a+dy],[x0+a,y0-a]])}" fill="${R}" ${st}/>`;}
 function drawDiff(){const d=T1b.d,on=d>0;let h='';const tx=(x,y,t,sz=18,w=700,c='#1f2937')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="${w}" fill="${c}">${t}</text>`;
-  // 위: 물질 용액이 든 수조 속 우무 모형
-  h+=`<rect x="30" y="20" width="700" height="190" rx="14" fill="#fff" stroke="#b6c2d4" stroke-width="3"/>`;
-  if(on)h+=`<rect x="33" y="44" width="694" height="163" rx="11" fill="${SUB}" opacity=".22"/><text x="715" y="66" text-anchor="end" font-size="15" font-weight="700" fill="#0e7c83">물질이 녹아 있는 용액</text>`;
+  // 위: 비커 속 A, B 정육면체와 용액
+  const fl=T1b.fill,lv=202-fl*(202-66),BKS=[[40,350],[410,720]];
+  const BK=(x1,x2)=>`M${x1} 56 L${x1} 190 Q${x1} 204 ${x1+16} 204 L${x2-16} 204 Q${x2} 204 ${x2} 190 L${x2} 56`;
+  h+=`<defs>`+BKS.map(([x1,x2],n)=>`<clipPath id="bkClip${n}"><path d="M${x1+2} 56 L${x1+2} 190 Q${x1+2} 202 ${x1+16} 202 L${x2-16} 202 Q${x2-2} 202 ${x2-2} 190 L${x2-2} 56 Z"/></clipPath>`).join('')+`</defs>`+BKS.map(([x1,x2])=>`<path d="${BK(x1,x2)}" fill="#fff"/>`).join('');
   const k=Math.min(1,d/.05),F=mix('#ffe9a8','#7fd3d8',k),T=mix('#fff5d3','#a9e2e5',k),Rr=mix('#f3d47c','#3aaab1',k);
-  h+=box3d(120,190,90,F,T,Rr);
-  const a=40,u=50;for(const z of [1,0])for(const j of [0,1])for(const i of [0,1])h+=box3d(470+i*u+z*u*.45,190-j*u-z*u*.3,a,F,T,Rr);
-  h+=tx(195,42,'A: 한 변 2 cm × 1개',16)+tx(540,42,'B: 한 변 1 cm × 8개',16);
+  h+=box3d(130,196,90,F,T,Rr);
+  const a=40,u=50;for(const z of [1,0])for(const j of [0,1])for(const i of [0,1])h+=box3d(500+i*u+z*u*.45,196-j*u-z*u*.3,a,F,T,Rr);
+  BKS.forEach(([x1,x2],n)=>{if(fl>0)h+=`<rect x="${x1+2}" y="${lv.toFixed(1)}" width="${x2-x1-4}" height="${(202-lv).toFixed(1)}" fill="${SUB}" opacity=".3" clip-path="url(#bkClip${n})"/>`+(fl>.98?`<text x="${x2-12}" y="${(lv+24).toFixed(1)}" text-anchor="end" font-size="15" font-weight="700" fill="#0e7c83">용액</text>`:'');
+    h+=`<path d="${BK(x1,x2)}" fill="none" stroke="#8aa0bd" stroke-width="4" stroke-linejoin="round"/><path d="M${x1-10} 56 L${x1} 56 M${x2} 56 L${x2+10} 56" stroke="#8aa0bd" stroke-width="4" stroke-linecap="round"/>`;});
+  h+=tx(195,38,'A: 한 변 2 cm × 1개',16)+tx(565,38,'B: 한 변 1 cm × 8개',16);
   // 아래: 가운데를 자른 단면
   h+=`<line x1="30" y1="228" x2="730" y2="228" stroke="#d3dbe6" stroke-width="2" stroke-dasharray="6 6"/>`+tx(380,252,'가운데를 잘라서 본 단면',17,800,'#5a6478');
   const s=60,sq=(x,y,L)=>{let r=`<rect x="${x}" y="${y}" width="${L*s}" height="${L*s}" fill="${on?SUB:GEL}" stroke="#a7811f" stroke-width="2"/>`;const inner=(L-2*d)*s;
@@ -616,17 +613,17 @@ function drawDiff(){const d=T1b.d,on=d>0;let h='';const tx=(x,y,t,sz=18,w=700,c=
     const c=x+L*s/2,cy=y+L*s/2;return r+`<path d="M${c-6},${cy} L${c+6},${cy} M${c},${cy-6} L${c},${cy+6}" stroke="#c0392b" stroke-width="2.5"/>`;};
   h+=sq(135,270,2);[[470,270],[544,270],[470,344],[544,344]].forEach(([x,y])=>h+=sq(x,y,1));
   h+=tx(195,418,'A의 단면',16)+tx(537,428,'B의 단면 (작은 정육면체 4개)',16);
-  h+=`<rect x="300" y="290" width="16" height="16" fill="${SUB}" stroke="#a7811f"/><text x="322" y="304" font-size="14" fill="#1f2937">물질이 들어온 부분</text>`
-    +`<rect x="300" y="318" width="16" height="16" fill="${GEL}" stroke="#a7811f"/><text x="322" y="332" font-size="14" fill="#1f2937">아직 안 들어온 부분</text>`
+  h+=`<rect x="300" y="290" width="16" height="16" fill="${SUB}" stroke="#a7811f"/><text x="322" y="304" font-size="14" fill="#1f2937">용액이 스며든 부분</text>`
+    +`<rect x="300" y="318" width="16" height="16" fill="${GEL}" stroke="#a7811f"/><text x="322" y="332" font-size="14" fill="#1f2937">아직 안 스며든 부분</text>`
     +`<path d="M302,354 L314,354 M308,348 L308,360" stroke="#c0392b" stroke-width="2.5"/><text x="322" y="359" font-size="14" fill="#1f2937">중심</text>`;
   $('#diffSvg').innerHTML=h;}
 function t1bCompare(){$$('#t1bObs .opt').forEach(b=>b.classList.remove('right','wrong'));
   if(!TEACHER&&T1b.obs==null){$('#t1bCmp').innerHTML='<div class="fb no">관찰 질문의 답을 먼저 골라 주세요.</div>';return;}
-  if(!TEACHER&&T1b.obs!==1){$$('#t1bObs .opt')[T1b.obs].classList.add('wrong');
-    $('#t1bCmp').innerHTML='<div class="fb no">관찰 결과를 다시 확인해 보세요.<br>이동 거리를 <b>0.50 cm</b>에 맞춘 뒤 아래 단면에서 각 정육면체의 중심(빨간 +)을 살펴보세요.</div>';return;}
-  $$('#t1bObs .opt')[1].classList.add('right');const ok=T1b.pred==null?null:T1b.pred===1;markChoice($('#t1bPred'),T1b.pred,1);
-  $('#t1bCmp').innerHTML=`<div class="cmprow ${ok===false?'no':'ok'}">내 예상: <b>${pTxt(T1bP,T1b.pred)}</b> → 결과: <b>B가 더 유리</b> ${mk(ok)}</div>
-   <div class="fb info">B는 부피가 같지만 <b class="key">표면적이 2배</b>이고, 중심까지 거리도 0.5 cm로 짧아 <b class="key">중심까지 물질이 도달</b>했어요.</div>`;
+  if(!TEACHER&&T1b.obs!==2){$$('#t1bObs .opt')[T1b.obs].classList.add('wrong');
+    $('#t1bCmp').innerHTML='<div class="fb no">다시 생각해 보세요.<br>위 표에서 A와 B의 <b>전체 부피</b>와 <b>총표면적</b>을 비교해 보세요.</div>';return;}
+  $$('#t1bObs .opt')[2].classList.add('right');
+  $('#t1bCmp').innerHTML=`<div class="cmprow ok">결과: <b>B가 더 유리</b></div>
+   <div class="fb info">B는 정육면체 하나가 작아 <b class="key">표면에서 중심까지의 거리가 짧아서</b> 용액이 중심까지 도달했어요.</div>`;
   show('#t1bFinal');}
 
 
@@ -1058,7 +1055,7 @@ function teacherOpen(){if(TEACHER)return;TEACHER=true;document.body.classList.ad
   // 탭 1
   $$('#t1Sizes .btn').forEach(x=>x.classList.toggle('sel',x.dataset.l==='2'));drawCube(2);
   $$('#t1Rec tbody tr').forEach(tr=>{const L=+tr.dataset.l;tr.querySelector('[data-k="sa"]').value=6*L*L;tr.querySelector('[data-k="v"]').value=L*L*L;});t1Check();
-  T1b.open=true;$('#t1bCmpBtn').disabled=false;T1b.d=.5;t1bSync();t1bCompare();
+  T1b.open=true;$('#t1bCmpBtn').disabled=false;T1b.d=.5;T1b.fill=1;t1bSync();t1bCompare();
   // 탭 2
   T2a.zoom=true;T2a.found=true;T2a.cyto=true;show('#t2aBack');drawCell();$('#t2aInfo').innerHTML='<p>핵 속에 실처럼 풀어진 구조가 보입니다.</p><p>이것이 <span class="k">염색사</span>입니다.</p><p>염색사에는 세포가 자라고, 세포 소기관을 만들고, 생명 활동을 하는 데 필요한 <span class="k">유전 정보</span>가 들어 있습니다.</p>';
   T2b.c=1;T2b.maxed=true;$('#t2bRange').value=100;drawCoil();t2bShowCmp();
