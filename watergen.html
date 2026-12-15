@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>물 생성 실험 — 아레스 4 프로젝트</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --line:#d3dbe6; --line2:#e2e8f0;
+    --ink:#16202f; --dim:#5a6478; --faint:#94a0b4;
+    --accent:#15a34a; --accent-bg:#e7f7ee; --accent-line:#a7e0be;
+    --warn:#d9670f; --warn-bg:#fdf0e4; --warn-line:#f2c79a;
+    --bad:#d63c33; --bad-bg:#fdeceb; --bad-line:#f2b3ae;
+    --info:#2563c9; --info-bg:#e8f0fd; --info-line:#b9d3f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI','Malgun Gothic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+  header{margin-bottom:26px}
+  .eyebrow{font-size:20px;letter-spacing:.2em;color:var(--warn);text-transform:uppercase;font-weight:800;margin-bottom:10px}
+  h1{font-size:46px;font-weight:800;line-height:1.2}
+  .story{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);
+    border-radius:0 16px 16px 0;padding:20px 24px;margin-bottom:22px;font-size:24px;line-height:1.6}
+  .story b{color:var(--warn)}
+  .hidden{display:none !important}
+
+  .missions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+  @media(max-width:560px){.missions{grid-template-columns:1fr}}
+  .mtab{padding:16px 10px;background:var(--panel);border:2px solid var(--line);
+    border-radius:16px;cursor:pointer;text-align:center;transition:.14s;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+  .mtab:hover{border-color:var(--warn-line);background:var(--warn-bg)}
+  .mtab.on{border-color:var(--warn);background:var(--warn-bg)}
+  .mtab .mn{font-size:16px;font-weight:900;color:var(--warn)}
+  .mtab .mt{font-size:21px;font-weight:800;margin-top:2px}
+  .mtab .md{font-size:15px;color:var(--dim);margin-top:4px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 28px;margin-bottom:20px;
+    box-shadow:0 1px 3px rgba(20,30,50,.05)}
+  @media(max-width:560px){.panel{padding:20px 16px}}
+  .goal{font-size:23px;line-height:1.6;background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:14px;padding:18px 22px;margin-bottom:22px}
+  .goal b{color:var(--warn)}
+  .concept{font-size:21px;line-height:1.65;background:var(--info-bg);border:1px solid var(--info-line);
+    border-radius:14px;padding:18px 22px;margin-bottom:16px}
+  .concept b{color:var(--info)}
+
+  .step{border:2px solid var(--line2);border-radius:18px;padding:22px 22px 20px;margin-bottom:18px;background:#fff}
+  @media(max-width:560px){.step{padding:18px 12px}}
+  .step-h{font-size:24px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;
+    background:var(--warn);color:#fff;font-size:20px;font-weight:900;flex-shrink:0}
+  .step-sub{font-size:18px;color:var(--dim);font-weight:600}
+  .ptext{font-size:21px;line-height:1.65;margin-bottom:14px}
+  .ptext b{color:var(--warn)}
+
+  /* 안내 카드 */
+  .logbook{background:#fffdf5;border:2px solid #e7d8a8;border-radius:16px;padding:18px 22px;margin-bottom:22px;
+    font-size:20.5px;line-height:1.65;box-shadow:0 2px 0 #efe3bd}
+  .lb-head{font-size:23px;font-weight:900;margin-bottom:12px}
+  .lb-entry{background:#fff;border-left:4px solid #e7c873;border-radius:0 10px 10px 0;padding:10px 16px;margin-bottom:10px}
+  .lb-day{font-size:17px;font-weight:800;color:#8a6a12;margin-bottom:2px}
+  .lb-entry b{color:var(--bad)}
+  .lb-foot{margin-top:12px}
+  .lb-foot b{color:var(--warn)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.cards{grid-template-columns:1fr}}
+  .card{border:2px solid var(--line);border-radius:16px;padding:16px 18px;background:#fff}
+  .card .ch{font-size:21px;font-weight:900;margin-bottom:8px}
+  .card ul{list-style:none;font-size:19px;line-height:1.7}
+  .card li::before{content:'• ';color:var(--faint)}
+  .card.c1{border-color:var(--warn-line);background:#fffaf3} .card.c1 .ch{color:var(--warn)}
+  .card.c2{border-color:var(--info-line);background:#f5f9ff} .card.c2 .ch{color:var(--info)}
+  .card.c3{border-color:var(--line);background:#f8fafc} .card.c3 .ch{color:var(--dim)}
+  .appfig{max-width:760px;margin:0 auto;background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:12px}
+  .appfig svg{display:block;width:100%;height:auto}
+  .reftable{border-collapse:collapse;margin:10px 0 4px}
+  .reftable th,.reftable td{border:1px solid var(--info-line);padding:8px 18px;font-size:19px;text-align:center;background:#fff}
+  .reftable th{background:#dbe8ff;color:var(--info)}
+
+  /* 실험실 */
+  .lab{display:flex;gap:20px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .vesselwrap{flex:0 1 380px;min-width:280px;background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:10px}
+  .vesselwrap svg{display:block;width:100%;height:auto}
+  .side{flex:1;min-width:280px;max-width:520px}
+  .counters{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px}
+  .counter{text-align:center}
+  .counter .cl{font-size:20px;font-weight:800;margin-bottom:8px}
+  .counter .cr{display:flex;align-items:center;gap:10px}
+  .counter button{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:30px;
+    font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .counter button:hover{border-color:var(--warn);color:var(--warn)}
+  .counter button:disabled{opacity:.4;cursor:not-allowed}
+  .counter .cv{font-size:36px;font-weight:800;color:var(--warn);min-width:96px}
+  .react{width:100%;padding:18px;border-radius:14px;border:none;background:var(--warn);color:#fff;
+    font-size:23px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 5px rgba(217,103,15,.25)}
+  .react:hover{filter:brightness(1.06)}
+  .react:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .readouts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+  .readout{font-family:'Consolas','Courier New',monospace;font-size:30px;font-weight:800;background:#1f2937;color:#86efac;
+    border-radius:10px;padding:8px 10px;text-align:center}
+  .readout small{display:block;font-family:'Segoe UI','Malgun Gothic',sans-serif;font-size:14px;color:#cbd5e1;font-weight:600;margin-bottom:2px}
+  .tests{display:flex;gap:10px;flex-wrap:wrap}
+  .tests button{flex:1;min-width:160px;padding:12px 14px;border-radius:12px;border:2px solid var(--info);background:var(--info);
+    color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+  .tests button:disabled{background:#fff;color:var(--faint);border-color:var(--line2);cursor:not-allowed}
+  .testpic{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+  .testpic svg{display:block;width:130px;height:auto}
+  .tarrow{font-size:34px;font-weight:900;color:var(--warn)}
+  .applog{margin-top:12px;font-size:19px;line-height:1.6;min-height:28px;color:var(--warn);font-weight:700}
+  .appnote{font-size:16px;color:var(--dim);line-height:1.55;margin-top:10px}
+
+  .tablewrap{overflow-x:auto;margin-top:14px}
+  .dtable{width:100%;border-collapse:collapse;min-width:640px}
+  .dtable th,.dtable td{border:1px solid var(--line);padding:10px 8px;text-align:center;font-size:19px}
+  .dtable th{background:#f8fafc;color:var(--dim);font-weight:700;line-height:1.35}
+  .dtable td.obs{font-size:16.5px;color:var(--dim);text-align:left}
+  .dtable td.emp{color:var(--faint);font-size:18px;padding:16px}
+  .dtable tr.latest td{background:#fffaf3}
+  .del{border:none;background:transparent;color:var(--faint);font-size:20px;font-weight:900;cursor:pointer;padding:2px 8px;border-radius:8px}
+  .del:hover{color:var(--bad);background:var(--bad-bg)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .ghost{padding:12px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--dim);
+    font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+  .ghost:hover{border-color:var(--warn);color:var(--warn)}
+  .ghost.danger:hover{border-color:var(--bad);color:var(--bad)}
+  .ghost.armed,.del.armed{border-color:var(--bad);color:#fff;background:var(--bad)}
+  .del.armed{font-size:14px;padding:4px 8px}
+  .copymsg{font-size:17px;color:var(--accent);font-weight:700}
+
+  /* 그래프 */
+  .gctrl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:20px;font-weight:700;margin-bottom:12px}
+  select.sel{padding:9px 10px;border:2px solid var(--warn-line);border-radius:9px;background:#fff;color:var(--ink);
+    font-family:inherit;font-size:19px;font-weight:700}
+  select.sel:focus{outline:none;border-color:var(--warn);background:var(--warn-bg)}
+  .graphwrap{max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+  .graphwrap svg{display:block;width:100%;height:auto}
+  .gnote{font-size:17px;color:var(--dim);text-align:center;margin-top:8px;line-height:1.5}
+
+  .nextrow{display:flex;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+  .nextbtn{padding:16px 28px;border-radius:14px;border:none;background:var(--warn);color:#fff;
+    font-size:22px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 5px rgba(217,103,15,.25)}
+  .nextbtn:hover{filter:brightness(1.06)}
+  @media(max-width:560px){.nextbtn{width:100%}}
+  .footer{text-align:center;font-size:13px;font-weight:700;color:#6b7280;padding:18px 10px 10px}
+  @media print{
+    body{background:#fff} .missions,.story,.nextrow,.btnrow,.lab,.gctrl,#p-guide{display:none !important}
+    .panel{border:none;box-shadow:none;padding:0} .panel.hidden{display:block !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">아레스 4 프로젝트</div>
+    <h1>물 생성 실험</h1>
+  </header>
+
+  <div class="story">
+    화성 기지의 물 탱크가 바닥을 드러내고 있다.<br>
+    지난 실험에서는 물을 분해해 수소와 산소를 얻었다.<br>
+    이번에는 거꾸로, <b>수소와 산소를 반응시켜 물을 만들어야</b> 한다.
+  </div>
+
+  <div class="missions" id="tabs"></div>
+
+  <!-- ===== 1. 탐구 안내 ===== -->
+  <div class="panel" id="p-guide">
+    <div class="logbook">
+      <div class="lb-head">🔥 워트니의 폭발 사고</div>
+      <div class="lb-entry">
+        아레스 3 탐사 대원 마크 워트니는 화성 기지에서 수소를 산소와 반응시켜 물을 만들었다.<br>
+        그런데 산소와 반응하지 못한 수소가 기지 안에 조금씩 쌓였고,<br>
+        결국 쌓인 수소에 불이 붙어 큰 폭발이 일어났다.</div>
+      <div class="lb-foot">아레스 4 발사 승인 위원회는 같은 사고가 반복되지 않도록,<br>
+        기지에서 <b>안전하게 물을 만들 수 있는 조건을 데이터로 증명</b>하라고 요구했다.<br>
+        아레스 4 탐사 대원인 여러분이 물 생성 장치로 실험하여 그 조건을 밝혀 보자.</div>
+    </div>
+
+    <div class="goal">이 장치는 여러분이 <b>직접 설계한 실험</b>을 해 보는 곳이에요.<br>
+      먼저 보고서 1에 <b>탐구 문제, 가설, 변인</b>을 쓰세요.<br>
+      그다음 보고서 결과표의 <b>굵은 칸에 실험 조건 5가지</b>를 정한 뒤,<br>
+      그 조건대로 실험실 탭에서 실험하고 결과를 보고서에 옮겨 적어요.</div>
+
+    <div class="concept" style="background:#f8fafc;border-color:var(--line)">
+      <b style="color:var(--ink)">물 생성 장치의 구성</b><br>
+      눈금과 피스톤이 달린 반응 용기 (최대 20 L)<br>
+      수소 기체 통, 산소 기체 통 (각각 1~10 L, 1 L 단위)<br>
+      전기 불꽃 장치<br>
+      꺼져 가는 불씨, 성냥
+    </div>
+
+    <div class="step" style="margin-top:18px">
+      <div class="step-h"><span class="sn">!</span> 장치 사용 안내</div>
+      <div class="ptext" style="font-size:19.5px">
+        수소와 산소를 반응 용기에 넣고 <b>전기 불꽃</b>을 튀기면 반응이 일어나요.<br>
+        반응으로 생성된 물은 <b>수증기(기체) 상태</b>로 생겨요.<br>
+        장치 안은 처음부터 끝까지 <b>뜨겁게(100 ℃보다 높게)</b> 유지되어, 물이 액체로 맺히지 않아요.<br>
+        장치는 반응 전과 <b>같은 온도와 압력</b>에서 기체의 부피를 재요.<br>
+        그래서 <b>수증기도 기체 상태 그대로</b> 부피를 잴 수 있어요.<br>
+        실험 결과는 실험실 탭의 <b>기록표에 자동으로</b> 쌓여요.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-h"><span class="sn">⚙</span> 물 생성 장치의 모습</div>
+      <div class="appfig"><svg viewBox="0 0 780 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="수소 통과 산소 통에서 밸브와 부피 조절기를 거쳐 반응 용기로 기체를 넣고, 전기 불꽃 장치로 반응시키는 물 생성 장치 그림">
+        <defs>
+          <linearGradient id="tkH" x1="0" x2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".45" stop-color="#f8fafc"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+          <linearGradient id="tkO" x1="0" x2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset=".45" stop-color="#eff6ff"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#d9670f"/></marker>
+        </defs>
+        <!-- 바닥 -->
+        <line x1="20" y1="430" x2="760" y2="430" stroke="#cbd5e1" stroke-width="3"/>
+
+        <!-- 수소 통 -->
+        <rect x="40" y="190" width="80" height="240" rx="26" fill="url(#tkH)" stroke="#64748b" stroke-width="2.5"/>
+        <rect x="68" y="168" width="24" height="24" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <text x="80" y="315" text-anchor="middle" font-size="22" font-weight="900" fill="#16202f">수소</text>
+        <text x="80" y="340" text-anchor="middle" font-size="16" font-weight="700" fill="#5a6478">H₂</text>
+        <!-- 산소 통 -->
+        <rect x="160" y="190" width="80" height="240" rx="26" fill="url(#tkO)" stroke="#64748b" stroke-width="2.5"/>
+        <rect x="188" y="168" width="24" height="24" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <text x="200" y="315" text-anchor="middle" font-size="22" font-weight="900" fill="#16202f">산소</text>
+        <text x="200" y="340" text-anchor="middle" font-size="16" font-weight="700" fill="#5a6478">O₂</text>
+
+        <!-- 부피 조절기 -->
+        <g>
+          <rect x="52" y="98" width="56" height="52" rx="8" fill="#1f2937"/>
+          <text x="80" y="131" text-anchor="middle" font-family="Consolas,monospace" font-size="20" font-weight="800" fill="#86efac">? L</text>
+          <line x1="80" y1="150" x2="80" y2="168" stroke="#475569" stroke-width="6"/>
+          <rect x="172" y="98" width="56" height="52" rx="8" fill="#1f2937"/>
+          <text x="200" y="131" text-anchor="middle" font-family="Consolas,monospace" font-size="20" font-weight="800" fill="#86efac">? L</text>
+          <line x1="200" y1="150" x2="200" y2="168" stroke="#475569" stroke-width="6"/>
+        </g>
+        <!-- 관 -->
+        <path d="M80 98 L80 70 L330 70 L330 395 L352 395" fill="none" stroke="#64748b" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M200 98 L200 70" fill="none" stroke="#64748b" stroke-width="7"/>
+        <path d="M80 98 L80 70 L330 70 L330 395 L352 395" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M200 98 L200 70" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+        <path d="M250 70 L290 70" stroke="#d9670f" stroke-width="3" marker-end="url(#ar)"/>
+        <path d="M330 300 L330 350" stroke="#d9670f" stroke-width="3" marker-end="url(#ar)"/>
+        <!-- 주입 밸브 -->
+        <circle cx="330" cy="200" r="13" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+        <line x1="321" y1="200" x2="339" y2="200" stroke="#d63c33" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 반응 용기 -->
+        <rect x="352" y="60" width="170" height="350" fill="#ffffff" stroke="#64748b" stroke-width="4"/>
+        <rect x="355" y="250" width="164" height="157" fill="#fde68a" opacity=".35"/>
+        <rect x="356" y="236" width="162" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <rect x="431" y="20" width="12" height="216" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <rect x="415" y="12" width="44" height="12" rx="4" fill="#64748b"/>
+        <g stroke="#475569" stroke-width="1.5">
+          <line x1="522" y1="410" x2="538" y2="410"/><line x1="522" y1="376" x2="532" y2="376"/><line x1="522" y1="342" x2="538" y2="342"/>
+          <line x1="522" y1="308" x2="532" y2="308"/><line x1="522" y1="274" x2="538" y2="274"/><line x1="522" y1="240" x2="532" y2="240"/>
+          <line x1="522" y1="206" x2="538" y2="206"/><line x1="522" y1="172" x2="532" y2="172"/><line x1="522" y1="138" x2="538" y2="138"/>
+          <line x1="522" y1="104" x2="532" y2="104"/><line x1="522" y1="70" x2="538" y2="70"/>
+        </g>
+        <!-- 분자 몇 개 -->
+        <g stroke="rgba(20,30,50,.5)" stroke-width="1.2">
+          <circle cx="385" cy="300" r="6" fill="#fff"/><circle cx="395" cy="300" r="6" fill="#fff"/>
+          <circle cx="470" cy="330" r="6" fill="#fff"/><circle cx="480" cy="330" r="6" fill="#fff"/>
+          <circle cx="410" cy="370" r="7" fill="#ef4444"/><circle cx="423" cy="370" r="7" fill="#ef4444"/>
+          <circle cx="490" cy="280" r="7" fill="#ef4444"/><circle cx="503" cy="280" r="7" fill="#ef4444"/>
+          <circle cx="445" cy="285" r="6" fill="#fff"/><circle cx="455" cy="285" r="6" fill="#fff"/>
+        </g>
+        <!-- 전극과 불꽃 -->
+        <line x1="425" y1="430" x2="425" y2="388" stroke="#475569" stroke-width="5"/>
+        <line x1="449" y1="430" x2="449" y2="388" stroke="#475569" stroke-width="5"/>
+        <path d="M425 386 L433 378 L440 390 L449 380" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/>
+        <!-- 기체 확인 꼭지 -->
+        <path d="M522 110 L560 110" stroke="#64748b" stroke-width="7"/>
+        <circle cx="548" cy="110" r="11" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+        <line x1="548" y1="102" x2="548" y2="118" stroke="#d63c33" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 전기 불꽃 장치 -->
+        <path d="M425 430 L425 446 L620 446 L620 418" fill="none" stroke="#475569" stroke-width="2.5"/>
+        <path d="M449 430 L449 440 L640 440 L640 418" fill="none" stroke="#475569" stroke-width="2.5"/>
+        <rect x="600" y="350" width="120" height="68" rx="10" fill="#334155"/>
+        <circle cx="660" cy="384" r="18" fill="#d9670f" stroke="#fff" stroke-width="3"/>
+        <text x="660" y="391" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">⚡</text>
+
+        <!-- 이름표 -->
+        <g font-size="17" font-weight="800" fill="#16202f">
+          <text x="140" y="30" text-anchor="middle">부피 조절기</text>
+          <text x="140" y="50" text-anchor="middle" font-size="14" font-weight="600" fill="#5a6478">넣을 기체의 부피를 정해요</text>
+          <line x1="140" y1="56" x2="108" y2="96" stroke="#94a0b4" stroke-width="1.5"/><line x1="140" y1="56" x2="172" y2="96" stroke="#94a0b4" stroke-width="1.5"/>
+
+          <text x="312" y="205" text-anchor="end" font-size="15">주입 밸브</text>
+
+          <text x="600" y="40">피스톤</text>
+          <line x1="596" y1="35" x2="460" y2="18" stroke="#94a0b4" stroke-width="1.5"/>
+          <text x="600" y="62" font-size="14" font-weight="600" fill="#5a6478">기체가 늘거나 줄면 움직여요</text>
+
+          <text x="600" y="110">기체 확인 꼭지</text>
+          <text x="600" y="130" font-size="14" font-weight="600" fill="#5a6478">불씨·성냥을 대요</text>
+          <line x1="596" y1="105" x2="562" y2="108" stroke="#94a0b4" stroke-width="1.5"/>
+
+          <text x="600" y="210">눈금</text>
+          <text x="600" y="230" font-size="14" font-weight="600" fill="#5a6478">기체의 부피를 읽어요</text>
+          <line x1="596" y1="205" x2="542" y2="206" stroke="#94a0b4" stroke-width="1.5"/>
+
+          <text x="437" y="465" text-anchor="middle" font-size="15">전극</text>
+          <text x="660" y="340" text-anchor="middle">전기 불꽃 장치</text>
+          <text x="362" y="88" font-size="15" fill="#5a6478">반응 용기</text>
+        </g>
+      </svg></div>
+      <div class="appnote" style="text-align:center">※ 실험실 탭에서는 이 장치를 간단히 그린 그림으로 실험해요.</div>
+    </div>
+
+  </div>
+
+  <!-- ===== 2. 실험실 ===== -->
+  <div class="panel hidden" id="p-lab">
+    <div class="lab">
+      <div class="vesselwrap" id="vessel"></div>
+      <div class="side">
+        <div class="counters">
+          <div class="counter"><div class="cl">넣는 수소</div>
+            <div class="cr"><button data-g="h" data-d="-1">−</button><span class="cv" id="hV">0 L</span><button data-g="h" data-d="1">+</button></div></div>
+          <div class="counter"><div class="cl">넣는 산소</div>
+            <div class="cr"><button data-g="o" data-d="-1">−</button><span class="cv" id="oV">0 L</span><button data-g="o" data-d="1">+</button></div></div>
+        </div>
+        <button class="react" id="goBtn">⚡ 전기 불꽃 튀기기</button>
+        <div class="readouts">
+          <div class="readout"><small>남은 기체의 부피</small><span id="rLeft">— L</span></div>
+          <div class="readout"><small>생성된 수증기의 부피</small><span id="rWater">— L</span></div>
+        </div>
+        <div class="tests">
+          <button id="tEmber" disabled>꺼져 가는 불씨 넣기</button>
+          <button id="tMatch" disabled>불 붙은 성냥 가져가기</button>
+        </div>
+        <div id="testPic"></div>
+        <div class="applog" id="log">수소와 산소의 부피를 정하고 전기 불꽃을 튀겨 보세요.</div>
+        <div class="appnote">※ 남은 기체가 있으면 불씨나 성냥으로 <b>어떤 기체인지 확인</b>할 수 있어요.<br>※ 확인 결과는 기록표의 마지막 실험에 함께 기록돼요.</div>
+      </div>
+    </div>
+
+    <div class="step" style="margin-top:20px">
+      <div class="step-h"><span class="sn">✎</span> 내 실험 기록 <span class="step-sub">실험할 때마다 자동으로 쌓여요</span></div>
+      <div class="tablewrap"><table class="dtable">
+        <thead><tr><th>실험</th><th>넣은 수소<br>(L)</th><th>넣은 산소<br>(L)</th><th>생성된 수증기의<br>부피 (L)</th><th>남은 기체의<br>부피 (L)</th><th>남은 기체 확인 결과</th><th>지우기</th></tr></thead>
+        <tbody id="logBody"></tbody></table></div>
+      <div class="btnrow">
+        <button class="ghost danger" id="clearBtn">기록 모두 지우기</button>
+      </div>
+      <div class="appnote">※ 같은 조건으로 <b>반복 실험</b>해도 돼요. 기록은 이 기기에 저장되어, 새로 고침해도 남아 있어요.<br>※ <b>기록 모두 지우기</b>는 두 번 눌러야 지워져요.<br>※ 보고서에 옮겨 적을 때는 확인 결과를 보고 <b>남은 수소</b>와 <b>남은 산소</b> 칸 중 알맞은 칸에 써요. 그래프도 보고서에 직접 그려요.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  var reduceMotion=false; try{ reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  function r1(x){ return Math.round(x*10)/10; }
+  function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+
+  // ===== 설정 =====
+  var MAXG=10;                 // 각 기체 최대 10 L
+    var STORE='ares4-watergen-vapor-rows';
+
+  // ===== 탭 =====
+  var TABS=[{id:'guide',t:'탐구 안내',d:'문제 상황과 장치'},{id:'lab',t:'실험실',d:'물 만들기'}];
+  var cur='guide';
+  function buildTabs(){
+    var box=$('tabs'); box.innerHTML='';
+    TABS.forEach(function(t,i){
+      var d=document.createElement('div'); d.className='mtab'+(cur===t.id?' on':'');
+      d.innerHTML='<div class="mn">'+(i+1)+'</div><div class="mt">'+t.t+'</div>';
+      d.addEventListener('click', function(){ showTab(t.id); });
+      box.appendChild(d);
+    });
+  }
+  function showTab(id){
+    cur=id; TABS.forEach(function(t){ $('p-'+t.id).classList.toggle('hidden', t.id!==id); });
+    buildTabs();
+  }
+  TABS.forEach(function(t,i){
+    if(i===TABS.length-1) return;
+    var row=document.createElement('div'); row.className='nextrow';
+    var b=document.createElement('button'); b.className='nextbtn'; b.textContent='다음 탭으로 →';
+    b.addEventListener('click', function(){ showTab(TABS[i+1].id); try{ $('tabs').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} });
+    row.appendChild(b); $('p-'+t.id).appendChild(row);
+  });
+
+  // ===== 기록 저장 =====
+  var rows=[];
+  try{ var s=localStorage.getItem(STORE); if(s) rows=JSON.parse(s)||[]; }catch(e){ rows=[]; }
+  function save(){ try{ localStorage.setItem(STORE, JSON.stringify(rows)); }catch(e){} }
+
+  // ===== 반응 용기 그림 =====
+  // 용기 안쪽: x 92~268, 바닥 y=340. 기체 1 L = 13 px
+  var VX0=92, VX1=268, VBOT=340, PXL=13;
+  function vy(L){ return VBOT-L*PXL; }
+  (function(){
+    var o='<svg viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg" aria-label="물 생성 반응 용기">';
+    o+='<defs><clipPath id="inner"><rect x="'+VX0+'" y="40" width="'+(VX1-VX0)+'" height="'+(VBOT-40)+'"/></clipPath></defs>';
+    o+='<rect x="'+VX0+'" y="40" width="'+(VX1-VX0)+'" height="'+(VBOT-40)+'" fill="#ffffff"/>';
+    o+='<rect id="hot" x="'+VX0+'" y="40" width="'+(VX1-VX0)+'" height="'+(VBOT-40)+'" fill="#fecaca" opacity="0"/>';
+    // 눈금
+    for(var v=0; v<=20; v++){
+      var y=vy(v), L=(v%2===0)?14:8;
+      o+='<line x1="'+(VX0-L)+'" x2="'+VX0+'" y1="'+y+'" y2="'+y+'" stroke="#475569" stroke-width="1.3"/>';
+      if(v%2===0) o+='<text x="'+(VX0-18)+'" y="'+(y+5)+'" text-anchor="end" font-size="13" font-weight="700" fill="#5a6478">'+v+'</text>';
+    }
+    o+='<text x="'+(VX0-18)+'" y="28" text-anchor="end" font-size="13" font-weight="800" fill="#5a6478">(L)</text>';
+    o+='<g clip-path="url(#inner)"><rect id="water" x="'+VX0+'" y="'+VBOT+'" width="'+(VX1-VX0)+'" height="0" fill="#38bdf8" opacity=".85"/>'+
+      '<g id="mols"></g></g>';
+    // 전극과 불꽃
+    o+='<line x1="168" y1="'+(VBOT+30)+'" x2="168" y2="'+(VBOT-14)+'" stroke="#475569" stroke-width="4"/>';
+    o+='<line x1="192" y1="'+(VBOT+30)+'" x2="192" y2="'+(VBOT-14)+'" stroke="#475569" stroke-width="4"/>';
+    o+='<path id="spark" d="M168 '+(VBOT-16)+' L176 '+(VBOT-24)+' L182 '+(VBOT-12)+' L192 '+(VBOT-20)+'" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round" opacity="0"/>';
+    o+='<circle id="flash" cx="180" cy="'+(VBOT-18)+'" r="10" fill="#fde047" opacity="0"/>';
+    // 피스톤
+    o+='<g id="piston"><rect x="'+(VX0+2)+'" y="-14" width="'+(VX1-VX0-4)+'" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/>'+
+      '<rect x="174" y="-330" width="12" height="316" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>'+
+      // 눈금은 피스톤 아랫면(기체와 닿는 면)에서 읽음: 아랫면 = y 0
+      '<line x1="'+(VX0-16)+'" x2="'+(VX1+4)+'" y1="0" y2="0" stroke="#d9670f" stroke-width="2.2"/>'+
+      '<polygon points="'+(VX1+4)+',0 '+(VX1+16)+',-7 '+(VX1+16)+',7" fill="#d9670f"/></g>';
+    // 용기 벽
+    o+='<path d="M'+VX0+' 30 L'+VX0+' '+VBOT+' L'+VX1+' '+VBOT+' L'+VX1+' 30" fill="none" stroke="#64748b" stroke-width="4"/>';
+    o+='<text id="vlab" x="180" y="'+(VBOT+52)+'" text-anchor="middle" font-size="16" font-weight="800" fill="#5a6478"></text>';
+    o+='<g font-size="14" font-weight="700" fill="#5a6478">'+
+      '<circle cx="290" cy="372" r="0"/></g>';
+    o+='</svg>';
+    $('vessel').innerHTML=o;
+  })();
+
+  // 분자 모양
+  var NS='http://www.w3.org/2000/svg';
+  function circ(g,x,y,r,fill){ var c=document.createElementNS(NS,'circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',r);
+    c.setAttribute('fill',fill); c.setAttribute('stroke','rgba(20,30,50,.5)'); c.setAttribute('stroke-width','1.2'); g.appendChild(c); }
+  function makeMol(type){
+    var g=document.createElementNS(NS,'g');
+    if(type==='h'){ circ(g,-4,0,5,'#ffffff'); circ(g,4,0,5,'#ffffff'); }
+    else if(type==='o'){ circ(g,-5.5,0,6.5,'#ef4444'); circ(g,5.5,0,6.5,'#ef4444'); }
+    else if(type==='w'){ circ(g,0,-1,6.5,'#ef4444'); circ(g,-6,4,4,'#ffffff'); circ(g,6,4,4,'#ffffff'); }
+    else { circ(g,0,0,6,'#9ca3af'); }   // 반응 후: 종류를 알 수 없는 기체(회색)
+    $('mols').appendChild(g); return g;
+  }
+  var parts=[];       // {g,type,x,y,vx,vy,fall,alpha}
+  var pistonY=vy(0), pistonT=vy(0), waterH=0, waterT=0;
+  function bounds(){ return {x0:VX0+10, x1:VX1-10, y0:pistonY+10, y1:VBOT-waterH-8}; }
+  function addParts(type, n){
+    var b=bounds();
+    for(var i=0;i<n;i++){
+      var p={g:makeMol(type), type:type, x:b.x0+Math.random()*(b.x1-b.x0), y:b.y0+Math.random()*Math.max(4,b.y1-b.y0),
+        vx:(Math.random()-.5)*1.2, vy:(Math.random()-.5)*1.2, fall:false, alpha:1};
+      parts.push(p);
+    }
+  }
+  function clearParts(){ parts.forEach(function(p){ p.g.remove(); }); parts=[]; }
+  function removeParts(type, n){
+    var k=0; for(var i=parts.length-1;i>=0 && k<n;i--){ if(parts[i].type===type){ parts[i].g.remove(); parts.splice(i,1); k++; } }
+  }
+  function loop(){
+    pistonY+= (pistonT-pistonY)*0.08; if(Math.abs(pistonT-pistonY)<0.3) pistonY=pistonT;
+    waterH+= (waterT-waterH)*0.06; if(Math.abs(waterT-waterH)<0.2) waterH=waterT;
+    $('piston').setAttribute('transform','translate(0,'+pistonY.toFixed(1)+')');
+    $('water').setAttribute('y', (VBOT-waterH).toFixed(1)); $('water').setAttribute('height', waterH.toFixed(1));
+    var b=bounds();
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      if(p.fall){
+        p.vy+=0.25; p.y+=p.vy; p.x+=p.vx*0.3;
+        if(p.y>=VBOT-waterH-4){ p.g.remove(); parts.splice(i,1); continue; }
+      } else {
+        if(!reduceMotion){ p.x+=p.vx; p.y+=p.vy; p.vx+=(Math.random()-.5)*.15; p.vy+=(Math.random()-.5)*.15;
+          p.vx=Math.max(-1.4,Math.min(1.4,p.vx)); p.vy=Math.max(-1.4,Math.min(1.4,p.vy)); }
+        if(p.x<b.x0){p.x=b.x0;p.vx=Math.abs(p.vx);} if(p.x>b.x1){p.x=b.x1;p.vx=-Math.abs(p.vx);}
+        if(p.y<b.y0){p.y=b.y0;p.vy=Math.abs(p.vy);} if(p.y>b.y1){p.y=b.y1;p.vy=-Math.abs(p.vy);}
+      }
+      p.g.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')');
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // ===== 실험 조작 =====
+  var st={h:0, o:0, busy:false, done:false, leftType:null, row:-1};
+  var PER_L=2;   // 그림: 1 L = 분자 2개
+  function fillVessel(){
+    clearParts(); waterT=0; waterH=0; $('hot').setAttribute('opacity','0');
+    pistonT=vy(st.h+st.o);
+    addParts('h', st.h*PER_L); addParts('o', st.o*PER_L);
+    $('vlab').textContent='수소 '+st.h+' L + 산소 '+st.o+' L';
+    $('hV').textContent=st.h+' L'; $('oV').textContent=st.o+' L';
+    $('rLeft').textContent='— L'; $('rWater').textContent='— L';
+    $('tEmber').disabled=true; $('tMatch').disabled=true; $('testPic').innerHTML='';
+    st.done=false; st.leftType=null;
+  }
+  [].forEach.call(document.querySelectorAll('[data-g]'), function(b){
+    b.addEventListener('click', function(){
+      if(st.busy) return;
+      var g=b.dataset.g; st[g]=Math.max(0,Math.min(MAXG, st[g]+(+b.dataset.d)));
+      fillVessel();
+      $('log').innerHTML='수소 <b>'+st.h+' L</b>, 산소 <b>'+st.o+' L</b>를 넣었어요.';
+    });
+  });
+  function setBusy(b){ st.busy=b; $('goBtn').disabled=b; [].forEach.call(document.querySelectorAll('[data-g]'), function(x){ x.disabled=b; }); }
+
+  $('goBtn').addEventListener('click', function(){
+    if(st.busy) return;
+    if(st.done) fillVessel();   // 같은 조건으로 반복 실험
+    if(st.h+st.o===0){ $('log').innerHTML='먼저 기체를 넣어 주세요.'; return; }
+    setBusy(true);
+    var n=Math.min(st.h/2, st.o);            // 반응한 산소 부피
+    var rH=2*n, rO=n, lH=st.h-rH, lO=st.o-rO, left=lH+lO;
+    var wTrue=rH;                            // 생성된 수증기 부피 (수소 : 수증기 = 1 : 1)
+    var wMeas = r1(wTrue);
+    var lMeas = r1(left);
+    var leftType = lH>0 ? 'h' : (lO>0 ? 'o' : null);
+
+    // 불꽃
+    $('spark').setAttribute('opacity','1'); $('flash').setAttribute('opacity','.9');
+    setTimeout(function(){ $('spark').setAttribute('opacity','0'); $('flash').setAttribute('opacity','0'); }, 350);
+    $('log').innerHTML='⚡ 전기 불꽃을 튀겼어요!';
+
+    setTimeout(function(){
+      if(n>0){
+        // 반응 후에는 수증기와 남은 기체를 구분하지 않고 모두 같은 회색 입자로 보여 줌
+        clearParts(); addParts('x', Math.round((rH+left)*PER_L));
+        pistonT=vy(wMeas+lMeas);     // 반응 직후: 수증기(기체) + 남은 기체 (표시값과 같게)
+        $('hot').setAttribute('opacity','.35');
+        $('log').innerHTML='반응이 일어나 <b>수증기</b>가 생겼어요.<br>반응 전과 같은 온도로 맞추는 중이에요…';
+      } else {
+        $('log').innerHTML='전기 불꽃을 튀겼지만 <b>아무 변화가 없어요.</b>';
+      }
+    }, 450);
+
+    setTimeout(function(){
+      $('hot').setAttribute('opacity','0');
+    }, n>0 ? 2000 : 700);
+
+    setTimeout(function(){
+      $('rLeft').textContent=f1(lMeas)+' L'; $('rWater').textContent=f1(wMeas)+' L';
+      rows.push({h:st.h, o:st.o, w:wMeas, left:lMeas, lt:leftType, ember:'', match:''});
+      if(rows.length>40) rows.shift();
+      st.row=rows.length-1; st.leftType=leftType; st.done=true;
+      save(); renderTable();
+      $('vlab').textContent='반응 후';
+      var msg = (n>0 ? '반응 후 기체의 부피를 쟀어요.' : '수증기가 생기지 않았어요.')+' 기록표에 실험 '+rows.length+'을 추가했어요.';
+      if(left>0){ msg+='<br>남은 기체가 있어요. 불씨나 성냥으로 확인해 보세요.'; $('tEmber').disabled=false; $('tMatch').disabled=false; }
+      else msg+='<br>남은 기체가 없어요.';
+      $('log').innerHTML=msg;
+      setBusy(false);
+    }, n>0 ? 2600 : 1200);
+  });
+
+  // ===== 남은 기체 확인 =====
+  function testPic(kind){
+    var o='<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    if(kind==='ember'||kind==='emberOn'||kind==='emberOut'){
+      o+='<path d="M70 70 L70 180 A30 30 0 0 0 130 180 L130 70" fill="#eef6ff" stroke="#64748b" stroke-width="3"/>';
+      o+='<line x1="64" y1="70" x2="136" y2="70" stroke="#64748b" stroke-width="3"/>';
+      o+='<rect x="97" y="8" width="7" height="142" rx="2" fill="#b7793f"/>';
+      if(kind==='emberOn'){
+        o+='<circle cx="100" cy="150" r="20" fill="#fde68a" opacity=".55"/><circle cx="100" cy="150" r="12" fill="#fdba74" opacity=".8"/><circle cx="100" cy="150" r="6" fill="#f97316"/>';
+      } else if(kind==='emberOut'){
+        o+='<circle cx="100" cy="150" r="5" fill="#374151"/>';
+      } else {
+        o+='<circle cx="100" cy="150" r="5" fill="#7f1d1d"/>';
+        o+='<path d="M104 146 C118 136 104 124 116 112 C126 102 112 92 122 80" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity=".85"/>';
+      }
+    } else {
+      o+='<path d="M70 160 L70 60 A30 30 0 0 1 130 60 L130 160" fill="#ffffff" stroke="#64748b" stroke-width="3"/>';
+      o+='<line x1="64" y1="160" x2="136" y2="160" stroke="#64748b" stroke-width="3"/>';
+      if(kind==='matchPop'){
+        o+='<path d="M73 158 L73 60 A27 27 0 0 1 127 60 L127 158 Z" fill="#fdba74" opacity=".85"/>';
+        o+='<path d="M80 158 L80 70 A20 20 0 0 1 120 70 L120 158 Z" fill="#fde047" opacity=".9"/>';
+        o+='<line x1="172" y1="218" x2="112" y2="182" stroke="#d6a76c" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="181" r="6" fill="#b91c1c"/>';
+        o+='<text x="168" y="70" text-anchor="middle" font-size="28" font-weight="900" fill="#d63c33">퍽!</text>';
+      } else {
+        var big=(kind==='matchBright');
+        o+='<line x1="172" y1="218" x2="'+(big?112:128)+'" y2="'+(big?170:192)+'" stroke="#d6a76c" stroke-width="5" stroke-linecap="round"/>';
+        var cx=big?110:126, cy=big?168:191;
+        o+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#b91c1c"/>';
+        var s=big?2:1;
+        o+='<path d="M'+cx+' '+(cy-25*s)+' C'+(cx-10*s)+' '+(cy-13*s)+' '+(cx-8*s)+' '+(cy-3*s)+' '+cx+' '+(cy+1)+' C'+(cx+8*s)+' '+(cy-3*s)+' '+(cx+10*s)+' '+(cy-13*s)+' '+cx+' '+(cy-25*s)+' Z" fill="#fb923c"/>';
+        o+='<path d="M'+cx+' '+(cy-13*s)+' C'+(cx-4*s)+' '+(cy-7*s)+' '+(cx-3*s)+' '+(cy-3*s)+' '+cx+' '+(cy-1)+' C'+(cx+3*s)+' '+(cy-3*s)+' '+(cx+4*s)+' '+(cy-7*s)+' '+cx+' '+(cy-13*s)+' Z" fill="#fde047"/>';
+      }
+    }
+    return o+'</svg>';
+  }
+  var OBS={
+    ember:{o:'다시 살아나 밝아졌다', h:'꺼졌다'},
+    match:{h:'\'퍽\' 소리를 내며 탔다', o:'더 밝게 타올랐다'}
+  };
+  function runTest(kind){
+    if(!st.done || !st.leftType || st.row<0 || !rows[st.row]) return;
+    var t=st.leftType, before, after, text;
+    if(kind==='ember'){ before='ember'; after=(t==='o')?'emberOn':'emberOut'; text='꺼져 가는 불씨를 넣었더니 불씨가 <b>'+OBS.ember[t]+'.</b>'; }
+    else { before='match'; after=(t==='h')?'matchPop':'matchBright'; text='불 붙은 성냥을 가져갔더니 성냥불이 <b>'+OBS.match[t]+'.</b>'; }
+    $('testPic').innerHTML='<div class="testpic">'+testPic(before)+'<span class="tarrow">→</span>'+testPic(after)+'</div>';
+    $('log').innerHTML=text;
+    rows[st.row][kind]=OBS[kind][t]; save(); renderTable();
+  }
+  $('tEmber').addEventListener('click', function(){ runTest('ember'); });
+  $('tMatch').addEventListener('click', function(){ runTest('match'); });
+
+  // ===== 지우기 확인(두 번 눌러야 지워짐) =====
+  var armTimer=null;
+  function disarm(){
+    if(armTimer){ clearTimeout(armTimer); armTimer=null; }
+    var cb=$('clearBtn'); cb.classList.remove('armed'); cb.textContent='기록 모두 지우기';
+    [].forEach.call(document.querySelectorAll('.del.armed'), function(x){ x.classList.remove('armed'); x.textContent='×'; });
+  }
+  // ===== 기록표 =====
+  function obsText(r){
+    if(!r.left) return '남은 기체 없음';
+    var a=[]; if(r.ember) a.push('불씨: '+r.ember); if(r.match) a.push('성냥: '+r.match);
+    return a.length? a.join('<br>') : '<span style="color:var(--faint)">확인하지 않음</span>';
+  }
+  function renderTable(){
+    var tb=$('logBody');
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" class="emp">아직 실험 기록이 없어요. 위에서 전기 불꽃을 튀겨 보세요.</td></tr>'; return; }
+    tb.innerHTML=rows.map(function(r,i){
+      return '<tr'+(i===st.row&&st.done?' class="latest"':'')+'><td>'+(i+1)+'</td><td>'+r.h+'</td><td>'+r.o+'</td><td>'+f1(r.w)+'</td><td>'+f1(r.left)+'</td>'+
+        '<td class="obs">'+obsText(r)+'</td><td><button class="del" data-del="'+i+'" title="이 기록 지우기">×</button></td></tr>';
+    }).join('');
+  }
+  $('logBody').addEventListener('click', function(e){
+    var b=e.target.closest('[data-del]'); if(!b) return;
+    disarm();
+    var i=+b.dataset.del;
+    rows.splice(i,1);
+    if(st.row===i){ st.row=-1; $('tEmber').disabled=true; $('tMatch').disabled=true; }
+    else if(st.row>i) st.row--;
+    save(); renderTable();
+  });
+  $('clearBtn').addEventListener('click', function(){
+    if(!rows.length) return;
+    var cb=$('clearBtn');
+    if(!cb.classList.contains('armed')){
+      disarm(); cb.classList.add('armed'); cb.textContent='정말 모두 지울까요? 한 번 더 누르세요';
+      armTimer=setTimeout(disarm, 3000); return;
+    }
+    disarm();
+    rows=[]; st.row=-1; $('tEmber').disabled=true; $('tMatch').disabled=true; save(); renderTable();
+  });
+  function plain(s){ return String(s).replace(/<br>/g,' / ').replace(/<[^>]+>/g,''); }
+  // ===== 시작 =====
+  st.h=0; st.o=0;
+  fillVessel(); pistonY=pistonT;
+  $('log').innerHTML='수소와 산소의 부피를 정하고 전기 불꽃을 튀겨 보세요.';
+  renderTable(); buildTabs(); showTab('guide');
+  requestAnimationFrame(loop);
+})();
+</script>
+<div class="footer">제작: 교사 이수진 · 무단 복제·재배포 금지</div>
+</body>
+</html>
