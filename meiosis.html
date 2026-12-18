@@ -264,6 +264,27 @@ body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher
 <tr><th>후기 Ⅰ</th><td><span class="k">2가 염색체가 분리</span>되어 상동 염색체가 각각 양쪽 끝으로 이동합니다.</td></tr>
 <tr><th>말기 Ⅰ</th><td>염색체 수가 <span class="k">절반(2개)</span>인 딸세포 2개가 됩니다.</td></tr></table>
 </div>
+<div class="card hidden" id="nbCard">
+<h3>활동 3 · 만약 2가 염색체를 만들지 않는다면? <span class="nb-opt">선택 활동</span></h3>
+<p class="lead">감수 1분열에서 상동 염색체는 짝을 지어 <span class="k">2가 염색체</span>를 만들었어요.<br>만약 짝을 짓지 않는다면 생식세포는 어떻게 될까요?</p>
+<div class="nb-pred" id="nbPred">
+<p class="nb-q">먼저 예상해 보세요.</p>
+<button type="button" class="nb-pbtn" data-p="0">짝을 짓지 않아도 생식세포는 각 쌍에서 염색체를 하나씩 받는다.</button>
+<button type="button" class="nb-pbtn" data-p="1">어떤 생식세포는 염색체가 빠지거나 더 많이 들어갈 수 있다.</button>
+</div>
+<div class="nb-sim hidden" id="nbSim">
+<div class="nb-ctl">
+<span class="nb-lab">2가 염색체 만들기</span>
+<button type="button" class="nb-mode" data-m="off">끔</button><button type="button" class="nb-mode" data-m="on">켬</button>
+<button type="button" class="btn dark" id="nbRun">분열시키기 ▶</button>
+</div>
+<div class="stage"><svg id="svgNB" viewBox="0 0 800 460"></svg></div>
+<div class="nb-msg" id="nbMsg"></div>
+<table class="nb-tbl" id="nbTbl"><tr><th>회</th><th>2가 염색체</th><th>왼쪽 딸세포</th><th>오른쪽 딸세포</th><th>각 쌍에서 하나씩 받았나?</th></tr></table>
+<p class="nb-need" id="nbNeed"></p>
+</div>
+<div id="nbThink"></div>
+</div>
 <div class="tabdone" id="done2"></div>
 <div class="nextbar"><button class="btn dark" data-go="3">다음 탭으로 →</button></div>
 </section>
@@ -774,6 +795,86 @@ function teacherOpen(){if(TEACHER)return;TEACHER=true;document.body.classList.ad
 t1Init();E2.init();E3.init();z2Init();t4Init();
 
 </script>
+<script>
+/* ===== 활동 3: 2가 염색체를 만들지 않는다면? (선택 활동) ===== */
+(function(){
+  const svg=document.getElementById('svgNB'); if(!svg) return;
+  const NB={mode:'off',runs:[],busy:false,sides:[-1,1,-1,1],pred:null};
+  window.NB=NB;
+  const NAMES=['파랑','분홍','초록','주황'];
+  const CELLS0=[BIG,NONE(BIG),NONE(BIG),NONE(BIG)];
+  const YOFF=[-150,10,-60,100];           // 짝 없이 따로 늘어선 자리(파랑·초록·분홍·주황 순으로 섞어 배치)
+  const SLOT={1:[0],2:[-70,60],3:[-110,-10,90],4:[-140,-60,20,100]};
+  const XS={1:[0],2:[-24,24],3:[-44,0,44],4:[-60,-20,20,60]};
+  function meta(fib){
+    if(NB.mode==='on'){const ch=[0,1,2,3].map(i=>{const y=i<2?-82:72;return xPair(CX+NB.sides[i]*10,CY+y,0,4,9);});
+      return st(ch,CELLS0,{sp:1,fib:fib,eq:1,bi:1,ast:fib?0:.6});}
+    const ch=[0,1,2,3].map(i=>xPair(CX,CY+YOFF[i],0,4,9));
+    return st(ch,CELLS0,{sp:1,fib:fib,eq:1,ast:fib?0:.6});}
+  function groups(){const L=[],R=[];[0,1,2,3].forEach(i=>(NB.sides[i]<0?L:R).push(i));return {L,R};}
+  function ana(){const g=groups(),ch=[];[0,1,2,3].forEach(i=>{const arr=NB.sides[i]<0?g.L:g.R,k=arr.indexOf(i);
+      ch[i]=xPair(CX+NB.sides[i]*185,CY+SLOT[arr.length][k],0,4,9);});
+    return st(ch,CELLS0,{sp:1,fib:1,ps:1});}
+  function tel(){const g=groups(),ch=[];[0,1,2,3].forEach(i=>{const arr=NB.sides[i]<0?g.L:g.R,k=arr.indexOf(i);
+      ch[i]=xPair(CX+NB.sides[i]*195+XS[arr.length][k],CY,0,4,9);});
+    return st(ch,[LC,RC2,NONE(RC2),NONE(RC2)],{dn:1});}
+  function ovNB(s){const f=s.fx;if(f.sp<.01)return '';const pl=CX-lerp(210,285,f.ps),pr=CX+lerp(210,285,f.ps);let g='';
+    if(f.ast>.01||f.fib<.01){const ray=lerp(16,30,f.ps)+50;for(let a=0;a<12;a++){const r=a/12*2*Math.PI;[pl,pr].forEach(px=>{g+=`<line x1="${px.toFixed(1)}" y1="${CY}" x2="${(px+Math.cos(r)*ray).toFixed(1)}" y2="${(CY+Math.sin(r)*ray).toFixed(1)}" stroke="#a3aec2" stroke-width="1.2"/>`;});}}
+    if(f.fib>.01)for(let i=0;i<4;i++){const c=s.ch[2*i],px=NB.sides[i]<0?pl:pr,k=Math.min(1,f.fib);
+      g+=`<line x1="${px.toFixed(1)}" y1="${CY}" x2="${(px+(c.x-px)*k).toFixed(1)}" y2="${(CY+(c.y-CY)*k).toFixed(1)}" stroke="#7d8aa5" stroke-width="1.7"/>`;}
+    if(f.eq>.01)g+=`<line x1="${CX}" y1="${CY-190}" x2="${CX}" y2="${CY+190}" stroke="#c4cbd9" stroke-width="2" stroke-dasharray="6 6" opacity="${f.eq.toFixed(2)}"/>`;
+    return `<g opacity="${f.sp.toFixed(2)}">${g}<circle cx="${pl.toFixed(1)}" cy="${CY}" r="6" fill="#5b6475"/><circle cx="${pr.toFixed(1)}" cy="${CY}" r="6" fill="#5b6475"/></g>`;}
+  function draw(s){renderStage(svg,s,ovNB);}
+  function tween(a,b,ms){return new Promise(res=>{const t0=performance.now();
+    (function fr(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;draw(lerpState(a,b,e));if(k<1)requestAnimationFrame(fr);else res();})(t0);});}
+  function okSplit(){return NB.sides[0]!==NB.sides[1]&&NB.sides[2]!==NB.sides[3];}
+  function pickSides(){
+    if(NB.mode==='on'){const a=Math.random()<.5?-1:1,b=Math.random()<.5?-1:1;NB.sides=[a,-a,b,-b];return;}
+    const offs=NB.runs.filter(r=>r.mode==='off'),bad=offs.some(r=>!r.ok);
+    do{NB.sides=[0,1,2,3].map(()=>Math.random()<.5?-1:1);}while(offs.length>=2&&!bad&&okSplit());
+  }
+  function dots(arr){if(!arr.length)return '<span class="nb-none">없음</span>';
+    return arr.map(i=>`<span class="nb-dot" style="background:${COL[CHROMS[i].id]}"></span>`).join('')+` <b>${arr.length}개</b>`;}
+  function renderTbl(){const t=document.getElementById('nbTbl');
+    t.innerHTML='<tr><th>회</th><th>2가 염색체</th><th>왼쪽 딸세포</th><th>오른쪽 딸세포</th><th>각 쌍에서 하나씩 받았나?</th></tr>'+
+      NB.runs.map((r,k)=>`<tr><td>${k+1}</td><td>${r.mode==='on'?'켬':'끔'}</td><td>${dots(r.L)}</td><td>${dots(r.R)}</td><td class="${r.ok?'nb-y':'nb-n'}">${r.ok?'○ 예':'✕ 아니요'}</td></tr>`).join('');
+    const off=NB.runs.filter(r=>r.mode==='off').length,on=NB.runs.filter(r=>r.mode==='on').length;
+    document.getElementById('nbNeed').textContent=(off>=3&&on>=1)?'아래 생각 정리로 넘어가요.':`'끔'으로 3번 이상, '켬'으로 1번 이상 분열시켜 보세요. (지금 끔 ${off}번, 켬 ${on}번)`;}
+  function modeBtns(){document.querySelectorAll('.nb-mode').forEach(b=>b.classList.toggle('on',b.dataset.m===NB.mode));}
+  async function run(){
+    if(NB.busy)return;NB.busy=true;const btn=document.getElementById('nbRun');btn.disabled=true;
+    document.getElementById('nbMsg').textContent='';
+    pickSides();
+    const m0=meta(0),m1=meta(1),A=ana(),T=tel();
+    await tween(m0,m1,700);await tween(m1,A,1000);await tween(A,preTel(A,T),800);await tween(preTel(A,T),midTel(A,T),700);await tween(midTel(A,T),T,800);
+    const g=groups(),ok=okSplit();NB.runs.push({mode:NB.mode,L:g.L,R:g.R,ok});
+    const name=a=>a.length?a.map(i=>NAMES[i]).join('·'):'없음';
+    document.getElementById('nbMsg').innerHTML=ok?'두 딸세포가 각 쌍(긴 염색체 쌍, 짧은 염색체 쌍)에서 하나씩 받았어요.'
+      :`왼쪽 딸세포: <b>${name(g.L)}</b> / 오른쪽 딸세포: <b>${name(g.R)}</b><br>어떤 딸세포는 한 쌍의 염색체를 <b>둘 다</b> 받았거나 <b>하나도</b> 받지 못했어요.`;
+    renderTbl();NB.busy=false;btn.disabled=false;btn.textContent='다시 분열시키기 ▶';
+  }
+  document.querySelectorAll('.nb-pbtn').forEach(b=>b.addEventListener('click',()=>{NB.pred=+b.dataset.p;
+    document.querySelectorAll('.nb-pbtn').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('nbSim').classList.remove('hidden');}));
+  document.querySelectorAll('.nb-mode').forEach(b=>b.addEventListener('click',()=>{if(NB.busy)return;NB.mode=b.dataset.m;modeBtns();draw(meta(0));
+    document.getElementById('nbMsg').textContent=NB.mode==='on'?'상동 염색체가 짝을 지어 2가 염색체를 만든 상태예요.':'상동 염색체가 짝을 짓지 않고 따로따로 늘어선 상태예요.';}));
+  document.getElementById('nbRun').addEventListener('click',run);
+  NB.ready=()=>{const off=NB.runs.filter(r=>r.mode==='off').length,on=NB.runs.filter(r=>r.mode==='on').length;return off>=3&&on>=1;};
+  modeBtns();draw(meta(0));renderTbl();
+  document.getElementById('nbMsg').textContent='상동 염색체가 짝을 짓지 않고 따로따로 늘어선 상태예요.';
+  const css=document.createElement('style');
+  css.textContent='.nb-opt{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;border:2px solid #94a0b4;color:#5a6478;font-size:15px;font-weight:800;vertical-align:middle}'+
+   '.nb-q{font-weight:800;margin:6px 0}.nb-pbtn{display:block;width:100%;text-align:left;padding:11px 14px;margin:7px 0;border:2px solid #d3dbe6;border-radius:12px;background:#fff;font:inherit;font-size:19px;cursor:pointer}'+
+   '.nb-pbtn.sel{border-color:#d9670f;background:#fff7ed;font-weight:800}'+
+   '.nb-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 10px}.nb-lab{font-weight:900;margin-right:4px}'+
+   '.nb-mode{padding:9px 18px;border-radius:10px;border:2px solid #d3dbe6;background:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;color:#5a6478}'+
+   '.nb-mode.on{border-color:#d9670f;background:#fdf0e4;color:#d9670f}#nbRun{margin-left:auto}'+
+   '.nb-msg{min-height:28px;margin:10px 0;font-size:19px;line-height:1.6}'+
+   '.nb-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:18px}.nb-tbl th,.nb-tbl td{border:1px solid #d3dbe6;padding:7px 6px;text-align:center}.nb-tbl th{background:#f8fafc;color:#5a6478}'+
+   '.nb-dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin:0 2px;vertical-align:middle;border:1px solid rgba(0,0,0,.25)}.nb-none{color:#94a0b4}'+
+   '.nb-y{color:#15803d;font-weight:800}.nb-n{color:#c2410c;font-weight:800}.nb-need{margin-top:8px;color:#5a6478;font-weight:700}';
+  document.head.appendChild(css);
+})();
+</script>
 <script>window.PK_CFG=function(K){
   function items(n){ return TAB_ITEMS[n].map(function(x){ return [x[0], x[1]]; }); }
   var extra={1:[['생각 정리',K.flag('think1')]],2:[['생각 정리',K.flag('think2')]],3:[['생각 정리',K.flag('think3')]],4:[['정리',K.flag('think4')]],5:[['정리',K.flag('think5')],['핵심 질문에 답하기',K.flag('essayOk')]]};
@@ -829,6 +930,9 @@ t1Init();E2.init();E3.init();z2Init();t4Init();
         var on=T||f||G[id](); if(box) box.style.display=on?'':'none';
         var sp=strip(id,box); if(sp) sp.style.display=on?'':'none';
       });
+      var nbc=document.getElementById('nbCard'); if(nbc) nbc.classList.toggle('hidden',!(T||K.flag('think2')()));
+      var nbt=document.querySelector('.pk-c[data-id="tnb"]'); if(nbt) nbt.style.display=(T||K.flag('thinkNB')()||(window.NB&&NB.ready()))?'':'none';
+      if(T){var ns=document.getElementById('nbSim'); if(ns) ns.classList.remove('hidden');}
       var fin=document.getElementById('pkFinal'); if(fin) fin.style.display=(T||K.flag('think5')())?'':'none';
     }
     document.addEventListener('click',function(e){
@@ -844,7 +948,7 @@ t1Init();E2.init();E3.init();z2Init();t4Init();
     thinks:[
      {id:'t1', flag:'think1', when:allDone(1), sumTitle:'1탭에서 정리한 생각', mount:{before:'#done1'},
       sentence:'생식세포가 체세포와 같은 수의 염색체를 가지면 세대마다 2배로 늘어난다.<br>그래서 생식세포는 <b>체세포의 절반</b>을 가져야 수정 후 염색체 수가 <b>일정하게 유지된다</b>.'},
-     {id:'t2', flag:'think2', mount:{before:'#done2'}, title:'생각 정리', sub:'체세포 분열과 비교하며 한 단계씩 골라 보세요',
+     {id:'t2', flag:'think2', mount:{before:'#nbCard'}, title:'생각 정리', sub:'체세포 분열과 비교하며 한 단계씩 골라 보세요',
       steps:[
         {q:'체세포 분열의 후기에 나뉘어 양쪽으로 이동한 것은 무엇이었나요?', opts:[
           {t:'염색 분체', ok:1},
@@ -857,6 +961,19 @@ t1Init();E2.init();E3.init();z2Init();t4Init();
           {t:'상동 염색체가 나뉘어 각 딸세포에 쌍 중 하나씩만 들어가기 때문이다', ok:1}]}
       ],
       sentence:'체세포 분열에서는 <b>염색 분체</b>가 나뉘어 염색체 수가 그대로이지만,<br>감수 1분열에서는 <b>상동 염색체가 나뉘어</b> 염색체 수가 <b>절반</b>이 된다.'},
+     {id:'tnb', flag:'thinkNB', mount:{append:'#nbThink'}, title:'생각 정리', sub:'표에 쌓인 결과를 보며 한 단계씩 골라 보세요',
+      steps:[
+        {q:'2가 염색체를 만들지 않았을 때 상동 염색체는 어떻게 나뉘었나요?', opts:[
+          {t:'항상 서로 반대쪽으로 나뉘었다', why:"표에서 '끔'으로 한 회차들을 다시 보세요. 같은 색 계열의 쌍이 한쪽으로 몰린 적은 없었나요?"},
+          {t:'같은 쪽으로 몰릴 때도 있었다', ok:1}]},
+        {q:'그러면 만들어지는 생식세포는 어떻게 될까요?', opts:[
+          {t:'어떤 염색체가 없거나 2개 들어 있는 생식세포가 생길 수 있다', ok:1},
+          {t:'짝을 짓지 않아도 항상 각 쌍에서 하나씩 받는다', why:"표의 마지막 칸에 '✕ 아니요'가 나온 회차의 딸세포를 다시 보세요."}]},
+        {q:'그래서 감수 1분열에서 2가 염색체를 만드는 까닭은 무엇일까요?', opts:[
+          {t:'염색체 수를 2배로 늘리기 위해서이다', why:"'켬'으로 했을 때 딸세포의 염색체 수가 몇 개였는지 표에서 확인해 보세요."},
+          {t:'상동 염색체를 짝지어 두어야 반드시 양쪽으로 하나씩 정확히 나뉘기 때문이다', ok:1}]}
+      ],
+      sentence:'2가 염색체를 만들지 않으면 상동 염색체가 <b>같은 쪽으로 몰릴 수 있어</b>, 염색체가 빠지거나 더 많은 생식세포가 생긴다.<br>그래서 상동 염색체는 <b>짝을 지어 2가 염색체</b>를 만들고, 그 덕분에 각 생식세포가 <b>쌍마다 하나씩 정확히</b> 받는다.'},
      {id:'t3', flag:'think3', mount:{before:'#done3'}, title:'생각 정리', sub:'감수 2분열을 떠올리며 한 단계씩 골라 보세요',
       steps:[
         {q:'감수 1분열이 끝난 세포의 염색체는 어떤 상태일까요?', opts:[
