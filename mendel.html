@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유전의 원리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 「호르몬과 항상성」 시뮬레이터와 같은 양식
+   흰 바탕 카드, 카드형 탭(번호·제목·부제), 질문형 제목 + 안내 문장, 빨간 줄 정리 상자 / Noto Sans KR */
+:root{color-scheme:light;--bg:#f6f8fb;--card:#fff;--ink:#1d2433;--sub:#566078;--line:#dfe4ec;
+--org:#e07b1a;--orgL:#fdeedd;--key:#c2412a;--ok:#1f8a4c;--okL:#e3f5ea;--bad:#c2412a;--badL:#fbe4df}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+header{padding:26px max(3vw,14px) 0}
+.hwrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:18px;letter-spacing:.2em;color:#d9670f;font-weight:800;margin-bottom:6px}
+h1{font-size:clamp(30px,3.8vw,44px);margin:0;line-height:1.15;font-weight:900}
+.subt{color:var(--sub);font-size:15px;margin:6px 0 14px}
+.intro{background:#fff;border:1px solid #d3dbe6;border-left:4px solid #d9670f;border-radius:0 16px 16px 0;padding:18px 22px;margin:0 0 18px}.intro p{margin:0}
+.guide{background:#fff;border:1px solid var(--line);border-left:4px solid #d9670f;border-radius:0 12px 12px 0;padding:14px 18px}
+.sec{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.sec h4.step{margin-top:0;padding-top:0;border-top:0}
+.cellcount{display:flex;align-items:center;gap:10px;margin:12px 0 2px;flex-wrap:wrap}
+.cc{flex:1;min-width:140px;background:#fff;border:2px solid #d3dbe6;border-radius:14px;padding:8px 12px;text-align:center}
+.cc .cn{font-size:15px;font-weight:700;color:var(--sub)}
+.cc .cv{font-size:22px;font-weight:900;color:#d9670f;line-height:1.35}
+.ca{font-size:22px;font-weight:900;color:#9aa4b6}
+.intro .note{margin:0 0 10px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:760px){.tabs{grid-template-columns:repeat(2,1fr)}}
+.tab{font:inherit;padding:14px 10px;background:#fff;border:2px solid #d3dbe6;border-radius:16px;cursor:pointer;text-align:center;transition:.14s;box-shadow:0 1px 2px rgba(20,30,50,.04);color:var(--ink)}
+.tab:hover{border-color:#f2c79a;background:#fdf0e4}
+.tab.active{border-color:#d9670f;background:#fdf0e4}
+.tab .mn{display:block;font-size:16px;font-weight:900;color:#d9670f}
+.tab .mt{display:block;font-size:21px;font-weight:800;margin-top:2px}
+.tab .md{display:block;font-size:15px;color:var(--sub);margin-top:4px}
+#lockMsg{display:none;background:#fff4d6;border:1px solid #f2b705;border-radius:10px;padding:8px 14px;margin:8px 0 0;font-size:15px;font-weight:700}
+#lockMsg.on{display:block}
+.tcode{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:120px;margin-left:8px}
+main{max-width:1180px;margin:0 auto;padding:24px max(3vw,14px) 60px}
+h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 10px;line-height:1.25}
+h3{font-size:20px;margin:0 0 8px}
+h4.step{font-size:18px;margin:18px 0 6px;padding-top:12px;border-top:1px dashed var(--line)}
+h4.step.big{font-size:21px;font-weight:900;margin:26px 0 8px;padding:14px 0 0 12px;border-top:2px solid #c9d0dc;border-left:6px solid var(--org);line-height:1.3}
+.guide{margin-bottom:18px}.guide p{margin:0}
+.cc{background:#fafbfd}
+.lead{margin:0 0 10px}
+.k,.key{color:var(--key);font-weight:900}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.hidden{display:none!important}
+.btn,.chip{font:inherit;font-weight:700;font-size:17px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:10px 18px;min-height:46px;cursor:pointer}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.h{background:var(--org);border-color:var(--org);color:#fff}
+.btn.sel,.chip.on{background:var(--ink);color:#fff}
+.chip.seen{border-color:#8a93a8}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+/* 선택지: 동그라미가 있는 목록형 카드 → 실행 버튼(검은 테두리)과 구분 */
+.opts{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:760px}
+.opt{position:relative;font:inherit;font-size:16px;font-weight:500;text-align:left;line-height:1.45;color:var(--ink);background:#f7f9fc;border:1.5px solid #cfd6e2;border-radius:10px;padding:10px 14px 10px 44px;min-height:44px;cursor:pointer}
+.opt::before{content:'';position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid #9aa4b6;background:#fff;box-sizing:border-box}
+.opt:hover{border-color:#9aa4b6;background:#fff}
+.opt b{font-weight:800}
+.opt.sel{background:#eef3ff;border-color:#4a6fd1;font-weight:700}
+.opt.sel::before{border:5px solid #4a6fd1}
+.opt.right{background:var(--okL);border-color:var(--ok);font-weight:700}
+.opt.right::before{border:5px solid var(--ok)}
+.opt.wrong{background:var(--badL);border-color:var(--bad)}
+.opt.wrong::before{border:5px solid var(--bad)}
+.opts + .row,.opts + .lockmsg{margin-top:16px}
+.prow .opts{max-width:none}
+.locked{opacity:.4;pointer-events:none}
+.lockmsg{font-size:15px;color:var(--sub);margin:4px 0}
+.note{font-size:14px;color:var(--sub);margin-top:6px}
+.msg{margin-top:12px;font-weight:700;min-height:1.6em}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.fb{margin-top:12px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.fb.info{background:#f3f6fb;border:1px solid #cdd8ea;border-radius:12px;padding:14px 18px;font-weight:400}.fb.info p{margin:0}
+.cmprow{margin-top:10px;font-weight:700}.cmprow.ok{color:var(--ok)}.cmprow.no{color:var(--bad)}
+.summary{border-left:8px solid var(--key);background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:18px}
+.summary p{margin:0}
+.note2,.desc{margin-top:12px;background:#f3f6fb;border:1px solid #cdd8ea;border-radius:12px;padding:14px 18px}
+.note2 p{margin:0}
+.stage{margin:10px 0}
+.stage svg{width:100%;height:auto;display:block;background:#fbfcfe;border:1px solid var(--line);border-radius:12px}
+table.cmp{border-collapse:collapse;width:100%;font-size:17px;margin:10px 0}
+.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:center}
+.cmp th{background:#eef1f6}
+.cmp td:first-child{font-weight:700;background:#fafbfd}
+.cmp tr.filled td:last-child{font-weight:900;color:var(--key)}
+.numin{font:inherit;font-size:17px;font-weight:700;width:90px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;text-align:center;background:#fff}
+.numin.ok{border-color:var(--ok);background:var(--okL)}.numin.bad{border-color:var(--bad);background:var(--badL)}
+select.blank{font:inherit;font-size:16px;font-weight:700;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;min-height:42px;margin:2px 4px;color:var(--ink)}
+select.blank.ok{border-color:var(--ok);background:var(--okL)}select.blank.bad{border-color:var(--bad);background:var(--badL)}select.blank.no{border-color:var(--bad);background:var(--badL)}
+.fillbox{line-height:2.4}
+textarea{font:inherit;font-size:17px;width:100%;min-height:90px;padding:10px 12px;border:2px solid var(--line);border-radius:12px}
+.rangebox{margin:8px 0}
+.rangebox .lbls{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);gap:10px}
+input[type=range]{width:100%;accent-color:var(--ink);height:30px}
+.stagenav,.modebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.qbox{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px;background:#fff}
+.navlr{justify-content:space-between}
+.lrbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.lrbox>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:6px;align-items:center}.lrbox b{font-size:15px}
+.qbox .st{font-size:20px;font-weight:900;margin-bottom:4px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.statbox{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fafbfd}
+.statbox .k{display:block;font-size:15px;color:var(--sub);font-weight:700}
+.statbox .v{font-size:26px;font-weight:900}
+.statbox .u{font-size:14px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ctit{font-weight:900;font-size:19px;text-align:center;padding:6px;border-radius:10px 10px 0 0;color:#fff}
+.ctit.cold{background:#2f6db5}.ctit.plant{background:#4f8f3f}
+.pred{display:grid;gap:10px;margin-top:10px}
+.prow{display:grid;grid-template-columns:1fr;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:12px}.prow>span{font-weight:700}
+.kary figure{margin:0}.kary img{width:100%;max-width:560px;margin:0 auto;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.kary figcaption{text-align:center;font-weight:700;margin-top:6px}
+.zcap p{margin:0}.zcap{min-height:72px}
+.lbox{cursor:pointer}.lbox:hover rect{fill:#fff4e8}
+.tag{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:900;font-size:17px;color:#fff;white-space:nowrap}.tag.auto{background:#2f6fd1}.tag.sex{background:#c2410c}
+.sexchr td b{color:var(--ink)}.sexchr th{width:1%;padding-right:16px}
+.idbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:2px solid #d9670f;border-radius:12px;padding:10px 14px;margin:12px 0}
+.idbar input{font:inherit;font-size:17px;font-weight:700;width:76px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;text-align:center}
+.idbar #idNote{font-size:14px;color:#566078;margin-left:6px}.idbar.ok{border-color:#1f8a4c}
+.tabdone{border:2px dashed #c9d1e6;border-radius:14px;padding:12px 16px;margin:16px 0 4px;background:#fff}
+.tabdone.all{border:2px solid #1f8a4c;background:#eefaf2}
+.tabdone .tdh{font-weight:900;margin-bottom:6px}.tabdone ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.tabdone li.y{color:#1f8a4c;font-weight:700}.tabdone li.n{color:#8a94a8}.tabdone .tds{margin-top:8px;font-size:15px;font-weight:700}
+.tabdone .tds.ok{color:#1f8a4c}.tabdone .tds.err{color:#c2412a}.tabdone .tds.wait{color:#b45309}
+.tchk{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:999px;background:#15a34a;color:#fff;font-size:12px;font-weight:900}.tab .tchk{align-self:flex-start}
+.zstage svg{max-width:460px;margin:0 auto;display:block}
+.repgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.repgrid .zcap{margin-top:10px;min-height:0;font-size:15px}#rtFb .fb p{margin:2px 0}
+.repgrid .zstage{margin:0}.repgrid table.cmp{margin:4px 0;font-size:16px}.repgrid .cmp th,.repgrid .cmp td{padding:6px 8px}
+.repgrid .numin{width:64px}.tcap{margin:0 0 4px;font-weight:700;color:#566078;font-size:15px}
+.numin:disabled{background:#f1f3f7}
+@media(max-width:760px){.repgrid{grid-template-columns:1fr}}
+.reptbl td svg{display:block;margin:0 auto}
+.quizlist{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.qzrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.qzrow .qt{flex:1 1 300px;font-size:16px;line-height:1.5}
+.stab{border-collapse:collapse;width:100%;margin:2px 0}.stab th{white-space:nowrap;text-align:left;padding:8px 12px 8px 0;vertical-align:top;font-weight:900}.stab td{padding:8px 0;border-top:1px solid #f1d6d0;line-height:1.6}.stab tr:first-child td{border-top:none}
+.nextbar{display:flex;justify-content:flex-end;margin-top:22px}
+.hit{cursor:pointer}
+#pairSvg{touch-action:none;user-select:none;-webkit-user-select:none}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:20px}
+/* 교사 모드 */
+body.teacher .locked{opacity:1;pointer-events:auto}
+body.teacher .lockmsg{display:none}
+body.teacher .summary,body.teacher #t1bFinal,body.teacher #t2bPart2,body.teacher #t3NoRep,body.teacher #t3RepPart{display:block!important}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.prow{grid-template-columns:1fr}.stat{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.gcharts{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.gcharts svg{flex:1 1 280px;min-width:0;max-width:100%;background:#fff;border:1px solid #dfe4ee;border-radius:12px}
+.btn.pulse{animation:pulseB 1.1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(217,103,15,.6);border-color:#d9670f}@keyframes pulseB{0%{box-shadow:0 0 0 0 rgba(217,103,15,.55)}70%{box-shadow:0 0 0 12px rgba(217,103,15,0)}100%{box-shadow:0 0 0 0 rgba(217,103,15,0)}}
+.sqslots{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.sqslot{display:flex;gap:12px;align-items:center;min-height:48px;border:2px dashed #c4cbd9;border-radius:12px;padding:6px 14px;background:#fff;font-size:16px;line-height:1.5}
+.sqslot b{width:28px;height:28px;border-radius:50%;background:#1f2937;color:#fff;display:grid;place-items:center;flex:none;font-size:15px}
+.sqslot i{color:#8a93a8;font-style:normal}
+.sqslot.filled{border-style:solid;border-color:#9aa4b6;cursor:pointer;background:#f8fafc}
+.sqslot.ok{border-color:var(--ok);background:var(--okL)}
+.sqslot.no{border-color:var(--bad);background:var(--badL)}
+.sqpool{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.sqcard{text-align:left;border:2px solid #cfd6e2;border-radius:12px;background:#f3f6fb;padding:10px 14px;font-size:16px;line-height:1.5;cursor:pointer;font-family:inherit;color:inherit}
+.sqcard:hover{border-color:#d9670f}
+.biv{margin-top:12px;text-align:center}.biv img{max-width:420px;width:100%;border-radius:10px;border:1px solid #dfe4ee}.bivcap{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:6px auto 0;font-size:16px}
+.pql{font-weight:700;margin:4px 0}
+.tq{margin:14px 0 6px}.tq .lead{margin-bottom:8px}
+.exp{margin-top:8px;background:#f3f6fb;border:1px solid #cdd8ea;border-radius:12px;padding:10px 14px;font-size:16px}
+.chip.seen{border-color:#8a93a8}
+.numin.ok{border-color:var(--ok);background:var(--okL)}.numin.bad{border-color:var(--bad);background:var(--badL)}
+/* 유전의 원리 추가 */
+.lcstep{font-size:17px;color:#d9670f;font-weight:800;margin:4px 0}
+.lccap{min-height:56px;margin-top:8px;font-size:17px;line-height:1.7}
+.polst{display:inline-block;margin-top:6px;font-weight:800;color:#566078}
+.polltag{display:inline-block;margin:2px 0 10px;padding:6px 14px;border-radius:999px;border:2px solid #4f8a33;color:#3f6f27;font-weight:800;font-size:16px;background:#f2f9ec}
+.gR{color:#2f6fd1}.gr{color:#4f6fae}.gY{color:#c27800}.gy{color:#b98a3a}
+.pwrap{overflow-x:auto;margin:10px 0}
+table.pun{border-collapse:collapse;margin:0 auto;font-size:18px}
+.pun th,.pun td{border:2px solid #cfd6e2;padding:8px 10px;text-align:center;min-width:96px}
+.pun th{background:#eef1f6;font-weight:900;font-size:20px}
+.pun th.corner{font-size:13px;font-weight:700;color:#566078;min-width:110px}
+.pun td{background:#fff;height:78px;vertical-align:middle}
+.pun16 td{min-width:76px;height:76px;padding:4px}
+.pcell{cursor:pointer}.pcell:hover{background:#fdf0e4}.pcell .q{font-size:26px;font-weight:900;color:#c4cbd9}
+.pcell.on{cursor:default;background:#fafbfd}
+.pg{font-weight:900;font-size:15px;letter-spacing:.02em}
+.pseed{min-height:44px;margin-top:4px}
+.plab2{align-self:center;margin:0 2px 0 10px;color:#566078}.btn.gsel{min-width:56px;font-size:20px;font-weight:900}.btn.gsel.on{border-color:#d9670f;background:#fff3e6;box-shadow:0 0 0 2px #d9670f inset}
+.plab{font-size:12px;font-weight:700;color:#566078;margin-top:2px}.p3s{font-size:13px!important;padding:3px 4px!important;min-height:32px!important;margin:2px 0!important;max-width:100%}
+.seedgrid{display:flex;flex-wrap:wrap;gap:1px;margin:10px 0;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fbfdf8;min-height:40px}
+.dim{color:#9aa4b6}
+.cnt input{width:70px}
+.fb.emp{color:#566078}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6475"/></marker></defs></svg>
+<header><div class="hwrap">
+<div class="eyebrow">Ⅴ. 생식과 유전 · 아레스 4 프로젝트</div>
+<h1>유전의 원리</h1>
+<div class="subt">중학교 3학년 과학 · 멘델의 유전 원리</div>
+<div class="intro">
+<p>아레스 4 기지의 온실에서 <span class="k">완두</span>를 키워 식량으로 쓰려고 합니다.</p>
+<p>창고에는 지구에서 가져온 순종 완두 씨앗 두 봉지가 있어요. 하나는 <b>둥글고 노란</b> 완두, 하나는 <b>주름지고 초록색</b>인 완두예요.</p>
+<p>원하는 완두를 계속 얻으려면, 부모의 형질이 자손에게 전해지는 규칙을 알아야 해요.</p>
+</div>
+<div class="idbar" id="idbar"><b>반</b><input id="sClass" type="number" min="1" max="30" inputmode="numeric" placeholder="반"><b>번호</b><input id="sNum" type="number" min="1" max="50" inputmode="numeric" placeholder="번호"></div>
+<nav class="tabs">
+<button class="tab active" data-go="1"><span class="mn">1</span><span class="mt">왜 완두일까?</span><span class="md">완두의 한살이 · 유전자형</span></button>
+<button class="tab" data-go="2"><span class="mn">2</span><span class="mt">우열의 원리</span><span class="md">순종 · 잡종 1대</span></button>
+<button class="tab" data-go="3"><span class="mn">3</span><span class="mt">분리의 법칙</span><span class="md">잡종 2대 · 3 : 1</span></button>
+<button class="tab" data-go="4"><span class="mn">4</span><span class="mt">독립의 법칙</span><span class="md">두 쌍의 형질 · 9 : 3 : 3 : 1</span></button>
+</nav>
+<div id="lockMsg" role="status"></div>
+</div></header>
+<main>
+
+<!-- ───── 탭 1 ───── -->
+<section class="panel" data-tab="1">
+<h2>멘델은 왜 사람이 아니라 완두로 유전을 연구했을까?</h2>
+<div class="guide">
+<p>완두가 어떻게 자라서 씨를 맺는지 살펴보고, 완두와 사람을 비교해 봅시다.</p>
+</div>
+
+<div class="card" id="lcCard">
+<h3>활동 1 · 완두의 한살이와 수분</h3>
+<p class="lead">버튼을 눌러 완두콩을 심고 키워 보세요. 꽃이 피면 꽃 속을 들여다보고, 두 가지 수분 방법을 모두 확인해 보세요.</p>
+<div class="lcstep" id="lcName"></div>
+<div class="stage"><svg id="svgLC" viewBox="0 0 800 420"></svg></div>
+<div class="lccap" id="lcCap"></div>
+<div class="row hidden" id="lcPol">
+<button class="btn" id="polSelf">자가 수분 해 보기</button>
+<button class="btn" id="polCross">타가 수분 해 보기</button>
+</div>
+<table class="cmp hidden" id="polCmp" style="margin:6px auto 10px;max-width:640px">
+<tr><th></th><th>자가 수분</th><th>타가 수분</th></tr>
+<tr><th>꽃가루는 어디에서?</th><td>같은 꽃</td><td>다른 그루의 꽃</td></tr>
+<tr><th>사람이 하는 일</th><td>그대로 둔다</td><td>수술을 미리 제거하고, 붓으로 꽃가루를 옮긴다</td></tr>
+<tr><th>어버이</th><td>한 그루</td><td>두 그루</td></tr>
+</table>
+<div class="row navlr">
+<button class="btn" id="lcPrev">◀ 이전</button>
+<button class="btn hidden" id="lcFert">▶ 수정 과정 다시 보기</button>
+<button class="btn dark" id="lcNext">다음 ▶</button>
+</div>
+</div>
+
+<div class="card hidden" id="cmpCard">
+<h3>활동 2 · 멘델은 왜 완두를 연구 재료로 골랐을까?</h3>
+<p class="lead">유전 연구를 하려면 어버이를 골라 교배하고, 자손의 형질을 여러 세대에 걸쳐 세어야 해요. 네 가지 기준으로 완두와 사람을 비교해 보세요.</p>
+<div class="tq" id="cgBox"><h4 class="step big">① 완두와 사람의 한 세대</h4>
+<p class="note">한 세대: 씨(아기)가 자라서 다시 씨(아기)를 얻기까지 걸리는 시간</p>
+<div class="stage"><svg id="svgGen" viewBox="0 0 800 240"></svg></div>
+<div class="row"><button class="btn dark" id="genBtn">10년 흘려 보내기 ▶</button></div>
+<p class="lead fillbox hidden" id="genQ">10년 동안 완두는 <select class="blank" id="genP" data-a="30"><option value="">선택</option><option>3</option><option>10</option><option>30</option></select>세대, 사람은 <select class="blank" id="genH" data-a="0"><option value="">선택</option><option>0</option><option>1</option><option>3</option></select>세대를 거쳐요. <button class="btn" id="genChk">확인</button></p>
+<div class="fb" id="genFb"></div></div>
+<div class="tq hidden" id="coBox"><h4 class="step big">② 완두와 사람의 자손 수</h4>
+<div class="stage"><svg id="svgOff" viewBox="0 0 800 345"></svg></div>
+<div id="offQB"><p class="lead">자손의 형질을 세어서 유전 규칙을 찾으려고 해요. 위 그림을 보고, 규칙을 찾기에 더 알맞은 쪽을 골라 보세요.</p><div class="opts" id="offQ"></div><div class="fb" id="offQFb"></div></div></div>
+<div class="tq hidden" id="ccBox"><h4 class="step big">③ 완두와 사람의 교배</h4>
+<p class="lead">어버이를 골라 짝지어 자손을 얻는 것을 <span class="k">교배</span>라고 해요. 연구하는 사람이 짝을 정해 교배할 수 있는 것은?</p>
+<div class="opts" id="crQ"></div><div class="fb" id="crQFb"></div></div>
+<div class="tq hidden" id="ctBox"><h4 class="step big">④ 완두와 사람의 형질</h4>
+<div class="stage"><svg id="svgTr" viewBox="0 0 800 330"></svg></div>
+<p class="lead">둘 중 하나로 뚜렷하게 나뉘어서 자손을 나누어 세기 쉬운 것은?</p>
+<div class="opts" id="trQ"></div><div class="fb" id="trQFb"></div></div>
+<table class="cmp hidden" id="cmpTbl" style="margin:14px auto 4px;max-width:680px">
+<tr><th></th><th>완두</th><th>사람</th></tr>
+<tr><th>한 세대</th><td>약 4개월</td><td>약 30년</td></tr>
+<tr><th>자손의 수</th><td>한 그루에 수십 개의 씨</td><td>한 가족에 1~2명</td></tr>
+<tr><th>교배(짝 정하기)</th><td>자가 수분·타가 수분으로 직접 정할 수 있음</td><td>정해 줄 수 없음</td></tr>
+<tr><th>형질</th><td>뚜렷하게 구별됨<br>(노란색 ↔ 초록색, 둥근 ↔ 주름진)</td><td>다양하게 나타나 나누기 어려움<br>(피부색, 얼굴 생김새)</td></tr>
+</table>
+<div class="hidden" id="whyBox">
+<h4 class="step big">정리 · 표를 보고 빈칸을 골라 보세요</h4>
+<p class="lead fillbox">멘델이 완두를 유전 연구 재료로 고른 까닭은 한 세대가 <select class="blank" id="w1" data-a="짧고"><option value="">선택</option><option>짧고</option><option>길고</option></select>, 자손이 <select class="blank" id="w2" data-a="많고"><option value="">선택</option><option>많고</option><option>적고</option></select>, 짝을 <select class="blank" id="w3" data-a="정해 교배할 수 있고"><option value="">선택</option><option>정해 교배할 수 있고</option><option>정할 수 없고</option></select>, 대립 형질이 <select class="blank" id="w4" data-a="뚜렷하게 구별되기"><option value="">선택</option><option>뚜렷하게 구별되기</option><option>다양하게 나타나기</option></select> 때문이다. <button class="btn" id="whyChk">확인</button></p>
+<div class="fb" id="whyFb"></div>
+</div>
+</div>
+
+<div class="card hidden" id="gpCard">
+<h3>활동 3 · 유전자는 왜 2개씩 짝을 지을까?</h3>
+<p class="lead">활동 1에서 순종 둥근 완두(RR)를 자가 수분시켰을 때, 난세포와 정세포에는 유전자가 <b>하나씩</b> 들어 있었어요. 생식세포는 감수 분열로 만들어지기 때문이에요. 수정하면 어떻게 될까요?</p>
+<div class="stage"><svg id="svgPair" viewBox="0 0 800 300"></svg></div>
+<div class="row"><button class="btn dark" id="pairBtn">수정시키기 ▶</button></div>
+<div class="hidden" id="pairQB"><p class="lead">체세포에서 유전자가 <b>2개씩</b> 짝을 지어 있는 까닭은 무엇일까요?</p><div class="opts" id="pairQ"></div><div class="fb" id="pairQFb"></div></div>
+</div>
+
+<div class="card hidden" id="gtBox">
+<h3>활동 4 · 표현형과 유전자형</h3>
+<p class="lead">완두 씨의 모양을 정하는 <b class="gR">R</b>(둥근 모양)와 <b class="gr">r</b>(주름진 모양)처럼, 상동 염색체의 같은 위치에 있으면서 한 형질을 정하는 유전자를 <span class="k">대립 유전자</span>라고 해요.</p>
+<div class="stage"><svg id="svgGT" viewBox="0 0 800 260"></svg></div>
+<p class="lead">‘<b>표현형</b>’은 겉으로 <b>드러나 보이는</b> 형질이고, ‘<b>유전자형</b>’은 형질을 정하는 유전자 구성을 <b>기호</b>로 나타낸 것이에요. 아래 네 가지를 나누어 보세요.</p>
+<p class="lead fillbox" id="gtSort">둥근 모양 <select class="blank" id="gt1" data-a="표현형"><option value="">선택</option><option>표현형</option><option>유전자형</option></select> &nbsp; RR <select class="blank" id="gt2" data-a="유전자형"><option value="">선택</option><option>표현형</option><option>유전자형</option></select> &nbsp; 주름진 모양 <select class="blank" id="gt3" data-a="표현형"><option value="">선택</option><option>표현형</option><option>유전자형</option></select> &nbsp; rr <select class="blank" id="gt4" data-a="유전자형"><option value="">선택</option><option>표현형</option><option>유전자형</option></select> <button class="btn" id="gtChk">확인</button></p>
+<div class="fb" id="gtFb"></div>
+</div>
+
+<div class="tabdone" id="done1"></div>
+<div class="nextbar"><button class="btn dark" data-go="2">다음 탭으로 →</button></div>
+</section>
+
+<!-- ───── 탭 2 ───── -->
+<section class="panel hidden" data-tab="2">
+<h2>순종 둥근 완두와 순종 주름진 완두를 교배하면 왜 둥근 완두만 나올까?</h2>
+<div class="guide">
+<p>먼저 순종 완두를 각각 자가 수분시켜 보고, 두 순종 완두를 교배해 봅시다.</p>
+</div>
+
+<div class="card" id="puCard">
+<h3>활동 1 · 순종 완두끼리 자가 수분하기</h3>
+<p class="lead">순종 둥근 완두(RR)와 순종 주름진 완두(rr)를 각각 <span class="k">자가 수분</span>시키면 어떤 씨가 나올까요? 하나를 골라 먼저 예상해 보세요.</p>
+<div class="row" id="puPick"><button class="btn" data-pu="0">순종 둥근 완두(RR) 자가 수분</button><button class="btn" data-pu="1">순종 주름진 완두(rr) 자가 수분</button></div>
+<div class="tq hidden" id="puQ"><p class="lead"><b>예상</b> <span id="puQt"></span></p><div class="opts" id="puOpts"></div></div>
+<div class="stage hidden" id="puStage"><svg id="svgPu" viewBox="0 0 800 530"></svg></div>
+<div class="fb" id="puFb"></div>
+</div>
+
+<div class="card hidden" id="x1Card">
+<h3>활동 2 · 순종 둥근 완두 × 순종 주름진 완두</h3>
+<div class="polltag">타가 수분 · 순종 둥근 완두 꽃의 수술을 미리 없애고, 순종 주름진 완두의 꽃가루를 암술에 묻혀요.</div>
+<p class="lead">완두 씨의 모양을 정하는 유전자는 둥근 모양 <b class="gR">R</b>, 주름진 모양 <b class="gr">r</b>로 나타내요. 체세포에는 대립 유전자가 한 쌍씩 들어 있어요.</p>
+<div class="stage"><svg id="svgX1" viewBox="0 0 800 530"></svg></div>
+<div class="tq hidden" id="x1PredBox"><p class="lead"><b>예상</b> 두 생식세포가 수정하면, 잡종 1대의 씨는 어떤 모양일까요?</p><div class="opts" id="x1Pred"></div></div>
+<div class="row"><button class="btn dark" id="x1Btn">생식세포 만들기 ▶</button></div>
+<div class="lccap" id="x1Cap"></div>
+<div class="tq hidden" id="x1WhyBox"><p class="lead"><b>질문</b> 잡종 1대의 수정란(Rr)에는 R와 r가 <b>모두</b> 들어 있어요. 그런데 왜 씨는 모두 둥글까요?</p><div class="opts" id="x1Why"></div><div class="fb" id="x1WhyFb"></div></div>
+<div class="summary hidden" id="x1Name"><p>· 대립 형질이 다른 두 순종을 교배하여 얻은 첫 번째 자손을 <span class="k">잡종 1대</span>라고 해요.<br>· 잡종 1대에서 나타나는 형질(둥근 모양)을 <span class="k">우성</span>, 나타나지 않는 형질(주름진 모양)을 <span class="k">열성</span>이라고 해요.<br>· 대립 형질이 다른 두 순종을 교배하면 잡종 1대에서 우성 형질만 나타나요. → <span class="k">우열의 원리</span></p></div>
+</div>
+<div class="tabdone" id="done2"></div>
+<div class="nextbar"><button class="btn dark" data-go="3">다음 탭으로 →</button></div>
+</section>
+
+<!-- ───── 탭 3 ───── -->
+<section class="panel hidden" data-tab="3">
+<h2>잡종 1대에서 사라진 주름진 형질은 어떻게 잡종 2대에서 다시 나타날까?</h2>
+<div class="guide">
+<p>잡종 1대(<b>Rr</b>) 완두를 <span class="k">자가 수분</span>시켜 잡종 2대를 얻어 봅시다.</p>
+</div>
+
+<div class="card" id="g2Card">
+<h3>활동 1 · 잡종 1대가 만드는 생식세포</h3>
+<p class="lead">잡종 1대(<b>Rr</b>)가 생식세포 분열(감수 분열)을 하면 R와 r는 어디로 갈까요? 버튼을 눌러 한 단계씩 따라가 보세요.</p>
+<div class="lcstep" id="g2Name"></div>
+<div class="stage"><svg id="svgG2" viewBox="0 0 800 445"></svg></div>
+<div class="lccap" id="g2Cap"></div>
+<div class="row"><button class="btn dark" id="g2Btn">다음 단계 ▶</button></div>
+<div class="hidden" id="g2Q">
+<p class="lead fillbox">생식세포 4개 가운데 <b class="gR">R</b>가 든 생식세포 <select class="blank" id="g2a" data-a="2"><option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option></select>개, <b class="gr">r</b>가 든 생식세포 <select class="blank" id="g2b" data-a="2"><option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option></select>개 → 생식세포 <b class="gR">R</b> : <b class="gr">r</b> = <select class="blank" id="g2Sel" data-a="1 : 1"><option value="">선택</option><option>1 : 1</option><option>2 : 1</option><option>3 : 1</option></select></p>
+<div class="row"><button class="btn dark" id="g2Chk">확인</button></div>
+<div class="fb" id="g2Fb"></div>
+</div>
+</div>
+
+<div class="card hidden" id="p2Card">
+<h3>활동 2 · 잡종 2대 예상하기</h3>
+<div class="polltag">자가 수분 · 잡종 1대(Rr)의 꽃가루가 같은 꽃의 암술에 붙어요.</div>
+<p class="lead">난세포와 꽃가루(정세포)가 만나 만들어지는 잡종 2대의 <b>유전자형</b>과 <b>표현형</b>을 칸마다 골라 보세요.</p>
+<div class="pwrap"><table class="pun" id="p2Tbl"></table></div>
+<div class="row"><button class="btn dark" id="p2Chk">확인</button></div>
+<div class="fb" id="p2Fb"></div>
+</div>
+
+<div class="card hidden" id="s2Card">
+<h3>활동 3 · 잡종 2대 씨앗 만들기</h3>
+<p class="lead">잡종 1대를 자가 수분시켜 씨앗을 만들어 보세요. 씨앗이 많아질수록 둥근 완두와 주름진 완두의 비가 어떻게 되는지 살펴보세요.</p>
+<div class="row">
+<button class="btn" data-add="10">씨앗 10개 더</button>
+<button class="btn" data-add="100">씨앗 100개 더</button>
+<button class="btn" data-add="1000">씨앗 1000개 더</button>
+<button class="btn" id="s2Reset">처음부터</button>
+</div>
+<div class="stat">
+<div class="statbox"><span class="k">전체 씨앗</span><span class="v" id="s2N">0</span><span class="u">개</span></div>
+<div class="statbox"><span class="k">둥근 완두 : 주름진 완두</span><span class="v" id="s2RW">0 : 0</span></div>
+<div class="statbox"><span class="k">주름진 완두를 1로 하면</span><span class="v" id="s2Ratio">— : 1</span></div>
+</div>
+<div class="seedgrid" id="s2Grid"></div>
+<div class="note" id="s2Note">씨앗을 1000개 이상 만들어 보세요.</div>
+</div>
+<div class="tabdone" id="done3"></div>
+<div class="nextbar"><button class="btn dark" data-go="4">다음 탭으로 →</button></div>
+</section>
+
+<!-- ───── 탭 4 ───── -->
+<section class="panel hidden" data-tab="4">
+<h2>씨의 모양과 색깔, 두 가지 형질은 서로 영향을 줄까?</h2>
+<div class="guide">
+<p>이번에는 씨의 모양(<b class="gR">R</b>, <b class="gr">r</b>)과 씨의 색깔(노란색 <b class="gY">Y</b>, 초록색 <b class="gy">y</b>)을 함께 살펴봅니다.</p>
+<p>기지 창고의 두 봉지, <b>둥글고 노란 순종 완두(RRYY)</b>와 <b>주름지고 초록색인 순종 완두(rryy)</b>를 교배해요.</p>
+</div>
+
+<div class="card" id="x3Card">
+<h3>활동 1 · 잡종 1대 얻기</h3>
+<div class="polltag">타가 수분 · 순종인 둥글고 노란 완두 꽃의 수술을 미리 없애고, 순종인 주름지고 초록색인 완두의 꽃가루를 묻혀요.</div>
+<div class="stage"><svg id="svgX3" viewBox="0 0 800 300"></svg></div>
+<div class="row"><button class="btn dark" id="x3Btn">교배하기 ▶</button></div>
+<div class="lccap" id="x3Cap"></div>
+</div>
+
+<div class="card hidden" id="g3Card">
+<h3>활동 2 · 잡종 1대(RrYy)가 만드는 생식세포</h3>
+<p class="lead">잡종 1대의 체세포에는 <b>씨 모양</b> 유전자 한 쌍(<b class="gR">R</b>, <b class="gr">r</b>)과 <b>씨 색깔</b> 유전자 한 쌍(<b class="gY">Y</b>, <b class="gy">y</b>)이 있어요. 생식세포에는 <b>한 쌍에서 하나씩</b>만 들어가요.</p>
+<p class="lead">모양에서 하나, 색깔에서 하나를 골라 생식세포를 만들어 보세요. 만들 수 있는 생식세포를 모두 찾아보세요.</p>
+<div class="stage"><svg id="svgG3" viewBox="0 0 800 300"></svg></div>
+<div class="row" id="g3Pick"><b class="plab2">모양</b><button class="btn gsel" data-g="R">R</button><button class="btn gsel" data-g="r">r</button><b class="plab2">색깔</b><button class="btn gsel" data-g="Y">Y</button><button class="btn gsel" data-g="y">y</button><button class="btn dark" id="g3Make">생식세포 만들기 ▶</button></div>
+<div class="fb" id="g3Msg"></div>
+<div class="hidden" id="g3Q">
+<p class="lead fillbox">잡종 1대가 만드는 생식세포 <b>RY</b> : <b>Ry</b> : <b>rY</b> : <b>ry</b> = <select class="blank" id="g3Sel" data-a="1 : 1 : 1 : 1"><option value="">선택</option><option>1 : 1 : 1 : 1</option><option>9 : 3 : 3 : 1</option><option>1 : 0 : 0 : 1</option></select></p>
+<div class="row"><button class="btn dark" id="g3Chk">확인</button></div>
+<div class="fb" id="g3Fb"></div>
+</div>
+</div>
+
+<div class="card hidden" id="p3Card">
+<h3>활동 3 · 잡종 2대 16칸 채우기</h3>
+<div class="polltag">자가 수분 · 잡종 1대(RrYy)를 자가 수분시켜 잡종 2대를 얻어요.</div>
+<p class="lead">칸을 누르면 난세포와 꽃가루(정세포)가 만나 생기는 잡종 2대의 <b>유전자형</b>이 나타나요. 그 칸의 <b>표현형</b>을 골라 보세요. 4칸을 맞히면 나머지를 한 번에 채울 수 있어요.</p>
+<div class="pwrap"><table class="pun pun16" id="p3Tbl"></table></div>
+<div class="fb" id="p3Fb"></div>
+<div class="row"><button class="btn hidden" id="p3All">나머지 칸 한 번에 채우기</button></div>
+<div class="hidden" id="c3Q">
+<h4 class="step">16칸의 씨를 세어 보세요.</h4>
+<table class="cmp cnt">
+<tr><th>둥글고 노란색</th><th>둥글고 초록색</th><th>주름지고 노란색</th><th>주름지고 초록색</th></tr>
+<tr><td><input class="numin" id="c3a" inputmode="numeric" data-a="9"></td><td><input class="numin" id="c3b" inputmode="numeric" data-a="3"></td><td><input class="numin" id="c3c" inputmode="numeric" data-a="3"></td><td><input class="numin" id="c3d" inputmode="numeric" data-a="1"></td></tr>
+</table>
+<h4 class="step">한 가지 형질만 따로 세어 보세요.</h4>
+<p class="lead fillbox">씨의 모양만 보면 둥근 : 주름진 = <input class="numin" id="c3e" inputmode="numeric" data-a="12"> : <input class="numin" id="c3f" inputmode="numeric" data-a="4"></p>
+<p class="lead fillbox">씨의 색깔만 보면 노란색 : 초록색 = <input class="numin" id="c3g" inputmode="numeric" data-a="12"> : <input class="numin" id="c3h" inputmode="numeric" data-a="4"></p>
+<div class="row"><button class="btn dark" id="c3Chk">확인</button></div>
+<div class="fb" id="c3Fb"></div>
+</div>
+</div>
+<div class="tabdone" id="done4"></div>
+</section>
+</main>
+<footer>제작: 교사 이수진 · 무단 복제·재배포 금지 <input class="tcode" id="tcode" type="password" placeholder="교사 코드" aria-label="교사 코드"></footer>
+<script>
+/* ===================== 공통 도구 ===================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const show=s=>$(s).classList.remove('hidden');
+const hide=s=>$(s).classList.add('hidden');
+let TEACHER=false;
+function showTab(n){$$('.panel').forEach(p=>p.classList.toggle('hidden',+p.dataset.tab!==n));
+  $$('.tab').forEach(t=>t.classList.toggle('active',+t.dataset.go===n));window.scrollTo({top:0,behavior:'smooth'});}
+document.addEventListener('click',e=>{const g=e.target.closest('button[data-go]');if(g&&!g.classList.contains('pk-go'))showTab(+g.dataset.go);});
+function anim(ms,fn){return new Promise(res=>{const t0=performance.now();(function fr(t){const k=Math.min(1,(t-t0)/ms);fn(ease(k));if(k<1)requestAnimationFrame(fr);else res();})(t0);});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===================== 그림 도구 ===================== */
+const COLY={f:'#f3cf45',s:'#b08f22',h:'#fff3b0'}, COLG={f:'#9ccb5b',s:'#5d8a2b',h:'#dff2c2'};
+const GCOL={R:'#2f6fd1',r:'#7aa4e8',Y:'#d98a00',y:'#e9b75a'};
+/* 완두 씨: shape 'R'(둥근)/'W'(주름진), color 'Y'/'G' */
+function pea(x,y,r,shape,color){const c=color==='G'?COLG:COLY;
+  if(shape==='R')return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c.f}" stroke="${c.s}" stroke-width="${Math.max(1.2,r*.08)}"/><ellipse cx="${x-r*.32}" cy="${y-r*.34}" rx="${r*.3}" ry="${r*.2}" fill="${c.h}" opacity=".8"/></g>`;
+  let d='';const n=14;for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,rr=r*(.84+.13*Math.sin(i*2.7)+.05*Math.cos(i*5.1));d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr*.92).toFixed(1);}
+  const w=Math.max(1,r*.07);
+  return `<g><path d="${d}Z" fill="${c.f}" stroke="${c.s}" stroke-width="${Math.max(1.2,r*.08)}" stroke-linejoin="round"/>`+
+    `<path d="M${x-r*.5} ${y-r*.15} q${r*.25} ${-r*.3} ${r*.5} 0 M${x-r*.1} ${y+r*.35} q${r*.25} ${-r*.3} ${r*.55} ${-r*.05} M${x-r*.55} ${y+r*.3} q${r*.1} ${-r*.2} ${r*.05} ${-r*.45}" fill="none" stroke="${c.s}" stroke-width="${w}" stroke-linecap="round" opacity=".75"/></g>`;}
+/* 염색체 하나: 대립 유전자 표시 띠 + 글자 */
+function chrom(x,y,h,g,w=16,side='R',cc){const col=cc||GCOL[g]||'#888';const tx=side==='L'?x-w/2-6:x+w/2+6,an=side==='L'?'end':'start';
+  return `<g><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${w/2}" fill="${cc?cc+'22':'#eef2f8'}" stroke="${cc||'#5b6475'}" stroke-width="2"/>`+
+    `<rect x="${x-w/2+1}" y="${y-5}" width="${w-2}" height="10" fill="${col}"/>`+
+    `<text x="${tx}" y="${y+7}" text-anchor="${an}" font-size="20" font-weight="900" fill="${col}">${g}</text></g>`;}
+function label(x,y,t,size=18,anchor='middle',col='#1d2433',w=800){return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${w}" fill="${col}">${t}</text>`;}
+function cellBox(x,y,r,inner){return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#f3f7fd" stroke="#7d8aa5" stroke-width="2.5"/>${inner||''}</g>`;}
+function arrow(x1,y1,x2,y2){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5b6475" stroke-width="2.5" marker-end="url(#ah)"/>`;}
+function phen(g){const R=g.includes('R'),Y=g.includes('Y'),hasC=/[Yy]/.test(g);return {shape:R?'R':'W',color:hasC?(Y?'Y':'G'):'Y'};}
+
+/* ===================== 탭 1 · 활동 1: 완두의 한살이 ===================== */
+const LC={fert:false,step:0,self:false,cross:false,done:false,busy:false,max:0,pol:null};
+const LC_NAMES=['씨 심기','싹 트기','자라기','꽃 피기','꽃 속 들여다보기','수분','수분 → 수정 → 꼬투리','꼬투리 열기'];
+const LC_CAP=[
+  '완두콩 한 알을 흙에 심어요. 이 완두콩이 바로 <b>씨</b>예요.',
+  '씨에서 뿌리가 내리고 <b>떡잎</b> 사이로 싹이 올라와요.',
+  '줄기와 잎이 자라고, <b>덩굴손</b>으로 지지대를 감으며 올라가요.',
+  '줄기 끝에 <b>꽃</b>이 피었어요. 꽃 속을 들여다볼까요?',
+  '꽃잎을 벌려 보면 가운데에 <span class="k">암술</span>이 있고, 그 둘레를 <span class="k">수술</span>이 둘러싸고 있어요.<br>수술 끝에서 만들어지는 노란 가루가 <span class="k">꽃가루</span>예요. 완두 꽃은 꽃잎이 암술과 수술을 <b>감싸고 있어서</b>, 그대로 두면 같은 꽃 안에서 꽃가루가 암술에 묻어요.',
+  '수술의 꽃가루가 암술에 붙는 것을 <span class="k">수분</span>이라고 해요. 여기 완두가 두 그루(<b>그루 A</b>, <b>그루 B</b>) 있어요.<br>아래 두 버튼을 눌러 <b>꽃가루가 어디에서 오는지</b> 비교해 보세요.',
+  '난세포(R)와 정세포(R)이 수정해 <b>수정란(RR)</b>이 되면, 꽃잎이 시들어 떨어지고 <b>씨방</b>은 자라서 <span class="k">꼬투리</span>가 돼요. 꼬투리 속에서는 <b>씨(완두콩)</b>가 자라요.<br><span class="polst">▶ 버튼을 누르면 수분부터 수정까지 다시 볼 수 있어요.</span>',
+  '꼬투리를 열면 완두콩이 들어 있어요. 이 완두콩 하나하나가 수정으로 만들어진 <span class="k">다음 세대(자손)</span>예요.<br>씨의 모양과 색깔은 꼬투리를 열기만 하면 바로 볼 수 있어서, 멘델은 자손의 형질을 쉽게 셀 수 있었어요.'];
+function soil(){return `<rect x="0" y="340" width="800" height="80" fill="#c9a77c"/><rect x="0" y="336" width="800" height="8" fill="#a5835a"/>`;}
+function leafPair(x,y,s,flip){return `<path d="M${x} ${y} q${-28*s} ${-14*s} ${-46*s} ${4*s} q${24*s} ${16*s} ${46*s} ${-4*s}Z" fill="#7cb85a" stroke="#4f8a33" stroke-width="2"/><path d="M${x} ${y} q${28*s} ${-14*s} ${46*s} ${4*s} q${-24*s} ${16*s} ${-46*s} ${-4*s}Z" fill="#7cb85a" stroke="#4f8a33" stroke-width="2"/>`;}
+function tendril(x,y,dir){return `<path d="M${x} ${y} q${20*dir} -6 ${26*dir} -22 q4 -12 -6 -12 q-8 2 -2 10" fill="none" stroke="#5c9a3c" stroke-width="2.5"/>`;}
+function smallFlower(x,y,s=1){return `<g><ellipse cx="${x}" cy="${y-6*s}" rx="${20*s}" ry="${18*s}" fill="#f4ecfb" stroke="#a78bd4" stroke-width="2"/><path d="M${x-14*s} ${y+4*s} q${14*s} ${16*s} ${30*s} ${-2*s} q${-10*s} ${-8*s} ${-30*s} ${2*s}Z" fill="#e7d9f7" stroke="#a78bd4" stroke-width="2"/><path d="M${x-4*s} ${y+10*s} l${-6*s} ${12*s}" stroke="#4f8a33" stroke-width="3"/></g>`;}
+function plant(h,flowers){let g=`<path d="M400 340 C 398 ${340-h*.4} 404 ${340-h*.7} 400 ${340-h}" fill="none" stroke="#4f8a33" stroke-width="6" stroke-linecap="round"/>`;
+  for(let k=1;k<=Math.floor(h/55);k++){const y=340-k*55;g+=leafPair(400,y,.9,0)+tendril(400+(k%2?46:-46),y-4,k%2?1:-1);}
+  g+=`<line x1="300" y1="340" x2="300" y2="${340-h-30}" stroke="#a5835a" stroke-width="4"/>`;
+  if(flowers)g+=smallFlower(430,340-h+16,1.3)+smallFlower(372,340-h+70,1.1);
+  return g;}
+/* 꽃(꽃잎을 벌려 본 모습): 가운데 암술, 둘레에 수술(끝에 꽃가루) */
+function flowerAt(cx,cy,s,o){o=o||{};const st=o.stamen==null?1:o.stamen;let g='';
+  for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180,px=cx+Math.cos(a)*40*s,py=cy+Math.sin(a)*40*s;
+    g+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${28*s}" ry="${44*s}" transform="rotate(${-90+i*72+90} ${px.toFixed(1)} ${py.toFixed(1)})" fill="#f4ecfb" stroke="#a78bd4" stroke-width="2"/>`;}
+  if(st>.01){let m='';stamenTips(cx,cy,s).forEach(t=>{m+=`<line x1="${cx}" y1="${cy}" x2="${t[0].toFixed(1)}" y2="${t[1].toFixed(1)}" stroke="#c9b27a" stroke-width="${2.2*s}"/><circle cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" r="${5.5*s}" fill="#f2c230" stroke="#b58a10" stroke-width="1.2"/>`;});
+    g+=`<g opacity="${st.toFixed(2)}">${m}</g>`;}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${11*s}" fill="${o.glow?'#f2c230':'#6fae4c'}" stroke="#3f7a28" stroke-width="2.5"/>`;
+  return g;}
+function stamenTips(cx,cy,s){const r=[];for(let i=0;i<8;i++){const a=(i*45+22)*Math.PI/180;r.push([cx+Math.cos(a)*27*s,cy+Math.sin(a)*27*s]);}return r;}
+function lbl(x1,y1,x2,y2,t){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a93a8" stroke-width="1.5"/>`+label(x2+(x2>x1?6:-6),y2+6,t,19,x2>x1?'start':'end','#1d2433',800);}
+/* 수분 장면: 그루 A(왼쪽)와 그루 B(오른쪽) */
+const PA=[230,150],PB=[580,150],PS=1.15;
+function plantWithFlower(x,name,o){let g=`<path d="M${x} 365 C ${x-4} 320 ${x+4} 260 ${x} ${PA[1]+50}" fill="none" stroke="#4f8a33" stroke-width="6" stroke-linecap="round"/>`+leafPair(x,330,.9)+leafPair(x,270,.8);
+  g+=flowerAt(x,PA[1],PS,o)+label(x,400,name,21,'middle','#1d2433',900);return g;}
+function podDraw(open,peas){let g='';
+  g+=`<path d="M160 230 q-40 -30 -10 -70" fill="none" stroke="#4f8a33" stroke-width="7" stroke-linecap="round"/>`;
+  if(!open){g+=`<path d="M170 230 C 220 170 560 170 640 220 C 600 260 240 270 170 230Z" fill="#8cc35d" stroke="#4f8a33" stroke-width="3"/>`;
+    for(let i=0;i<6;i++)g+=`<path d="M${230+i*62} 205 q18 -14 36 0" fill="none" stroke="#5d8f37" stroke-width="2" opacity=".6"/>`;
+    return g;}
+  g+=`<path d="M170 240 C 230 340 560 340 640 240 C 600 236 240 232 170 240Z" fill="#8cc35d" stroke="#4f8a33" stroke-width="3"/>`;
+  g+=`<path d="M170 236 C 230 150 560 140 640 232 C 600 214 240 214 170 236Z" fill="#a6d478" stroke="#4f8a33" stroke-width="3"/>`;
+  (peas||[]).forEach((p,i)=>{g+=pea(260+i*70,262,23,p.shape,p.color);});
+  return g;}
+/* ===== 7단계: 수분 → 수정 → 꼬투리 ===== */
+const FE_N=5, FE_STIG=[612,118];
+function fePodPath(x0,x1,y0,s){return `M${x0} ${y0} C ${x0+50} ${y0-80*s} ${x1-80} ${y0-80*s} ${x1} ${y0-10*s} C ${x1-40} ${y0+50*s} ${x0+70} ${y0+60*s} ${x0} ${y0}Z`;}
+function feGeom(g){/* g: 0 = 꽃 속 씨방, 1 = 다 자란 꼬투리 */
+  return {x0:lerp(220,170,g),x1:lerp(530,640,g),y0:lerp(300,230,g),s:lerp(.8,1,g)};}
+function feEgg(i,G){const w=G.x1-G.x0;return [G.x0+w*(.18+i*.15),G.y0-8*G.s];}
+function feTube(i){const e=feEgg(i,feGeom(0)),yy=274+i*1.2;
+  return [[FE_STIG[0],FE_STIG[1]+6],[606,170],[588,226],[562,262],[532,yy],[e[0]+8,yy],[e[0],e[1]-11]];}
+function polyPart(pts,k){let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const T=L[L.length-1]*k;const out=[pts[0]];
+  for(let i=1;i<pts.length;i++){if(L[i]<=T){out.push(pts[i]);continue;}const r=(T-L[i-1])/(L[i]-L[i-1]);
+    out.push([lerp(pts[i-1][0],pts[i][0],r),lerp(pts[i-1][1],pts[i][1],r)]);break;}
+  return out;}
+function fertScene(st){const G=feGeom(st.grow),wilt=1-Math.min(1,st.grow*1.6);let g='',top='';
+  /* 꽃자루 */
+  g+=`<path d="M${G.x0-10} ${G.y0} q-40 -30 -10 -70" fill="none" stroke="#4f8a33" stroke-width="7" stroke-linecap="round"/>`;
+  /* 꽃잎: 수정이 끝나면 시들어 떨어짐 */
+  const fall=st.grow;
+  [[-5,-64,-15,70,42],[10,26,15,62,26],[-30,10,-30,54,24]].forEach((p,i)=>{const dx=G.x0+p[0]-fall*(10+i*30),dy=G.y0+p[1]+fall*fall*(170+i*40),rot=p[2]+fall*(70+i*35);
+    const col=fall>.1?'#d8c7b2':'#e9dcf7',stc=fall>.1?'#a08670':'#a78bd4';
+    g+=`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="${(p[3]*(1-fall*.35)).toFixed(1)}" ry="${(p[4]*(1-fall*.45)).toFixed(1)}" transform="rotate(${rot.toFixed(0)} ${dx.toFixed(1)} ${dy.toFixed(1)})" fill="${col}" fill-opacity=".5" stroke="${stc}" stroke-width="2" opacity="${(1-fall).toFixed(2)}"/>`;});
+  if(st.grow<=0)g+=label(G.x0-10,G.y0-116,'꽃잎',16,'middle','#8a6fc4',800);
+  /* 암술대와 암술머리 */
+  if(wilt>0){g+=`<g opacity="${wilt.toFixed(2)}"><path d="M${G.x1-6} ${G.y0-10*G.s} C 575 262 600 200 ${FE_STIG[0]} ${FE_STIG[1]+8}" fill="none" stroke="#7db35a" stroke-width="12" stroke-linecap="round"/><ellipse cx="${FE_STIG[0]}" cy="${FE_STIG[1]}" rx="17" ry="12" fill="#a9d47f" stroke="#4f8a33" stroke-width="2.5"/></g>`;}
+  /* 씨방 → 꼬투리 */
+  g+=`<path d="${fePodPath(G.x0,G.x1,G.y0,G.s)}" fill="${st.grow>0?'#8cc35d':'#cfe8b4'}" fill-opacity="${st.grow>0?(.55+.4*st.grow).toFixed(2):'.9'}" stroke="#4f8a33" stroke-width="3"/>`;
+  /* 꽃가루관과 정세포 */
+  if(wilt>0){let tb='';for(let i=0;i<FE_N;i++){const k=Math.max(0,Math.min(1,st.tube*1.35-i*.08));if(k<=0)continue;
+      const pp=polyPart(feTube(i),k);tb+=`<polyline points="${pp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#e0b52c" stroke-width="2.2" opacity=".85"/>`;
+      if(k<1){const t=pp[pp.length-1];tb+=`<circle cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" r="9" fill="#2f6fd1" stroke="#fff" stroke-width="1.5"/><text x="${t[0].toFixed(1)}" y="${(t[1]+4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">R</text>`;}}
+    g+=`<g opacity="${wilt.toFixed(2)}">${tb}</g>`;
+    /* 암술머리에 붙은 꽃가루 */
+    if(st.pol>0){const P=[[-12,-9],[-4,-13],[6,-12],[14,-6],[-14,0]];g+=`<g opacity="${(Math.min(1,st.pol)*wilt).toFixed(2)}">`+P.map((d,i)=>{const yy=FE_STIG[1]+d[1]-(1-st.pol)*60;return `<circle cx="${FE_STIG[0]+d[0]}" cy="${yy.toFixed(1)}" r="6" fill="#f2c230" stroke="#b58a10" stroke-width="1.2"/>`;}).join('')+`</g>`;}}
+  /* 난세포 → 수정란 → 씨 */
+  for(let i=0;i<FE_N;i++){const e=feEgg(i,G),done=st.tube*1.35-i*.08>=1;
+    if(st.grow>0){const r=lerp(14,23,st.grow),cy=e[1];g+=`<circle cx="${e[0].toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#c9e59f" stroke="#5d8a2b" stroke-width="2" opacity="${(.6+.3*st.grow).toFixed(2)}"/><text x="${e[0].toFixed(1)}" y="${(cy+6).toFixed(1)}" text-anchor="middle" font-size="${lerp(13,17,st.grow).toFixed(1)}" font-weight="900" fill="#2f5a17">RR</text>`;}
+    else if(done)g+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="14" fill="#7d5bc7" stroke="#4b2f93" stroke-width="2.2"/><text x="${e[0].toFixed(1)}" y="${(e[1]+4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">RR</text>`;
+    else g+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="11" fill="#fff" stroke="#8a6fc4" stroke-width="2.2"/><text x="${e[0].toFixed(1)}" y="${(e[1]+4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#4b2f93">R</text>`;}
+  /* 이름표 */
+  if(st.grow<=0){const e0=feEgg(0,G),e4=feEgg(FE_N-1,G);
+    g+=lbl(FE_STIG[0]-16,FE_STIG[1]-2,520,92,'암술머리');
+    if(st.pol>.5)g+=lbl(FE_STIG[0]+14,FE_STIG[1]-10,680,70,'꽃가루');
+    g+=lbl(G.x0+(G.x1-G.x0)*.62,G.y0+14*G.s,420,365,'씨방');
+    if(st.tube<1)g+=lbl(e0[0],e0[1]+8,250,365,'난세포');
+    if(st.tube>.05&&st.tube<1)g+=lbl(602,180,690,200,'정세포');
+    if(st.tube>=1){g+=lbl(e0[0],e0[1]+8,250,365,'수정란');top+=tagBox(300,40,'난세포(R) + 정세포(R) → 수정란(RR)','#4b2f93');}}
+  else if(st.grow>=1){top+=label(400,370,'씨방은 꼬투리가 되고, 수정란(RR)은 씨 속의 새 완두로 자라요',20,'middle','#4f6b2a',900);}
+  return `<rect x="0" y="0" width="800" height="420" fill="#fbfdf8"/><g transform="translate(-60,-30) scale(1.15)">${g}</g>`+top;}
+function feCap(t){$('#lcCap').innerHTML=t;}
+async function fertPlay(){if(LC.busy)return;LC.busy=true;lcRender();const st={pol:0,tube:0,grow:0};const D=()=>{$('#svgLC').innerHTML=fertScene(st);};
+  feCap('① 수분: 자가 수분으로 <b>순종 둥근 완두(RR)</b>의 꽃가루가 같은 꽃의 <span class="k">암술머리</span>에 붙었어요.<br><span class="polst">R: 둥근 모양 유전자, r: 주름진 모양 유전자</span>');
+  await anim(900,k=>{st.pol=k;D();});await wait(500);
+  feCap('② 꽃가루에서 관이 자라 암술 속으로 내려가고, 그 관을 따라 <span class="k">정세포</span>가 <span class="k">씨방</span> 속 <span class="k">난세포</span>까지 이동해요.<br>순종 둥근 완두의 체세포는 RR이지만, 난세포에는 <b>R 하나</b>만, 정세포에도 <b>R 하나</b>만 들어 있어요.');
+  await anim(3600,k=>{st.tube=k;D();});await wait(300);
+  feCap('③ 정세포와 난세포가 만나 <span class="k">수정</span>이 일어나 <span class="k">수정란</span>이 돼요. 난세포 하나마다 꽃가루 하나의 정세포가 따로 수정해요.<br>R 하나 + R 하나 → <b>RR</b>: 수정란에서 유전자가 다시 <b>두 개가 한 쌍</b>이 돼요.');
+  await wait(2200);
+  feCap('④ 수정이 끝나면 꽃잎이 시들어 떨어지고, <b>씨방</b>은 자라서 <span class="k">꼬투리</span>가 되며, 그 속에서 <b>씨(완두콩)</b>가 자라요. 수정란(RR)이 자라서 씨 속의 새 완두(다음 세대)가 되므로, 다음 세대의 세포도 <b>RR</b>이에요.');
+  await anim(2600,k=>{st.grow=k;D();});
+  LC.fert=true;LC.busy=false;lcRender();}
+function lcDraw(extra){const s=LC.step;let g='';extra=extra||{};
+  if(s<=3){g+=`<rect x="0" y="0" width="800" height="340" fill="#f6fbff"/>`+soil();}
+  if(s===0){g+=pea(400,372,18,'R','Y')+label(400,245,'완두콩(씨)을 흙에 심어요',19)+`<line x1="400" y1="262" x2="400" y2="345" stroke="#5b6475" stroke-width="2" marker-end="url(#ah)"/>`;}
+  if(s===1){g+=pea(400,376,16,'R','Y')+`<path d="M400 362 q-4 -20 0 -60" fill="none" stroke="#4f8a33" stroke-width="5"/>`+leafPair(400,300,.7)+`<path d="M400 390 q-20 10 -30 22 M400 392 q10 12 26 18" stroke="#8a6a44" stroke-width="2" fill="none"/>`;}
+  if(s===2)g+=plant(200,false);
+  if(s===3)g+=plant(220,true)+`<circle cx="430" cy="136" r="38" fill="none" stroke="#d9670f" stroke-width="3" stroke-dasharray="7 6"/>`;
+  if(s===4){g+=`<rect x="0" y="0" width="800" height="420" fill="#fbfaff"/>`+label(400,30,'꽃잎을 벌려서 본 모습',18,'middle','#566078',800)+flowerAt(330,235,2.1);
+    const t=stamenTips(330,235,2.1),m=[(330+t[7][0])/2,(235+t[7][1])/2],t2=t[6];
+    g+=lbl(330,235,600,300,'암술')+lbl(m[0],m[1],600,215,'수술')+lbl(t2[0],t2[1]-6,600,140,'꽃가루')+lbl(330,110,600,70,'꽃잎');}
+  if(s===5){g+=`<rect x="0" y="0" width="800" height="420" fill="#fbfaff"/>`;
+    g+=plantWithFlower(PA[0],'그루 A',{stamen:extra.stamenA,glow:extra.glowA});
+    g+=plantWithFlower(PB[0],'그루 B',{});
+    if(extra.over)g+=extra.over;}
+  if(s===6){g+=fertScene(LC.fert?{pol:1,tube:1,grow:1}:{pol:0,tube:0,grow:0});}
+  if(s===7){g+=`<rect x="0" y="0" width="800" height="420" fill="#fbfdf8"/>`+podDraw(true,[0,1,2,3,4].map(()=>({shape:'R',color:'Y'})))+label(400,375,'완두콩 하나하나가 다음 세대(자손)',20,'middle','#c2412a',900);}
+  $('#svgLC').innerHTML=g;}
+function lcRender(){const s=LC.step;LC.max=Math.max(LC.max,s);
+  $('#lcName').innerHTML=`<b>${s+1} / 8</b> · ${LC_NAMES[s]}`;
+  let cap=LC_CAP[s];
+  $('#polSelf').textContent=(LC.self?'✔ ':'')+'자가 수분 해 보기';$('#polCross').textContent=(LC.cross?'✔ ':'')+'타가 수분 해 보기';
+  $('#lcCap').innerHTML=cap;
+  $('#lcPol').classList.toggle('hidden',s!==5);
+  $('#polCmp').classList.toggle('hidden',!(s===5&&(LC.self&&LC.cross||TEACHER)));
+  $('#lcPrev').disabled=s===0||LC.busy;
+  $('#lcNext').disabled=LC.busy||s===7||(s===5&&!(LC.self&&LC.cross)&&!TEACHER)||(s===6&&!LC.fert&&!TEACHER);
+  $('#lcFert').classList.toggle('hidden',s!==6||LC.busy);
+  $('#lcNext').classList.toggle('pulse',!LC.busy&&s<7&&!(s===5&&!(LC.self&&LC.cross))&&!(s===6&&!LC.fert));
+  if(s===6&&!LC.fert&&!LC.busy){setTimeout(fertPlay,300);}
+  if(s===7&&!LC.done){LC.done=true;show('#cmpCard');}
+  if(!(s===6&&LC.busy))lcDraw(s===5&&LC.pol?LC.pol:null);}
+function pollenDots(pts){return pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="#f2c230" stroke="#b58a10" stroke-width="1"/>`).join('');}
+function tagBox(x,y,t,col){return `<rect x="${x-150}" y="${y-22}" width="300" height="36" rx="18" fill="#fff" stroke="${col}" stroke-width="2.5"/>`+label(x,y+3,t,17,'middle',col,900);}
+async function polSelf(){if(LC.busy)return;LC.busy=true;LC.pol=null;lcRender();
+  $('#lcCap').innerHTML='<b>자가 수분</b> · 그루 A의 꽃에서 나온 꽃가루가 <b>같은 그루(그루 A)</b>의 꽃에 있는 암술에 묻어요.';
+  const tips=stamenTips(PA[0],PA[1],PS);
+  await anim(1700,k=>{const pts=tips.map((t,i)=>{const kk=Math.max(0,Math.min(1,k*1.25-i*.03));return [lerp(t[0],PA[0]+(i%3-1)*4,kk),lerp(t[1],PA[1]+(i%2?3:-3),kk)];});
+    LC.pol={over:pollenDots(pts)+`<circle cx="${PA[0]}" cy="${PA[1]}" r="92" fill="none" stroke="#2f6fd1" stroke-width="3" stroke-dasharray="8 6" opacity="${k.toFixed(2)}"/>`+(k>.6?label(PA[0]+102,PA[1]+6,'같은 꽃 안에서',17,'start','#2f6fd1',900):'')+(k>.6?tagBox(PA[0],40,'같은 그루의 꽃가루 → 자가 수분','#2f6fd1'):''),glowA:k>.9};lcDraw(LC.pol);});
+  await wait(700);LC.self=true;LC.busy=false;LC.pol=null;lcRender();}
+async function polCross(){if(LC.busy)return;LC.busy=true;LC.pol=null;lcRender();
+  $('#lcCap').innerHTML='<b>타가 수분 ①</b> · 꽃가루가 생기기 전에 그루 A의 꽃에서 <b>암술만 남기고 수술을 제거</b>해요. 그래야 자가 수분이 일어나지 않아요.';
+  await anim(1300,k=>{LC.pol={stamenA:1-k,over:label(PA[0]+70,PA[1]+60,'✂',44,'middle','#c2412a',900)+(k>.5?label(PA[0],40,'수술 제거',18,'middle','#c2412a',900):'')};lcDraw(LC.pol);});
+  await wait(400);
+  $('#lcCap').innerHTML='<b>타가 수분 ②</b> · <b>다른 그루(그루 B)</b>의 꽃가루를 붓에 묻혀 그루 A의 꽃에 있는 암술로 옮겨요.';
+  const B0=[PB[0]+10,PB[1]-6],B1=[PA[0]+12,PA[1]-8];
+  await anim(2000,k=>{const bx=lerp(B0[0],B1[0],k),by=lerp(B0[1],B1[1],k)-Math.sin(k*Math.PI)*90;
+    const brush=`<line x1="${bx+60}" y1="${by-70}" x2="${bx}" y2="${by}" stroke="#8a6a44" stroke-width="7" stroke-linecap="round"/><path d="M${bx} ${by} l-9 10 l6 4 l11 -9Z" fill="#5b4a3a"/>`;
+    LC.pol={stamenA:0,over:`<path d="M${B0[0]} ${B0[1]-30} Q ${(B0[0]+B1[0])/2} ${B0[1]-150} ${B1[0]+20} ${B1[1]-34}" fill="none" stroke="#c2412a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)" opacity=".7"/>`+brush+pollenDots([[bx-3,by+7],[bx+3,by+10],[bx-8,by+3]])+(k>.5?tagBox(400,40,'다른 그루의 꽃가루 → 타가 수분','#c2412a'):''),glowA:k>.95};lcDraw(LC.pol);});
+  await wait(700);LC.cross=true;LC.busy=false;LC.pol=null;lcRender();}
+function lcInit(){$('#lcNext').onclick=()=>{if(LC.step<7){LC.step++;LC.pol=null;lcRender();}};
+  $('#lcPrev').onclick=()=>{if(LC.step>0){LC.step--;LC.pol=null;lcRender();}};
+  $('#polSelf').onclick=polSelf;$('#lcFert').onclick=fertPlay;$('#polCross').onclick=polCross;lcRender();}
+
+/* ===================== 탭 1 · 활동 2: 용어 ===================== */
+
+/* ===================== 탭 1 · 활동 3: 순종 × 순종 ===================== */
+function parentBlock(x,title,peaSvg,g1,g2,sub){return label(x,40,title,19)+peaSvg+cellBox(x,190,58,chrom(x-12,190,64,g1,16,'L')+chrom(x+12,190,64,g2))+label(x,270,sub,16,'middle','#566078',700);}
+/* ===================== 공통: 고르기 문항 ===================== */
+function mkQuiz(id,opts,onOk){const box=$('#'+id),fb=$('#'+id+'Fb');
+  box.innerHTML=opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o.t}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;const o=opts[+b.dataset.i];
+    box.querySelectorAll('.opt').forEach(x=>x.classList.remove('wrong'));
+    if(o.ok){b.classList.add('right');box.dataset.done=1;box.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.className='fb ok';fb.innerHTML=o.fb||'맞아요.';onOk&&onOk();}
+    else{b.classList.add('wrong');fb.className='fb no';fb.innerHTML=o.why;}});}
+function quizOk(id,opts){const i=opts.findIndex(o=>o.ok);const b=$('#'+id).querySelectorAll('.opt')[i];if(b&&!$('#'+id).dataset.done)b.click();}
+/* 예상(맞고 틀림 없음) */
+function mkPick(id,opts,onPick){const box=$('#'+id);box.dataset.done='';
+  box.innerHTML=opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');onPick(+b.dataset.i,opts[+b.dataset.i]);});}
+function pickLock(id){const box=$('#'+id);box.dataset.done=1;box.querySelectorAll('.opt').forEach(x=>x.disabled=true);}
+
+/* ===================== 탭 1 · 활동 2: 완두와 사람 비교 ===================== */
+const CM={gen:false,off:false,cr:false,tr:false,done:false};
+function genDraw(t){/* t: 0~10년 */let g='';const X0=130,X1g=760,px=(X1g-X0)/10;
+  g+=`<line x1="${X0}" y1="205" x2="${X1g}" y2="205" stroke="#8a93a8" stroke-width="2"/>`;
+  for(let y=0;y<=10;y++)g+=`<line x1="${X0+y*px}" y1="200" x2="${X0+y*px}" y2="210" stroke="#8a93a8" stroke-width="2"/>`+label(X0+y*px,230,y+'년',13,'middle','#566078',700);
+  g+=label(70,75,'완두',20,'middle','#1d2433',900)+label(70,98,'한 세대 약 4개월',12,'middle','#566078',700);
+  g+=label(70,155,'사람',20,'middle','#1d2433',900)+label(70,178,'한 세대 약 30년',12,'middle','#566078',700);
+  const n=Math.floor(t*3+1e-6);
+  for(let i=0;i<n;i++)g+=pea(X0+(i+1)*px/3-px/6,80,8.5,'R','Y');
+  g+=`<rect x="${X0}" y="140" width="${X1g-X0}" height="26" rx="13" fill="#eef1f6" stroke="#c9d0dc"/>`;
+  g+=`<rect x="${X0}" y="140" width="${t*px}" height="26" rx="13" fill="#f2b38a"/>`;
+  g+=label(X0+14,159,t>0?'한 세대(30년)의 1/3 지점 · 아직 한 세대도 끝나지 않았어요':'',14,'start','#7a3510',800);
+  g+=label(X1g,40,`${t.toFixed(0)}년 · 완두 ${n}세대`,16,'end','#4f6b2a',900);
+  $('#svgGen').innerHTML=g;}
+function offDraw(k){/* k: 꼬투리 열린 정도 0~1 */let g='';
+  g+=`<path d="M220 300 C 214 220 226 140 220 40" fill="none" stroke="#4f8a33" stroke-width="7" stroke-linecap="round"/>`;
+  const pods=[[160,70,-1],[285,95,1],[150,130,-1],[290,160,1],[155,195,-1],[285,225,1],[165,255,-1],[280,280,1]];
+  let cnt=0;const per=[7,6,8,7,6,7,8,6];
+  pods.forEach((p,i)=>{const [x,y,d]=p;g+=`<path d="M220 ${y-6} q${d*16} 2 ${d*26} 10" fill="none" stroke="#4f8a33" stroke-width="3"/>`;
+    const cx=x,cy=y+8;g+=`<ellipse cx="${cx}" cy="${cy}" rx="44" ry="14" fill="#8cc35d" stroke="#4f8a33" stroke-width="2" transform="rotate(${d*8} ${cx} ${cy})"/>`;
+    const op=Math.max(0,Math.min(1,k*8-i));if(op>0){for(let j=0;j<per[i];j++)g+=`<circle cx="${cx-33+j*66/(per[i]-1)}" cy="${cy}" r="5" fill="#f3cf45" stroke="#b08f22" stroke-width="1" opacity="${op.toFixed(2)}"/>`;cnt+=Math.round(per[i]*op);}});
+  g+=label(220,20,'완두 한 그루',18,'middle','#1d2433',900);
+  g+=`<rect x="360" y="20" width="2" height="280" fill="#dfe4ec"/>`;
+  g+=label(600,20,'사람 한 가족',18,'middle','#1d2433',900);
+  const person=(x,y,s,c)=>`<circle cx="${x}" cy="${y}" r="${14*s}" fill="#f3d9c0" stroke="#8a6a50" stroke-width="2"/><path d="M${x-22*s} ${y+58*s} q0 -36 ${22*s} -38 q${22*s} 2 ${22*s} 38Z" fill="${c}" stroke="#5b6475" stroke-width="2"/>`;
+  g+=person(540,110,1.25,'#9fb7e0')+person(660,110,1.25,'#e6a9b7')+person(570,210,.85,'#bfe0a6')+person(630,210,.85,'#f2d48a');
+  g+=label(600,300,'자녀 1~2명',17,'middle','#566078',800);
+  g+=label(220,335,`씨 약 ${cnt}개`,18,'middle','#c2412a',900);
+  $('#svgOff').innerHTML=g;}
+function trDraw(){let g='';
+  g+=label(200,32,'완두',20,'middle','#1d2433',900);
+  g+=label(200,70,'씨 색깔',16,'middle','#566078',800)+pea(140,110,24,'R','Y')+pea(260,110,24,'R','G')+label(140,155,'노란색',15)+label(260,155,'초록색',15);
+  g+=label(200,200,'씨 모양',16,'middle','#566078',800)+pea(140,240,24,'R','Y')+pea(260,240,24,'W','Y')+label(140,285,'둥근 모양',15)+label(260,285,'주름진 모양',15);
+  g+=`<rect x="390" y="20" width="2" height="290" fill="#dfe4ec"/>`;
+  g+=label(600,32,'사람',20,'middle','#1d2433',900);
+  g+=label(600,70,'피부색',16,'middle','#566078',800);
+  const sk=['#f8e3d0','#f1d0b4','#e8bd98','#dca87e','#c98f63','#b27a50','#966240','#7a4c31','#5e3a25'];
+  sk.forEach((c,i)=>g+=`<rect x="${445+i*35}" y="88" width="35" height="42" fill="${c}" stroke="#fff" stroke-width="1"/>`);
+  g+=label(600,155,'밝은 색부터 어두운 색까지 이어져 있어요',13,'middle','#566078',700);
+  g+=label(600,200,'얼굴 생김새',16,'middle','#566078',800);
+  const F=[[26,32,0],[22,34,0],[28,28,0],[24,30,1],[27,33,2],[23,31,1]];
+  F.forEach((f,i)=>{const x=455+i*58,y=245,[rx,ry,j]=f;
+    if(j===1)g+=`<path d="M${x-rx} ${y-ry*.6} q0 ${-ry*.5} ${rx} ${-ry*.5} q${rx} 0 ${rx} ${ry*.5} v${ry*.7} q0 ${ry*.7} ${-rx} ${ry*.75} q${-rx} ${-0.05*ry} ${-rx} ${-ry*.75}Z" fill="#f1d0b4" stroke="#8a6a50" stroke-width="2"/>`;
+    else if(j===2)g+=`<path d="M${x-rx} ${y-ry*.4} q0 ${-ry*.7} ${rx} ${-ry*.7} q${rx} 0 ${rx} ${ry*.7} q0 ${ry*.9} ${-rx} ${ry*1.1} q${-rx} ${-ry*.2} ${-rx} ${-ry*1.1}Z" fill="#e8bd98" stroke="#8a6a50" stroke-width="2"/>`;
+    else g+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${sk[i+1]}" stroke="#8a6a50" stroke-width="2"/>`;
+    g+=`<circle cx="${x-rx*.35}" cy="${y-4}" r="2.6" fill="#3a2a20"/><circle cx="${x+rx*.35}" cy="${y-4}" r="2.6" fill="#3a2a20"/><path d="M${x-6} ${y+ry*.45} q6 ${3+i%3*2} 12 0" fill="none" stroke="#8a4a3a" stroke-width="2"/>`;});
+  g+=label(600,305,'사람마다 조금씩 다르게, 다양하게 나타나요',13,'middle','#566078',700);
+  $('#svgTr').innerHTML=g;}
+function cmpCheck(){if(CM.gen&&CM.off&&CM.cr&&CM.tr){show('#cmpTbl');show('#whyBox');}}
+function whyCheck(){const ids=['w1','w2','w3','w4'],fb=$('#whyFb');
+  if(ids.some(i=>!$('#'+i).value)){fb.className='fb emp';fb.textContent='빈칸을 모두 골라 주세요.';return;}
+  let n=0;ids.forEach(i=>{const e=$('#'+i),ok=e.value===e.dataset.a;e.classList.toggle('ok',ok);e.classList.toggle('no',!ok);if(ok)n++;});
+  if(n===4){ids.forEach(i=>$('#'+i).disabled=true);$('#whyChk').classList.add('hidden');fb.className='fb ok';fb.textContent='맞아요. 그래서 멘델은 완두로 여러 세대에 걸쳐 많은 자손을 세며 유전 규칙을 찾을 수 있었어요.';CM.done=true;show('#gpCard');}
+  else{fb.className='fb no';fb.textContent='빨간 칸은 위 표에서 완두 쪽 내용을 다시 보세요.';}}
+async function genPlay(){$('#genBtn').disabled=true;await anim(4200,k=>genDraw(k*10));genDraw(10);show('#genQ');$('#genBtn').disabled=false;$('#genBtn').textContent='다시 보기 ▶';}
+function cmpInit(){genDraw(0);offDraw(1);trDraw();$('#whyChk').onclick=whyCheck;
+  $('#genBtn').onclick=genPlay;
+  $('#genChk').onclick=()=>{const a=$('#genP'),b=$('#genH'),fb=$('#genFb');
+    if(!a.value||!b.value){fb.className='fb emp';fb.textContent='두 칸을 모두 골라 주세요.';return;}
+    const oa=a.value===a.dataset.a,ob=b.value===b.dataset.a;a.classList.toggle('ok',oa);a.classList.toggle('no',!oa);b.classList.toggle('ok',ob);b.classList.toggle('no',!ob);
+    if(oa&&ob){fb.className='fb ok';fb.innerHTML='맞아요. 10년 동안 완두는 약 30세대를 거치지만, 사람은 한 세대도 끝나지 않아요. 한 세대가 짧으면 여러 세대의 결과를 빨리 볼 수 있어요.';a.disabled=b.disabled=true;$('#genChk').classList.add('hidden');CM.gen=true;show('#coBox');cmpCheck();}
+    else{fb.className='fb no';fb.textContent='막대 위의 완두 그림 수와 사람 막대가 어디까지 찼는지 다시 보세요.';}};
+  mkQuiz('offQ',[{t:'자손이 많은 완두',ok:1,fb:'맞아요. 세어 볼 자손이 많을수록 규칙을 찾기 쉬워요. 완두는 한 그루에서 씨를 수십 개 얻을 수 있어요.'},{t:'자손이 적은 사람',why:'자녀가 1~2명인 가족 하나만 보고 규칙을 찾을 수 있을까요?'}],()=>{CM.off=true;show('#ccBox');cmpCheck();});
+  mkQuiz('crQ',[{t:'사람',why:'연구하려고 다른 사람에게 ‘이 사람과 자녀를 낳으세요’라고 정해 줄 수 있을까요?'},{t:'완두',ok:1,fb:'맞아요. 완두는 활동 1에서 해 본 것처럼 <b>자가 수분</b>(같은 꽃끼리)과 <b>타가 수분</b>(수술을 없애고 원하는 그루의 꽃가루를 묻힘)으로 짝을 직접 정할 수 있어요.'}],()=>{CM.cr=true;show('#ctBox');cmpCheck();});
+  mkQuiz('trQ',[{t:'완두',ok:1,fb:'맞아요. 완두 씨는 노란색 또는 초록색, 둥근 모양 또는 주름진 모양처럼 뚜렷하게 구별돼요. 이처럼 한 가지 형질에서 뚜렷하게 구별되는 특징을 <span class="k">대립 형질</span>이라고 해요.'},{t:'사람',why:'피부색 칸을 보세요. 어디까지가 밝은 색이고 어디부터가 어두운 색인지 딱 나눌 수 있나요?'}],()=>{CM.tr=true;cmpCheck();});}
+
+/* ===================== 탭 1 · 활동 3: 유전자형과 표현형 ===================== */
+const GP={pair:false,done:false};
+function pairDraw(k){let g='';const ex=lerp(170,370,k),sx=lerp(630,430,k);
+  g+=label(170,30,'난세포',18,'middle','#8a3fc7',900)+label(630,30,'정세포',18,'middle','#d9670f',900);
+  g+=label(170,52,'(어미 그루의 생식세포)',13,'middle','#566078',700)+label(630,52,'(꽃가루 속 생식세포)',13,'middle','#566078',700);
+  const EC='#8a3fc7',SC='#d9670f';
+  if(k<1){g+=cellBox(ex,150,48,chrom(ex-4,150,60,'R',15,'R',EC))+cellBox(sx,150,48,chrom(sx-4,150,60,'R',15,'R',SC));
+    g+=label(ex,225,'유전자 1개',15,'middle','#566078',800)+label(sx,225,'유전자 1개',15,'middle','#566078',800);}
+  else{g+=cellBox(400,150,66,chrom(384,150,70,'R',16,'L',EC)+chrom(416,150,70,'R',16,'R',SC));
+    g+=`<line x1="384" y1="112" x2="250" y2="90" stroke="${EC}" stroke-width="1.5"/>`+label(244,96,'난세포에서 온 염색체',19,'end',EC,900)+`<line x1="416" y1="112" x2="550" y2="90" stroke="${SC}" stroke-width="1.5"/>`+label(556,96,'정세포에서 온 염색체',19,'start',SC,900);
+    g+=label(400,248,'수정란 · 체세포: 상동 염색체 한 쌍 → 유전자 2개(RR)',17,'middle','#c2412a',900);}
+  if(k>0&&k<1)g+=label(400,150,'+',40,'middle','#5b6475',900);
+  $('#svgPair').innerHTML=g;}
+function gtDraw(){let g='';const card=(x,shape,g1,g2,t1,t2,q)=>{let h=`<rect x="${x-120}" y="12" width="240" height="236" rx="16" fill="#fff" stroke="#c9d0dc" stroke-width="2"/>`;
+    h+=label(x,40,t1,16,'middle','#1d2433',900);
+    h+=q?`<circle cx="${x-60}" cy="${120}" r="30" fill="#eef1f6" stroke="#8a93a8" stroke-width="2" stroke-dasharray="6 5"/>`+label(x-60,132,'?',34,'middle','#8a93a8',900):pea(x-60,120,30,shape,'Y');
+    h+=cellBox(x+50,120,44,chrom(x+38,120,54,g1,14,'L')+chrom(x+62,120,54,g2,14));
+    h+=label(x,215,t2,15,'middle',q?'#c2412a':'#566078',800);return h;};
+  g+=card(140,'R','R','R','순종 둥근 완두','겉모습: 둥근 모양 · 기호: RR');
+  g+=card(400,'W','r','r','순종 주름진 완두','겉모습: 주름진 모양 · 기호: rr');
+  g+=card(660,'R','R','r','R와 r를 하나씩 가진 완두','겉모습은? → 2탭에서 알아봐요',true);
+  $('#svgGT').innerHTML=g;}
+function gpInit(){pairDraw(0);gtDraw();
+  $('#pairBtn').onclick=async()=>{$('#pairBtn').disabled=true;await anim(1600,k=>pairDraw(k*.999));pairDraw(1);show('#pairQB');$('#pairBtn').textContent='다시 보기 ▶';$('#pairBtn').disabled=false;};
+  mkQuiz('pairQ',[{t:'유전자가 스스로 복제되어 2개가 되었기 때문',why:'위 그림에서 두 염색체는 각각 어디에서 왔나요?'},
+    {t:'난세포에서 하나, 정세포에서 하나를 받았기 때문',ok:1,fb:'맞아요. 어버이에게서 염색체를 하나씩 받아 모양과 크기가 같은 <b>상동 염색체</b>가 한 쌍이 돼요. 그래서 그 위에 있는 유전자도 <b>2개씩 짝</b>을 지어요.'},
+    {t:'난세포 하나에 정세포가 두 개씩 들어갔기 때문',why:'활동 1의 수정 장면에서 난세포 하나에 정세포가 몇 개 들어갔나요?'}],()=>{GP.pair=true;show('#gtBox');});
+  $('#gtChk').onclick=()=>{const ids=['gt1','gt2','gt3','gt4'],fb=$('#gtFb');
+    if(ids.some(i=>!$('#'+i).value)){fb.className='fb emp';fb.textContent='네 칸을 모두 골라 주세요.';return;}
+    let n=0;ids.forEach(i=>{const e=$('#'+i),ok=e.value===e.dataset.a;e.classList.toggle('ok',ok);e.classList.toggle('no',!ok);if(ok)n++;});
+    if(n===4){ids.forEach(i=>$('#'+i).disabled=true);$('#gtChk').classList.add('hidden');fb.className='fb ok';
+      fb.innerHTML='맞아요. 둥근 모양, 주름진 모양처럼 겉으로 드러나는 형질은 <span class="k">표현형</span>, RR, rr처럼 유전자 구성을 기호로 나타낸 것은 <span class="k">유전자형</span>이에요.<br>그런데 R와 r를 하나씩 가진 완두(Rr)의 표현형은 무엇일까요? 2탭에서 확인해 봐요.';GP.done=true;}
+    else{fb.className='fb no';fb.textContent=`4칸 중 ${n}칸이 맞았어요. 그림에서 ‘겉모습’과 ‘기호’를 다시 보세요.`;}};}
+
+/* ===================== 교배 모식도(공통) ===================== */
+function crossDraw(sel,sp,st){let g='';const two=sp.parents.length===2;
+  sp.parents.forEach(p=>g+=parentBlock(p.x,p.title,pea(p.x,90,26,p.shape,'Y'),p.g[0],p.g[1],p.sub));
+  if(two)g+=label(400,200,'×',44,'middle','#5b6475',900);
+  const ex=two?170:250,sx=two?630:550;
+  if(st>=1){g+=two?arrow(170,282,170,312)+arrow(630,282,630,312):arrow(372,280,272,320)+arrow(428,280,528,320);
+    g+=cellBox(ex,345,30,chrom(ex-4,345,40,sp.egg,13))+cellBox(sx,345,30,chrom(sx-4,345,40,sp.sperm,13));
+    g+=two?label(ex+75,350,'난세포',16,'start','#566078',700)+label(sx-75,350,'꽃가루(정세포)',16,'end','#566078',700)
+          :label(ex-40,350,'난세포',16,'end','#566078',700)+label(sx+40,350,'꽃가루(정세포)',16,'start','#566078',700);}
+  if(st>=2){g+=`<path d="M${ex+35} 360 C ${ex+90} 400 ${ex+150} 420 356 432" fill="none" stroke="#5b6475" stroke-width="2.5" marker-end="url(#ah)"/><path d="M${sx-35} 360 C ${sx-90} 400 ${sx-150} 420 444 432" fill="none" stroke="#5b6475" stroke-width="2.5" marker-end="url(#ah)"/>`;
+    g+=label(400,392,'수정',18,'middle','#4b2f93',900);
+    g+=cellBox(400,450,40,chrom(390,450,52,sp.zyg[0],14,'L')+chrom(410,450,52,sp.zyg[1],14));
+    g+=label(400,512,`수정란 (${sp.zyg.join('')})`,16,'middle','#4b2f93',800);
+    g+=arrow(450,450,520,450)+label(485,436,'자람',14,'middle','#566078',700);
+    g+=label(625,410,sp.resTitle,18,'middle','#d9670f',900);
+    for(let i=0;i<3;i++)g+=pea(565+i*60,456,22,sp.res,'Y');
+    g+=label(625,505,sp.resText,15,'middle','#566078',700);}
+  $(sel).innerHTML=g;}
+
+/* ===================== 탭 2 · 활동 1: 순종끼리 자가 수분 ===================== */
+const PU_SP=[
+  {parents:[{x:400,title:'순종 둥근 완두 · 자가 수분',shape:'R',g:['R','R'],sub:'체세포 (RR)'}],egg:'R',sperm:'R',zyg:['R','R'],res:'R',resTitle:'자손',resText:'씨: 모두 둥근 완두'},
+  {parents:[{x:400,title:'순종 주름진 완두 · 자가 수분',shape:'W',g:['r','r'],sub:'체세포 (rr)'}],egg:'r',sperm:'r',zyg:['r','r'],res:'W',resTitle:'자손',resText:'씨: 모두 주름진 완두'}];
+const PU={cur:-1,ok:[false,false],done:false,busy:false};
+const PU_OPTS=['모두 둥근 완두','모두 주름진 완두','둥근 완두와 주름진 완두가 섞여서'];
+function puShow(i){if(PU.busy)return;PU.cur=i;show('#puQ');$('#puFb').className='fb';$('#puFb').textContent='';
+  $('#puQt').textContent=(i?'순종 주름진 완두(rr)':'순종 둥근 완두(RR)')+'를 자가 수분시키면 어떤 씨가 나올까요?';
+  hide('#puStage');mkPick('puOpts',PU_OPTS,async(k)=>{pickLock('puOpts');PU.busy=true;show('#puStage');
+    crossDraw('#svgPu',PU_SP[i],0);await wait(500);crossDraw('#svgPu',PU_SP[i],1);await wait(1100);crossDraw('#svgPu',PU_SP[i],2);
+    const right=k===i;$('#puFb').className='fb '+(right?'ok':'info');
+    $('#puFb').innerHTML=(right?'예상이 맞았어요. ':'예상과 결과를 비교해 보세요. ')+`결과: <b>${PU_OPTS[i]}</b>예요. 난세포와 정세포에 모두 ${i?'r':'R'}만 들어 있으니, 자손도 ${i?'rr':'RR'}이에요.`;
+    PU.ok[i]=true;PU.busy=false;$$('#puPick .btn')[i].textContent=(PU.ok[i]?'✔ ':'')+$$('#puPick .btn')[i].textContent.replace('✔ ','');
+    if(PU.ok[0]&&PU.ok[1]&&!PU.done){PU.done=true;$('#puFb').innerHTML+='<br>두 가지 모두 확인했어요. 이처럼 여러 세대 동안 자가 수분해도 계속 같은 형질만 나타나는 개체를 <span class="k">순종</span>이라고 해요.';show('#x1Card');}});}
+function puInit(){$$('#puPick .btn').forEach(b=>b.onclick=()=>puShow(+b.dataset.pu));}
+
+/* ===================== 탭 2 · 활동 3: 순종 × 순종 ===================== */
+const X1={stage:0,done:false,pred:-1};
+const X1_SP={parents:[{x:170,title:'어버이: 순종 둥근 완두',shape:'R',g:['R','R'],sub:'체세포 (RR)'},{x:630,title:'어버이: 순종 주름진 완두',shape:'W',g:['r','r'],sub:'체세포 (rr)'}],egg:'R',sperm:'r',zyg:['R','r'],res:'R',resTitle:'잡종 1대',resText:'씨: 모두 둥근 완두'};
+const X1_PRED=['모두 둥근 완두','모두 주름진 완두','둥근 완두와 주름진 완두가 반반','둥근 모양과 주름진 모양의 중간 모양'];
+function x1Draw(){crossDraw('#svgX1',X1_SP,X1.stage);}
+function x1Init(){x1Draw();
+  mkPick('x1Pred',X1_PRED,k=>{X1.pred=k;$('#x1Btn').disabled=false;});
+  $('#x1Btn').onclick=()=>{if(X1.stage===0){X1.stage=1;$('#x1Btn').textContent='수정시키기 ▶';$('#x1Btn').disabled=!TEACHER;show('#x1PredBox');
+      $('#x1Cap').innerHTML='감수 분열로 만들어진 생식세포에는 대립 유전자가 <b>하나씩</b> 들어 있어요. 수정하면 어떤 씨가 나올지 먼저 예상해 보세요.';}
+    else if(X1.stage===1){X1.stage=2;pickLock('x1Pred');$('#x1Btn').classList.add('hidden');
+      const p=X1.pred>=0?`예상: ${X1_PRED[X1.pred]} → `:'';
+      $('#x1Cap').innerHTML=`${p}결과: 잡종 1대의 씨는 <b>모두 둥근 완두</b>예요. 수정란의 유전자형은 <b>Rr</b>이에요.`;show('#x1WhyBox');}
+    x1Draw();};
+  mkQuiz('x1Why',[{t:'수정할 때 r가 없어졌기 때문',why:'위 그림의 수정란에 r가 남아 있는지 다시 보세요.'},
+    {t:'R와 r가 섞여서 둥근 모양이 되었기 때문',why:'둘이 섞였다면 둥근 모양과 주름진 모양의 중간 모양이 나왔겠죠?'},
+    {t:'R와 r가 함께 있으면 R의 형질(둥근 모양)만 겉으로 나타나기 때문',ok:1,fb:'맞아요. r는 그대로 남아 있지만 겉으로 드러나지 않아요.'}],()=>{show('#x1Name');X1.done=true;});}
+
+/* ===================== 탭 2 · 활동 1: Rr의 생식세포 ===================== */
+const G2={stage:0,done:false};
+const G2N=['모세포','감수 1분열','감수 2분열'];
+const G2C=['잡종 1대의 모세포예요. R와 r는 모양과 크기가 같은 염색체 한 쌍(<span class="k">상동 염색체</span>)에 하나씩 있고, 분열 전에 복제되어 두 가닥이 되었어요.',
+  '감수 1분열에서 <b>상동 염색체가 나뉘어요</b>. 그래서 R와 r가 서로 다른 딸세포로 가요.',
+  '감수 2분열에서 두 가닥이 나뉘어 <b>생식세포 4개</b>가 만들어져요. 생식세포에는 R와 r 중 <b>하나만</b> 들어 있어요.'];
+function dchrom(x,y,h,g,side){return chrom(x-6,y,h,g,12,'L').replace(/<text[^>]*>[^<]*<\/text>/,'')+chrom(x+6,y,h,g,12,'R').replace(/<text[^>]*>[^<]*<\/text>/,'')+`<circle cx="${x}" cy="${y}" r="4" fill="#5b6475"/>`+label(side==='L'?x-20:x+20,y+7,g,20,side==='L'?'end':'start',GCOL[g],900);}
+function g2Draw(){const s=G2.stage;let g='';const on=k=>s>=k;
+  const rowL=(y,t,k)=>label(16,y,t,15,'start',on(k)?'#1d2433':'#c4cbd9',900);
+  g+=rowL(78,'모세포',0)+rowL(205,'감수 1분열의',1)+rowL(224,'딸세포',1)+rowL(338,'감수 2분열의',2)+rowL(357,'딸세포(생식세포)',2);
+  g+=cellBox(430,75,56,dchrom(408,75,62,'R','L')+dchrom(452,75,62,'r','R'));
+  if(on(1)){g+=arrow(395,130,300,170)+arrow(465,130,560,170);
+    g+=cellBox(270,210,44,dchrom(270,210,52,'R','L'))+cellBox(590,210,44,dchrom(590,210,52,'r','R'));
+    g+=label(430,215,'상동 염색체가 나뉨',14,'middle','#c2412a',900);}
+  if(on(2)){const xs=[200,340,520,660],al=['R','R','r','r'];
+    g+=arrow(255,255,215,302)+arrow(285,255,325,302)+arrow(575,255,535,302)+arrow(605,255,645,302);
+    xs.forEach((x,i)=>{g+=cellBox(x,345,36,chrom(x-6,345,42,al[i],14));});
+    g+=`<path d="M170 392 q100 22 200 0" fill="none" stroke="${GCOL.R}" stroke-width="2.5"/><path d="M490 392 q100 22 200 0" fill="none" stroke="#4f6fae" stroke-width="2.5"/>`;
+    g+=label(270,428,'R가 든 생식세포',16,'middle',GCOL.R,900)+label(590,428,'r가 든 생식세포',16,'middle','#4f6fae',900);}
+  $('#svgG2').innerHTML=g;$('#g2Name').innerHTML=`<b>${s+1} / 3</b> · ${G2N[s]}`;$('#g2Cap').innerHTML=G2C[s];}
+function g2Init(){g2Draw();$('#g2Btn').onclick=()=>{if(G2.stage<2){G2.stage++;g2Draw();}if(G2.stage===2){hide('#g2Btn');show('#g2Q');}};
+  $('#g2Chk').onclick=()=>{const ids=['g2a','g2b','g2Sel'],fb=$('#g2Fb');
+    if(ids.some(i=>!$('#'+i).value)){fb.className='fb emp';fb.textContent='빈칸을 모두 골라 주세요.';return;}
+    let n=0;ids.forEach(i=>{const e=$('#'+i),ok=e.value===e.dataset.a;e.classList.toggle('ok',ok);e.classList.toggle('no',!ok);if(ok)n++;});
+    if(n===3){fb.className='fb ok';fb.textContent='맞아요. 생식세포를 만들 때 R와 r가 나뉘어 들어가서, R가 든 생식세포와 r가 든 생식세포가 같은 수로 만들어져요.';ids.forEach(i=>$('#'+i).disabled=true);$('#g2Chk').classList.add('hidden');G2.done=true;show('#p2Card');}
+    else{fb.className='fb no';fb.textContent='위 그림의 생식세포 4개를 R가 든 것과 r가 든 것으로 나누어 세어 보세요.';}};}
+
+/* ===================== 탭 3 · 활동 2: 잡종 2대 표 2×2 ===================== */
+const P2={done:false};
+const GAM2=['R','r'];
+function geno(a,b){return [a,b].sort((x,y)=>x<y?-1:x>y?1:0).join('');}   // 대문자 먼저
+function p2Init(){let h='<tr><th class="corner">난세포 ＼ 꽃가루</th>'+GAM2.map(g=>`<th>${g}</th>`).join('')+'</tr>';
+  GAM2.forEach((a,i)=>{h+=`<tr><th>${a}</th>`;GAM2.forEach((b,j)=>{const ans=geno(a,b),ph=phen(ans).shape==='R'?'둥근 모양':'주름진 모양';
+    h+=`<td><div class="plab">유전자형</div><select class="blank" id="p2_${i}${j}" data-a="${ans}"><option value="">선택</option><option>RR</option><option>Rr</option><option>rr</option></select><div class="plab">표현형</div><select class="blank" id="p2h_${i}${j}" data-a="${ph}"><option value="">선택</option><option>둥근 모양</option><option>주름진 모양</option></select><div class="pseed" id="p2s_${i}${j}"></div></td>`;});h+='</tr>';});
+  $('#p2Tbl').innerHTML=h;
+  $('#p2Chk').onclick=()=>{const sels=$$('#p2Tbl select'),fb=$('#p2Fb');
+    if(sels.some(s=>!s.value)){fb.className='fb emp';fb.textContent='여덟 칸을 모두 골라 주세요.';return;}
+    let n=0;sels.forEach(s=>{const ok=s.value===s.dataset.a;s.classList.toggle('ok',ok);s.classList.toggle('no',!ok);if(ok)n++;});
+    if(n===sels.length){sels.forEach(s=>s.disabled=true);$$('#p2Tbl select[id^="p2_"]').forEach(s=>{const id=s.id.replace('p2_','p2s_'),p=phen(s.value);$('#'+id).innerHTML=`<svg viewBox="0 0 60 60" width="44" height="44">${pea(30,30,22,p.shape,'Y')}</svg>`;});
+      fb.className='fb ok';fb.textContent='모두 맞았어요. R가 하나라도 있으면 둥근 모양이 나타나요.';$('#p2Chk').classList.add('hidden');P2.done=true;show('#s2Card');}
+    else{const gw=$$('#p2Tbl select[id^="p2_"]').some(s=>s.classList.contains('no'));
+      fb.className='fb no';fb.textContent=gw?'빨간 칸의 유전자형은 난세포와 꽃가루의 유전자를 하나씩 합쳐 보세요.':'빨간 칸의 표현형은 R가 있는지 보고 우열의 원리를 떠올려 보세요.';}};}
+
+/* ===================== 탭 2 · 활동 3: 씨앗 만들기 ===================== */
+const S2={R:0,W:0,seeds:[],done:false};
+function s2Add(n){for(let i=0;i<n;i++){const a=Math.random()<.5,b=Math.random()<.5,round=a||b;round?S2.R++:S2.W++;if(S2.seeds.length<300)S2.seeds.push(round?'R':'W');}s2Render();}
+function s2Render(){const N=S2.R+S2.W;$('#s2N').textContent=N.toLocaleString();$('#s2RW').textContent=`${S2.R.toLocaleString()} : ${S2.W.toLocaleString()}`;
+  $('#s2Ratio').textContent=S2.W?`${(S2.R/S2.W).toFixed(2)} : 1`:'— : 1';
+  $('#s2Grid').innerHTML=S2.seeds.map(s=>`<svg viewBox="0 0 40 40" width="22" height="22">${pea(20,20,16,s,'Y')}</svg>`).join('')+(N>300?`<span class="note">… 처음 300개만 그렸어요.</span>`:'');
+  if(N>=1000&&!S2.done){S2.done=true;}
+  $('#s2Note').textContent=N>=1000?'씨앗이 많아질수록 비가 어떤 값에 가까워지는지 확인했나요? 아래 생각 정리로 넘어가요.':'씨앗을 1000개 이상 만들어 보세요.';}
+function s2Init(){$$('[data-add]').forEach(b=>b.onclick=()=>s2Add(+b.dataset.add));$('#s2Reset').onclick=()=>{S2.R=0;S2.W=0;S2.seeds=[];s2Render();};s2Render();}
+
+/* ===================== 탭 3 · 활동 1: RRYY × rryy ===================== */
+const X3={done:false};
+function x3Draw(){let g='';
+  g+=label(170,34,'둥글고 노란 순종 (RRYY)',18)+pea(170,90,30,'R','Y');
+  g+=label(630,34,'주름지고 초록색 순종 (rryy)',18)+pea(630,90,30,'W','G');
+  g+=label(400,100,'×',44,'middle','#5b6475',900);
+  if(X3.done){g+=arrow(400,130,400,165)+`<rect x="200" y="172" width="400" height="116" rx="16" fill="#fff" stroke="#d9670f" stroke-width="3"/>`;
+    g+=label(400,200,'잡종 1대 (RrYy)',19,'middle','#d9670f',900);
+    for(let i=0;i<6;i++)g+=pea(255+i*58,245,22,'R','Y');}
+  $('#svgX3').innerHTML=g;}
+function x3Init(){x3Draw();$('#x3Btn').onclick=()=>{X3.done=true;x3Draw();hide('#x3Btn');$('#x3Cap').innerHTML='잡종 1대는 모두 <b>둥글고 노란색</b>이에요. 둥근 모양(R)과 노란색(Y)이 우성이에요.';show('#g3Card');};}
+
+/* ===================== 탭 3 · 활동 2: RrYy의 생식세포 ===================== */
+const G3={seen:[],pick:{s:'',c:''},done:false};
+const G3ALL=['RY','Ry','rY','ry'];
+function g3Draw(){let g='';const P=G3.pick;
+  g+=label(170,26,'잡종 1대의 체세포',17,'middle','#1d2433',900);
+  g+=cellBox(170,150,108,'');
+  const ring=(x,y,h,on)=>on?`<rect x="${x-17}" y="${y-h/2-8}" width="34" height="${h+16}" rx="17" fill="none" stroke="#d9670f" stroke-width="3.5"/>`:'';
+  g+=ring(122,125,70,P.s==='R')+ring(158,125,70,P.s==='r')+ring(190,180,48,P.c==='Y')+ring(226,180,48,P.c==='y');
+  g+=chrom(122,125,70,'R',16,'L')+chrom(158,125,70,'r',16)+chrom(190,180,48,'Y',16,'L')+chrom(226,180,48,'y',16);
+  g+=label(140,78,'모양 한 쌍',14,'middle','#566078',800)+label(208,226,'색깔 한 쌍',14,'middle','#566078',800);
+  g+=arrow(290,150,345,150);
+  g+=label(575,26,`만든 생식세포 (${G3.seen.length} / 4)`,17,'middle','#1d2433',900);
+  for(let i=0;i<4;i++){const x=430+(i%2)*150,y=95+Math.floor(i/2)*120,gm=G3.seen[i];
+    if(gm)g+=cellBox(x,y,42,chrom(x-10,y,46,gm[0],13,'L')+chrom(x+12,y,32,gm[1],13))+label(x,y+62,gm,17,'middle','#1d2433',900);
+    else g+=`<circle cx="${x}" cy="${y}" r="42" fill="#fff" stroke="#c4cbd9" stroke-width="2" stroke-dasharray="6 5"/>`+label(x,y+9,'?',26,'middle','#c4cbd9',900);}
+  $('#svgG3').innerHTML=g;
+  $$('#g3Pick .gsel').forEach(b=>b.classList.toggle('on',b.dataset.g===P.s||b.dataset.g===P.c));}
+function g3Init(){g3Draw();
+  $$('#g3Pick .gsel').forEach(b=>b.onclick=()=>{const t=b.dataset.g;if(t==='R'||t==='r')G3.pick.s=t;else G3.pick.c=t;$('#g3Msg').className='fb';$('#g3Msg').textContent='';g3Draw();});
+  $('#g3Make').onclick=()=>{const P=G3.pick,m=$('#g3Msg');
+    if(!P.s||!P.c){m.className='fb emp';m.textContent=!P.s&&!P.c?'모양에서 하나, 색깔에서 하나를 골라 주세요.':(!P.s?'모양 유전자(R 또는 r)도 골라 주세요.':'색깔 유전자(Y 또는 y)도 골라 주세요.');return;}
+    const gm=P.s+P.c;
+    if(G3.seen.includes(gm)){m.className='fb emp';m.textContent=`${gm}는 이미 만들었어요. 다른 조합을 찾아보세요.`;}
+    else{G3.seen.push(gm);m.className='fb ok';m.textContent=G3.seen.length<4?`${gm} 생식세포를 만들었어요. 다른 조합도 찾아보세요.`:'만들 수 있는 생식세포 4종류를 모두 찾았어요.';}
+    G3.pick={s:'',c:''};g3Draw();if(G3.seen.length===4){$('#g3Pick').classList.add('hidden');show('#g3Q');}};
+  $('#g3Chk').onclick=()=>{const s=$('#g3Sel'),ok=s.value===s.dataset.a,fb=$('#g3Fb');
+    if(!s.value){fb.className='fb emp';fb.textContent='먼저 골라 주세요.';return;}
+    s.classList.toggle('ok',ok);s.classList.toggle('no',!ok);
+    if(ok){fb.className='fb ok';fb.textContent='맞아요. R와 r가 반씩, Y와 y도 반씩 생식세포에 들어가요. 모양 유전자와 색깔 유전자가 서로 영향을 주지 않고 따로 들어가서 네 종류가 같은 비율로 만들어져요.';s.disabled=true;$('#g3Chk').classList.add('hidden');G3.done=true;show('#p3Card');}
+    else{fb.className='fb no';fb.textContent='R와 r는 반씩, Y와 y도 반씩 생식세포에 들어가요. 위에서 만든 네 생식세포 가운데 더 많이 만들어지는 것이 있을까요?';}};}
+
+/* ===================== 탭 4 · 활동 3: 16칸 + 세기 ===================== */
+const GAM4=['RY','Ry','rY','ry'];const P3={open:new Set(),done:false,cnt:false};
+function geno4(a,b){return geno(a[0],b[0])+geno(a[1],b[1]);}
+const PH4=['둥글고 노란색','둥글고 초록색','주름지고 노란색','주름지고 초록색'];
+function ph4(g){const p=phen(g);return (p.shape==='R'?'둥글고 ':'주름지고 ')+(p.color==='Y'?'노란색':'초록색');}
+function p3Cell(i,j){const g=geno4(GAM4[i],GAM4[j]),p=phen(g);return `<div class="pg">${g}</div><svg viewBox="0 0 60 60" width="40" height="40">${pea(30,30,22,p.shape,p.color)}</svg>`;}
+function p3Init(){let h='<tr><th class="corner">난세포 ＼ 꽃가루</th>'+GAM4.map(g=>`<th>${g}</th>`).join('')+'</tr>';
+  GAM4.forEach((a,i)=>{h+=`<tr><th>${a}</th>`;GAM4.forEach((b,j)=>{h+=`<td class="pcell" data-i="${i}" data-j="${j}"><span class="q">?</span></td>`;});h+='</tr>';});
+  $('#p3Tbl').innerHTML=h;
+  $$('#p3Tbl .pcell').forEach(td=>td.onclick=e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='OPTION')return;p3Ask(td);});
+  $('#p3All').onclick=()=>$$('#p3Tbl .pcell').forEach(td=>p3Open(td));
+  $('#c3Chk').onclick=c3Check;}
+P3.ok=0;
+function p3Ask(td){if(td.dataset.ask||P3.open.has(td.dataset.i+td.dataset.j))return;td.dataset.ask=1;const g=geno4(GAM4[+td.dataset.i],GAM4[+td.dataset.j]);
+  td.innerHTML=`<div class="pg">${g}</div><select class="blank p3s"><option value="">표현형</option>${PH4.map(x=>`<option>${x}</option>`).join('')}</select>`;
+  const sel=td.querySelector('select');sel.onchange=()=>{const fb=$('#p3Fb');if(!sel.value)return;
+    if(sel.value===ph4(g)){P3.ok++;fb.className='fb';fb.textContent='';p3Open(td);}
+    else{sel.classList.add('bad');fb.className='fb no';fb.textContent='R가 하나라도 있으면 둥근 모양, Y가 하나라도 있으면 노란색이에요. 다시 골라 보세요.';}};}
+function p3Open(td){const k=td.dataset.i+td.dataset.j;if(P3.open.has(k))return;P3.open.add(k);td.innerHTML=p3Cell(+td.dataset.i,+td.dataset.j);td.classList.add('on');
+  if(P3.ok>=4||TEACHER)show('#p3All');if(P3.open.size===16){hide('#p3All');P3.done=true;show('#c3Q');}}
+function c3Check(){const ids=['c3a','c3b','c3c','c3d','c3e','c3f','c3g','c3h'],fb=$('#c3Fb');
+  if(ids.some(id=>!$('#'+id).value.trim())){fb.className='fb emp';fb.textContent='빈칸을 모두 채워 주세요.';return;}
+  let n=0;ids.forEach(id=>{const e=$('#'+id),ok=e.value.trim()===e.dataset.a;e.classList.toggle('ok',ok);e.classList.toggle('bad',!ok);if(ok)n++;});
+  if(n===ids.length){ids.forEach(id=>$('#'+id).disabled=true);fb.className='fb ok';fb.innerHTML='모두 맞았어요. 둥글고 노란색 : 둥글고 초록색 : 주름지고 노란색 : 주름지고 초록색 = <b>9 : 3 : 3 : 1</b>이고, 모양만 보아도, 색깔만 보아도 <b>3 : 1</b>이에요.';$('#c3Chk').classList.add('hidden');P3.cnt=true;}
+  else{fb.className='fb no';fb.textContent=`${ids.length}칸 중 ${n}칸이 맞았어요. 16칸의 씨 그림을 종류별로 다시 세어 보세요.`;}}
+
+
+/* ===================== 3탭 생각 정리 ⑤ 그림: 꽃 색깔 ===================== */
+function flw(x,y,r,col,q){let g='';const st=col==='W'?'#8a93a8':'#5b3a8a',fl=col==='P'?'#9b6ad1':(col==='W'?'#ffffff':'#eef1f6');
+  for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180;g+=`<circle cx="${(x+Math.cos(a)*r*.62).toFixed(1)}" cy="${(y+Math.sin(a)*r*.62).toFixed(1)}" r="${(r*.48).toFixed(1)}" fill="${fl}" stroke="${q?'#8a93a8':st}" stroke-width="2" ${q?'stroke-dasharray="4 3"':''}/>`;}
+  g+=`<circle cx="${x}" cy="${y}" r="${r*.28}" fill="${q?'#fff':'#f2c230'}" stroke="${q?'#8a93a8':'#b58a10'}" stroke-width="1.5"/>`;
+  if(q)g+=label(x,y+7,'?',r*.6,'middle','#8a93a8',900);return g;}
+function pfFig(){let g='';
+  g+=flw(170,70,34,'P')+label(170,135,'순종 보라색 꽃 (PP)',16)+label(400,78,'×',34,'middle','#5b6475',900)+flw(630,70,34,'W')+label(630,135,'순종 흰색 꽃 (pp)',16);
+  g+=`<path d="M230 148 Q 310 180 362 196" fill="none" stroke="#5b6475" stroke-width="2.2" marker-end="url(#ah2)"/><path d="M570 148 Q 490 180 438 196" fill="none" stroke="#5b6475" stroke-width="2.2" marker-end="url(#ah2)"/>`;
+  g+=flw(400,205,30,'P')+label(400,262,'잡종 1대 (Pp)',16,'middle','#d9670f',900);
+  g+=`<line x1="400" y1="272" x2="400" y2="300" stroke="#5b6475" stroke-width="2.2" marker-end="url(#ah2)"/>`+label(412,292,'자가 수분',14,'start','#566078',700);
+  ['PP','Pp','Pp','pp'].forEach((t,i)=>{const x=190+i*140;g+=`<rect x="${x-55}" y="312" width="110" height="112" rx="12" fill="#fff" stroke="#c9d0dc" stroke-width="2"/>`+flw(x,355,26,'',true)+label(x,412,t,19,'middle','#1d2433',900);});
+  g+=label(400,448,'잡종 2대',16,'middle','#d9670f',900);
+  return `<svg viewBox="0 0 800 460" style="width:100%;max-width:640px;display:block;margin:10px auto;background:#fbfcfe;border:1px solid #dfe4ec;border-radius:12px"><defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6475"/></marker></defs>${g}</svg>`;}
+
+/* ===================== 완료 확인 항목 ===================== */
+const TAB_ITEMS={
+  1:[['완두의 한살이와 수분',()=>LC.done&&LC.self&&LC.cross&&LC.fert],['완두를 고른 까닭',()=>CM.done],['유전자 2개씩 짝',()=>GP.pair],['표현형과 유전자형',()=>GP.done]],
+  2:[['순종끼리 자가 수분',()=>PU.done],['순종끼리 교배',()=>X1.done]],
+  3:[['잡종 1대의 생식세포',()=>G2.done],['잡종 2대 예상하기',()=>P2.done],['씨앗 1000개',()=>S2.done]],
+  4:[['잡종 1대 얻기',()=>X3.done],['생식세포 4종류',()=>G3.done],['16칸 채우기·세기',()=>P3.cnt]]};
+
+/* ===================== 교사 코드 ===================== */
+const TEACHER_CODE='dltndltn';
+$('#tcode').addEventListener('input',e=>{if(e.target.value.trim()===TEACHER_CODE){teacherOpen();const m=$('#lockMsg');m.textContent='모든 활동이 열렸습니다.';m.classList.add('on');}});
+function teacherOpen(){if(TEACHER)return;TEACHER=true;document.body.classList.add('teacher');
+  LC.self=LC.cross=true;LC.fert=true;LC.step=7;lcRender();
+  genDraw(10);show('#genQ');$('#genP').value='30';$('#genH').value='0';$('#genChk').click();
+  quizOk('offQ',[{},{}].map((x,i)=>({ok:i===0})));quizOk('crQ',[{},{ok:1}]);quizOk('trQ',[{ok:1},{}]);['w1','w2','w3','w4'].forEach(i=>$('#'+i).value=$('#'+i).dataset.a);whyCheck();
+  pairDraw(1);show('#pairQB');quizOk('pairQ',[{},{ok:1},{}]);['gt1','gt2','gt3','gt4'].forEach(i=>$('#'+i).value=$('#'+i).dataset.a);$('#gtChk').click();
+  [0,1].forEach(i=>{PU.ok[i]=true;});PU.done=true;show('#x1Card');crossDraw('#svgPu',PU_SP[0],2);show('#puStage');
+  X1.stage=2;X1.done=true;x1Draw();hide('#x1Btn');show('#x1PredBox');show('#x1WhyBox');quizOk('x1Why',[{},{},{ok:1}]);show('#x1Name');
+  G2.stage=2;g2Draw();hide('#g2Btn');show('#g2Q');$('#g2a').value='2';$('#g2b').value='2';$('#g2Sel').value='1 : 1';$('#g2Chk').click();
+  $$('#p2Tbl select').forEach(s=>s.value=s.dataset.a);$('#p2Chk').click();
+  s2Add(1000);
+  X3.done=true;x3Draw();hide('#x3Btn');show('#g3Card');G3.seen=G3ALL.slice();g3Draw();hide('#g3Pick');show('#g3Q');$('#g3Sel').value='1 : 1 : 1 : 1';$('#g3Chk').click();
+  $$('#p3Tbl .pcell').forEach(td=>p3Open(td));['c3a','c3b','c3c','c3d','c3e','c3f','c3g','c3h'].forEach(id=>$('#'+id).value=$('#'+id).dataset.a);c3Check();}
+
+/* ===================== 시작 ===================== */
+lcInit();cmpInit();gpInit();puInit();x1Init();g2Init();p2Init();s2Init();x3Init();g3Init();p3Init();
+</script>
+<script>window.PK_CFG=function(K){
+  function items(n){ return TAB_ITEMS[n].map(function(x){ return [x[0], x[1]]; }); }
+  var extra={1:[['생각 정리(수분)',K.flag('think0')]],2:[['생각 정리',K.flag('think1')]],3:[['생각 정리',K.flag('think2')]],4:[['생각 정리',K.flag('think3')],['핵심 질문에 답하기',K.flag('essayOk')]]};
+  var FRAME='어버이는 한 형질에 대한 대립 유전자를 (    )개씩 가지고 있고, 생식세포를 만들 때 대립 유전자가 (          )되어 생식세포에 하나씩 들어간다. 그래서 수정으로 다시 쌍을 이루면 (          ) 형질만 나타난다. 서로 다른 형질의 대립 유전자는 서로 영향을 주지 않고 (          ) 유전된다.';
+  return {
+  sim:'mendel', title:'유전의 원리', waitSkip:'#p3Tbl', cls:'#sClass', num:'#sNum', tcodeSel:'#tcode',
+  tabs:[1,2,3,4].map(function(n){ return {name:n+'탭', tab:'.tab[data-go="'+n+'"]', tabIn:'.mt', mount:{append:'#done'+n}, checks:items(n).concat(extra[n])}; }),
+  init:function(K){
+    var G={t0:function(){return LC.done&&LC.self&&LC.cross;}, t1:function(){return X1.done;}, t2:function(){return S2.done;}, t3:function(){return P3.cnt;}};
+    function step(){
+      var T=document.body.classList.contains('pk-teacher')||document.body.classList.contains('teacher');
+      Object.keys(G).forEach(function(id){
+        var f=K.flag('think'+id.slice(1))(), box=document.querySelector('.pk-c[data-id="'+id+'"]');
+        if(box) box.style.display=(T||f||G[id]())?'':'none';
+      });
+      var fin=document.getElementById('pkFinal'); if(fin) fin.style.display=(T||K.flag('think3')())?'':'none';
+    }
+    document.addEventListener('click',function(e){
+      if(!e.target.closest||!e.target.closest('#pkFrameBtn')) return;
+      var ta=document.getElementById('coreEssay'); if(!ta) return;
+      if(!ta.value.trim()){ ta.value=FRAME; ta.dispatchEvent(new Event('input',{bubbles:true})); }
+      ta.focus();
+    });
+    step(); setInterval(step,400);
+  },
+  concept:{
+    core:{mount:{before:'nav.tabs'}, concepts:'<b>유전자</b> · <b>대립 유전자</b> · <b>생식세포</b>', q:'부모의 형질은 어떤 규칙에 따라 자손에게 전해질까?'},
+    thinks:[
+     {id:'t0', flag:'think0', mount:{after:'#lcCard'}, title:'생각 정리', sub:'완두의 한살이를 떠올리며 한 단계씩 골라 보세요',
+      steps:[
+        {q:'멘델이 다른 완두와 교배할 때 꽃가루가 생기기 전에 수술을 미리 없앤 까닭은?', opts:[
+          {t:'자가 수분을 막고, 다른 그루의 꽃가루만 묻히기 위해', ok:1},
+          {t:'꽃이 더 빨리 피고 씨가 더 많이 열리게 하기 위해', why:'완두 꽃은 꽃잎이 암술과 수술을 감싸고 있었어요. 수술을 그대로 두면 어떤 수분이 먼저 일어날까요?'}]},
+        {q:'꼬투리 속 완두콩은 무엇일까?', opts:[
+          {t:'어버이 그루의 일부로, 어버이와 같은 개체이다', why:'완두콩은 수분과 수정이 일어난 뒤에 새로 생긴 것이에요. 수정으로 만들어진 것은 어버이일까요, 다음 세대일까요?'},
+          {t:'수정으로 만들어진 다음 세대(자손)이다', ok:1}]}
+      ],
+      sentence:'같은 꽃의 꽃가루가 암술에 붙는 것은 <b>자가 수분</b>, 다른 그루의 꽃가루가 암술에 붙는 것은 <b>타가 수분</b>이다.<br>꼬투리 속 <b>완두콩은 수정으로 만들어진 다음 세대(자손)</b>이므로, 씨의 모양과 색깔로 자손의 형질을 바로 알 수 있다.'},
+     {id:'t1', flag:'think1', mount:{before:'#done2'}, title:'생각 정리', sub:'교배 결과를 떠올리며 한 단계씩 골라 보세요. ②는 처음 보는 상황이에요',
+      steps:[
+        {q:'순종 둥근 완두와 순종 주름진 완두가 만드는 생식세포는?', opts:[
+          {t:'두 순종 완두 모두 R가 든 생식세포와 r가 든 생식세포를 함께 만든다', why:'순종 둥근 완두의 체세포에는 R만 두 개 있었어요. 이 완두의 생식세포에 r가 들어갈 수 있을까요?'},
+          {t:'순종 둥근 완두는 R가 든 생식세포만, 순종 주름진 완두는 r가 든 생식세포만 만든다', ok:1}]},
+        {q:'씨 색깔은 노란색(Y)이 초록색(y)에 대해 우성이에요. 순종 노란색 완두(YY)와 순종 초록색 완두(yy)를 교배하면 잡종 1대는?', fill:{text:'유전자형 [0], 표현형 [1]', sels:[{opts:['YY','Yy','yy'],a:'Yy'},{opts:['노란색','초록색','중간 색'],a:'노란색'}]}, opts:[
+          {t:'유전자형 Yy, 표현형 노란색', ok:1},
+          {t:'', why:'활동 2의 둥근 완두 × 주름진 완두와 같은 방법으로 생각해 보세요. 난세포와 정세포에 어떤 유전자가 하나씩 들어가고, 우성 형질은 무엇인가요?'}]}
+      ],
+      sentence:'대립 형질이 다른 두 순종을 교배하면 잡종 1대는 <b>대립 유전자를 모두(Rr)</b> 가지지만,<br><b>우성 형질(둥근 모양)만 나타난다</b>. → <span class="k">우열의 원리</span>'},
+     {id:'t2', flag:'think2', mount:{before:'#done3'}, title:'생각 정리', sub:'3탭 활동을 떠올리며 한 단계씩 골라 보세요. ④, ⑤는 처음 보는 상황이에요',
+      steps:[
+        {q:'잡종 1대(Rr)가 생식세포를 만들 때 R와 r는 어떻게 될까요?', opts:[
+          {t:'R와 r가 함께 한 생식세포에 들어간다', why:'활동 1에서 상동 염색체가 나뉜 뒤 생식세포 하나에 들어 있던 유전자를 다시 보세요.'},
+          {t:'R와 r가 분리되어 서로 다른 생식세포에 하나씩 들어간다', ok:1}]},
+        {q:'생식세포가 무작위로 수정되면 잡종 2대의 유전자형의 비는?', fill:{text:'RR : Rr : rr = [0] : [1] : [2]', sels:[{opts:['1','2','3'],a:'1'},{opts:['1','2','3'],a:'2'},{opts:['1','2','3'],a:'1'}]}, opts:[
+          {t:'RR : Rr : rr = 1 : 2 : 1', ok:1},
+          {t:'', why:'활동 2의 표 4칸 가운데 RR, Rr, rr가 각각 몇 칸이었는지 세어 보세요.'}]},
+        {q:'그래서 잡종 2대의 표현형의 비는?', fill:{text:'둥근 완두 : 주름진 완두 = [0] : [1]', sels:[{opts:['1','2','3'],a:'3'},{opts:['1','2','3'],a:'1'}]}, opts:[
+          {t:'둥근 완두 : 주름진 완두 = 3 : 1', ok:1},
+          {t:'', why:'RR와 Rr는 모두 둥근 완두예요. 활동 3에서 씨앗을 많이 만들었을 때의 비도 떠올려 보세요.'}]},
+        {q:'완두 꽃은 보라색(P)이 흰색(p)에 대해 우성이에요. 순종 보라색 꽃과 순종 흰색 꽃을 교배해 얻은 잡종 1대(Pp)를 자가 수분시켰어요. 잡종 2대의 꽃 색깔을 골라 보세요.'+pfFig(), fill:{text:'PP → [0], Pp → [1], pp → [2]', sels:[{opts:['보라색','흰색'],a:'보라색'},{opts:['보라색','흰색'],a:'보라색'},{opts:['보라색','흰색'],a:'흰색'}]}, opts:[
+          {t:'PP → 보라색, Pp → 보라색, pp → 흰색', ok:1},
+          {t:'', why:'우성인 P가 하나라도 있으면 어떤 색이 나타날까요?'}]},
+        {q:'잡종 2대 400개체를 얻으면, 흰 꽃은 약 몇 개체일까요?', fill:{text:'흰 꽃은 약 [0]개체', sels:[{opts:['0','100','200','300'],a:'100'}]}, opts:[
+          {t:'흰 꽃은 약 100개체', ok:1},
+          {t:'', why:'그림의 잡종 2대 4칸 중 흰 꽃은 몇 칸인가요? 400개체를 4로 나누어 생각해 보세요.'}]}
+      ],
+      sentence:'잡종 1대가 생식세포를 만들 때 <b>대립 유전자 R와 r가 분리되어</b> 서로 다른 생식세포로 하나씩 들어간다.<br>그래서 잡종 2대에서 RR : Rr : rr = 1 : 2 : 1, <b>둥근 : 주름진 = 3 : 1</b>로 나타난다. → <span class="k">분리의 법칙</span>'},
+     {id:'t3', flag:'think3', mount:{before:'#done4'}, title:'생각 정리', sub:'4탭 활동을 떠올리며 한 단계씩 골라 보세요. ②는 처음 보는 상황이에요',
+      steps:[
+        {q:'잡종 2대에서 모양만 보아도 3 : 1, 색깔만 보아도 3 : 1이었어요. 씨의 모양과 색깔은 어떻게 유전될까요?', opts:[
+          {t:'모양 유전자와 색깔 유전자가 항상 함께 붙어서 유전된다', why:'항상 붙어 다닌다면 Ry나 rY 같은 생식세포가 생길 수 있었을까요? 잡종 2대에 둥글고 초록색인 씨도 있었어요.'},
+          {t:'두 형질은 서로 영향을 주지 않고, 각각 분리의 법칙에 따라 유전된다', ok:1}]},
+        {q:'잡종 1대(RrYy)를 자가 수분시켜 잡종 2대 완두 1600개를 얻었어요. 둥글고 초록색인 완두는 약 몇 개일까요?', fill:{text:'둥글고 초록색인 완두는 약 [0]개', sels:[{opts:['100','300','900'],a:'300'}]}, opts:[
+          {t:'둥글고 초록색인 완두는 약 300개', ok:1},
+          {t:'', why:'활동 3의 16칸에서 둥글고 초록색은 몇 칸이었나요? 1600개를 16칸으로 나누어 생각해 보세요.'}]}
+      ],
+      sentence:'두 쌍의 대립 유전자는 <b>서로 영향을 주지 않고</b> 생식세포에 들어가, 생식세포 4종류가 1 : 1 : 1 : 1로 만들어진다.<br>그래서 잡종 2대는 9 : 3 : 3 : 1이고, 모양과 색깔은 <b>각각 3 : 1</b>로 나타난다. → <span class="k">독립의 법칙</span>'}
+    ],
+    final:{mount:{before:'#done4'}, title:'핵심 질문에 답하기',
+      collect:[{think:'t1',name:'2탭 우열의 원리',go:'.tab[data-go="2"]'},{think:'t2',name:'3탭 분리의 법칙',go:'.tab[data-go="3"]'},{think:'t3',name:'4탭 독립의 법칙',go:'.tab[data-go="4"]',hide:true}],
+      steps:[],
+      essay:{min:20, need:3, ph:'문장 틀을 가져와 괄호를 채우거나, 자유롭게 써 보세요.',
+        hint:'위에서 정리한 문장을 이음말(<b>그래서, 따라서, ~므로</b>)로 이어 써요.<br>어려우면 <button type="button" class="pk-go" id="pkFrameBtn">문장 틀 가져오기</button>를 눌러 괄호만 채워도 돼요.',
+        keys:[['대립 유전자를 2개씩 가짐',/2 ?개|두 ?개|한 ?쌍/],['생식세포를 만들 때 분리',/분리|나뉘/],['우성 형질만 나타남',/우성/],['서로 다른 형질은 독립적으로 유전',/독립|각각|따로/]],
+        model:'어버이는 한 형질에 대한 대립 유전자를 <b>2개(한 쌍)</b>씩 가지고 있고, 생식세포를 만들 때 대립 유전자가 <b>분리</b>되어 생식세포에 하나씩 들어간다.<br>수정으로 다시 쌍을 이루면 <b>우성</b> 형질만 나타난다(우열의 원리). 그래서 잡종 2대에서 우성 : 열성 = 3 : 1로 나타난다(분리의 법칙).<br>서로 다른 형질의 대립 유전자는 서로 영향을 주지 않고 <b>독립적으로(각각)</b> 유전된다(독립의 법칙).'}
+    },
+    ext:[['핵심 질문 답(서술)','essay']]
+  }};};
+</script>
+<script>/* ===== 탭 완료 기록 + 답 되살리기 + 틀린 뒤 잠깐 대기 + 교사 코드 (아레스4 공통 v2) ===== */
+(function(){
+  "use strict";
+  if(typeof window.PK_CFG !== 'function') return;
+  var CFG = null;
+  var TEACHER_CODE = 'dltndltn';
+  var GAS = 'https://script.google.com/macros/s/AKfycbzdapQzEDTejuSgrpX39izgCwxvljDXmRUeaXmB9tmqHU6OMQYsE0veCUhX02SVmHE/exec';
+  var N = 0;
+  /* times: 탭별 완료 시각, sc: 점수형 탭의 맞힌 개수, subN: 형성평가 제출 횟수,
+     fullAt: 모두 맞힌 제출 차례, fa: 형성평가 채점 횟수, last: 마지막 채점에서 모두 맞혔는지 */
+  var S = { times:[], sc:[], flags:{}, seen:{}, subOk:{}, subN:{}, fullAt:{}, fa:{}, last:{}, cc:{}, ext:{}, dirty:false };
+  var sending = false, sendErr = false, teacher = false, restoring = false, curKey = '';
+  function $(s){ return document.querySelector(s); }
+  function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
+  function vis(e){ return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
+
+  /* ---- 스타일 ---- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.pk-box{border:2px dashed #c9d1e6;border-radius:14px;padding:12px 16px;margin:18px 0 6px;background:#fff;font-family:inherit;font-size:18px;font-weight:700;color:#5a6478}'+
+    '.pk-box.all{border:2px solid #15a34a;background:#e7f7ee;color:#15803d;font-weight:900}'+
+    '.pk-box .pk-w{color:#b45309}.pk-box .pk-e{color:#c2412a}'+
+    '.pk-re{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #c2412a;background:#fff;color:#c2412a;font-weight:800;cursor:pointer;font-family:inherit;font-size:16px}'+
+    '.pk-idnote{font-size:16px;color:#c2412a;font-weight:800;margin-left:6px}'+
+    '.pk-idbar-top{border:2px solid #d9670f !important}.pk-idbar-top.ok{border-color:#15a34a !important}'+
+    '.pk-idbar-top{display:flex !important;align-items:center !important;flex-wrap:wrap !important;gap:12px !important;padding:12px 18px !important;border-radius:14px !important;background:#f8fafc !important}'+
+    '.pk-idbar-top label,.pk-idbar-top b{display:inline !important;margin:0 !important;font-size:20px !important;font-weight:700 !important;color:#5a6478 !important;white-space:nowrap}'+
+    '.pk-idbar-top select,.pk-idbar-top input{flex:none !important;display:inline-block !important;margin:0 !important;font:inherit !important;font-size:21px !important;padding:9px 12px !important;border:1px solid #d3dbe6 !important;border-radius:10px !important;background:#fff !important;font-weight:400 !important;box-sizing:border-box !important}'+
+    '.pk-idbar-top .savenote{display:none !important}'+
+    '.tabbtn,.tabs>.tab{box-sizing:border-box !important;min-height:84px !important;padding:12px 10px !important;border:2px solid #d3dbe6 !important;border-radius:14px !important;background:#fff !important;color:#94a0b4 !important;font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif !important;font-size:19px !important;font-weight:700 !important;text-align:center !important;line-height:1.3 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;box-shadow:none !important}'+
+    '.tabbtn.on,.tabs>.tab.on,.tabs>.tab.active{color:#d9670f !important;border-color:#d9670f !important;background:#fdf0e4 !important}'+
+    '.tabbtn.asstab{border-style:dashed !important;border-color:#d9670f !important}'+
+    '.tabbtn .mn,.tabs>.tab .mn{display:block !important;font-size:16px !important;font-weight:700 !important;color:#d9670f !important}'+
+    '.tabbtn .mt,.tabs>.tab .mt{display:block !important;font-family:inherit !important;font-size:21px !important;font-weight:700 !important;color:inherit !important;margin-top:2px !important;line-height:1.3 !important}'+
+    '.tabbtn .md,.tabs>.tab .md{display:none !important}'+
+    '.tabbtn.adv .mn{color:var(--info,#2f6fd0) !important}.tabbtn.adv.on{color:var(--info,#2f6fd0) !important;border-color:var(--info,#2f6fd0) !important;background:var(--info-bg,#eaf1fd) !important}'+
+    '.pk-idbar-top select{width:110px !important}.pk-idbar-top input{width:100px !important;text-align:center}'+
+    '.pk-chk{display:inline-block;margin-right:5px;color:#15a34a;font-weight:900}'+
+    '.pk-tcode{font:inherit;font-size:13px;border:1px solid #d3dbe6;border-radius:8px;padding:4px 8px;width:120px;margin-left:8px}'+
+    '.pk-tmsg{display:block;margin-top:6px;color:#15803d;font-weight:800}'+
+    '.pk-wait{display:block;margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-size:17px;font-weight:800}'+
+    '.pk-locked{opacity:.55;cursor:not-allowed !important}'+
+    'body.pk-teacher .pk-box{display:none !important}';
+  document.head.appendChild(css);
+
+  /* ---- 확인용 함수 ---- */
+  function fieldsIn(sel){
+    var out = [];
+    $$(sel).forEach(function(el){
+      if(el.matches && el.matches('select,textarea,input')) out.push(el);
+      else out = out.concat($$('select,textarea,input', el));
+    });
+    return out.filter(function(e){
+      if(['range','checkbox','hidden','button','submit','password'].indexOf(e.type) >= 0) return false;
+      if(e.id === CFG.cls.slice(1) || e.id === CFG.num.slice(1)) return false;
+      return true;
+    });
+  }
+  var K = window.PK = {
+    filled: function(sel){ return function(){
+      var f = fieldsIn(sel); if(!f.length) return false;
+      var radios = {};
+      return f.every(function(e){
+        if(e.type === 'radio'){ if(radios[e.name] !== undefined) return true; radios[e.name] = 1;
+          return !!document.querySelector('input[name="'+e.name+'"]:checked'); }
+        return String(e.value || '').trim() !== '';
+      });
+    }; },
+    flag: function(n){ return function(){ return !!S.flags[n]; }; },
+    flags: function(arr){ return function(){ return arr.every(function(n){ return !!S.flags[n]; }); }; },
+    on: function(sel, ev, n){ document.addEventListener(ev, function(e){ if(e.target.closest && e.target.closest(sel)){ S.flags[n] = true; save(); } }, true); },
+    sub: function(k){ return function(){ return !!S.subOk[k]; }; },
+    hasClass: function(sel, c){ return function(){ var e = $(sel); return !!e && e.classList.contains(c); }; },
+    has: function(sel){ return function(){ return !!$(sel); }; },
+    all: function(){ var a = [].slice.call(arguments); return function(){ return a.every(function(f){ return f(); }); }; },
+    setFlag: function(n){ S.flags[n] = true; save(); },
+    setExt: function(k, v){ S.ext[k] = v; S.dirty = true; save(); }
+  };
+  CFG = window.PK_CFG(K); N = CFG.tabs.length;
+  for(var i=0;i<N;i++){ S.times.push(''); S.sc.push(-1); }
+  var FORMS = CFG.forms || [];
+  var FKEYS = CFG.formKeys || FORMS.map(function(f){ return [f.key, '']; });
+
+  /* ---- 기존 제출(형성평가 등) 성공 기록 ---- */
+  var orig = window.submitToSheet;
+  if(typeof orig === 'function'){
+    window.submitToSheet = function(sim, rec, cb){
+      var k = sim + (rec && rec.stage ? ':' + rec.stage : '');
+      return orig(sim, rec, function(ok, to){
+        if(ok && !teacher){
+          S.subOk[sim] = true; S.subOk[k] = true;
+          if(FKEYS.some(function(x){ return x[0] === k; })){
+            S.subN[k] = (S.subN[k] || 0) + 1;
+            if(S.last[k] && !S.fullAt[k]) S.fullAt[k] = S.subN[k];
+            S.dirty = true;
+          }
+          save(); tick();
+        }
+        if(cb) cb(ok, to);
+      });
+    };
+  }
+
+  /* ---- 반·번호 ---- */
+  function id(){
+    var c = $(CFG.cls), n = $(CFG.num); if(!c || !n) return null;
+    var cv = String(c.value || '').trim(), nv = String(n.value || '').trim().replace(/[\s\/\\'"]/g,'');
+    return cv && nv ? {c:cv, n:nv} : null;
+  }
+  function key(x){ return 'pk-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function save(){ var x = id(); if(!x || teacher) return; try{ localStorage.setItem(key(x), JSON.stringify(S)); }catch(e){} }
+  function load(){
+    var x = id(); if(!x) return;
+    try{
+      var o = JSON.parse(localStorage.getItem(key(x)) || 'null'); if(!o) return;
+      for(var i=0;i<N;i++){
+        if(o.times && o.times[i] && !S.times[i]) S.times[i] = o.times[i];
+        if(o.sc && o.sc[i] > S.sc[i]) S.sc[i] = o.sc[i];
+      }
+      ['flags','seen','subOk','last'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ if(o[k][z]) S[k][z] = true; }); });
+      ['subN','fa'].forEach(function(k){ if(o[k]) Object.keys(o[k]).forEach(function(z){ S[k][z] = Math.max(S[k][z] || 0, o[k][z] || 0); }); });
+      if(o.fullAt) Object.keys(o.fullAt).forEach(function(z){ if(!S.fullAt[z]) S.fullAt[z] = o.fullAt[z]; });
+      if(o.cc) Object.keys(o.cc).forEach(function(z){ S.cc[z] = Math.max(S.cc[z] || 0, o.cc[z] || 0); });
+      if(o.ext) Object.keys(o.ext).forEach(function(z){ if(!S.ext[z]) S.ext[z] = o.ext[z]; });
+      if(o.dirty) S.dirty = true;
+    }catch(e){}
+  }
+  function stamp(){ var d = new Date(), z = function(v){ return String(v).padStart(2,'0'); };
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+
+  /* ---- 입력한 답 저장·되살리기 (같은 기기·같은 브라우저) ---- */
+  function akey(x){ return 'pk-ans-' + CFG.sim + '-' + x.c + '-' + x.n; }
+  function allFields(){
+    return $$('input,select,textarea').filter(function(e){
+      if(['button','submit','password','file','hidden','range'].indexOf(e.type) >= 0) return false;
+      if(e.closest('.pk-box') || e.classList.contains('pk-tcode')) return false;
+      if('#' + e.id === CFG.cls || '#' + e.id === CFG.num) return false;
+      return !!(e.id || (e.type === 'radio' && e.name));
+    });
+  }
+  function fkey(e){ return e.type === 'radio' ? 'r:' + e.name + ':' + e.value : (e.type === 'checkbox' ? 'c:' : 'v:') + e.id; }
+  var ansTimer = null;
+  function saveAns(){
+    var x = id(); if(!x || teacher || restoring) return;
+    clearTimeout(ansTimer);
+    ansTimer = setTimeout(function(){
+      var o = {};
+      try{ o = JSON.parse(localStorage.getItem(akey(x)) || '{}') || {}; }catch(e){ o = {}; }
+      allFields().forEach(function(e){
+        if(e.type === 'radio'){ if(e.checked) { $$('input[type=radio]').forEach(function(r){ if(r.name === e.name) delete o[fkey(r)]; }); o[fkey(e)] = 1; } }
+        else if(e.type === 'checkbox') o[fkey(e)] = e.checked ? 1 : 0;
+        else if(String(e.value).trim() !== '') o[fkey(e)] = e.value;
+        else delete o[fkey(e)];
+      });
+      try{ localStorage.setItem(akey(x), JSON.stringify(o)); }catch(e){}
+    }, 250);
+  }
+  function fire(e){ ['input','change'].forEach(function(t){ e.dispatchEvent(new Event(t, {bubbles:true})); }); }
+  function restoreAns(){
+    var x = id(); if(!x) return;
+    var o = null; try{ o = JSON.parse(localStorage.getItem(akey(x)) || 'null'); }catch(e){}
+    if(!o) return;
+    restoring = true;
+    try{
+      allFields().forEach(function(e){
+        var k = fkey(e);
+        if(!(k in o)) return;
+        if(e.type === 'radio'){
+          if(!document.querySelector('input[type=radio][name="'+e.name+'"]:checked')){ e.checked = true; fire(e); }
+        } else if(e.type === 'checkbox'){
+          if(!!o[k] !== e.checked){ e.checked = !!o[k]; fire(e); }
+        } else if(String(e.value).trim() === '' && o[k] !== ''){
+          if(e.tagName === 'SELECT' && ![].some.call(e.options, function(op){ return op.value === o[k]; })) return;
+          e.value = o[k]; fire(e);
+        }
+      });
+    }catch(err){}
+    setTimeout(function(){ restoring = false; }, 120);
+  }
+  document.addEventListener('input', saveAns, true);
+  document.addEventListener('change', saveAns, true);
+
+  /* ---- 시트로 보내기 ---- */
+  function formText(){
+    return FKEYS.map(function(x){
+      var n = S.subN[x[0]] || 0; if(!n) return '';
+      return (x[1] ? x[1] + ' ' : '') + n + '회' + (S.fullAt[x[0]] ? ' (' + S.fullAt[x[0]] + '회째 모두 정답)' : '');
+    }).filter(Boolean).join(' · ');
+  }
+  function cell(i){ return S.times[i] ? S.times[i] + (CFG.tabs[i].of ? ' (' + Math.max(0, S.sc[i]) + '/' + CFG.tabs[i].of + ')' : '') : ''; }
+  var retryT = null;
+  function send(){
+    var x = id(); if(!x || sending || teacher) return;
+    sending = true; sendErr = false; render();
+    var rec = { sim:'progress', sheet:CFG.title, simId:CFG.sim, classNum:x.c, studentId:x.n,
+      tabs: CFG.tabs.map(function(q){ return q.name; }).join('|'),
+      done: S.times.filter(Boolean).length + '/' + N, form: formText(), updated: new Date().toISOString() };
+    if(FKEYS.length) rec.hasForm = 1;
+    if(CFG.concept && CFG.concept.ext) rec.ext = CFG.concept.ext.map(function(z){ return [z[0], S.ext[z[1]] || (z[1] === 'essay' && S.ext.essayDraft ? '(미통과) ' + S.ext.essayDraft : '')]; });
+    for(var i=0;i<N;i++) rec['t'+(i+1)] = cell(i);
+    S.dirty = false;
+    var fin = false;
+    function end(ok){ if(fin) return; fin = true; sending = false;
+      if(!ok){ S.dirty = true; sendErr = true; clearTimeout(retryT); retryT = setTimeout(function(){ sendErr = false; tick(); }, 20000); }
+      save(); render(); }
+    setTimeout(function(){ end(false); }, 9000);
+    try{ fetch(GAS, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(rec)})
+      .then(function(){ end(true); }).catch(function(){ end(false); }); }catch(e){ end(false); }
+  }
+
+  /* ---- 완료 확인 상자 (한 줄) ---- */
+  var boxes = [];
+  function mountBoxes(){
+    CFG.tabs.forEach(function(t, i){
+      if(t.box === false){ boxes.push(null); return; }
+      var b = document.createElement('div'); b.className = 'pk-box'; b.id = 'pkBox' + i;
+      var m = t.mount || {}, ref;
+      if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(b, ref);
+      else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(b, ref.nextSibling);
+      else if(m.append && (ref = $(m.append))) ref.appendChild(b);
+      else { boxes.push(null); return; }
+      boxes.push(b);
+    });
+  }
+  function itemsOf(t){ return (t.checks || []).map(function(c){ var ok = false; try{ ok = !!c[1](); }catch(e){} return [c[0], ok]; }); }
+  function isDone(i){ return !!S.times[i]; }
+  function render(){
+    var x = id();
+    CFG.tabs.forEach(function(t, i){
+      var b = boxes[i], done = isDone(i);
+      if(b){
+        var it = itemsOf(t), left = it.filter(function(z){ return !z[1]; }).map(function(z){ return z[0]; });
+        var h;
+        if(done){
+          h = '✓ ' + t.name + ' 완료' + (t.of ? ' (' + Math.max(0, S.sc[i]) + '/' + t.of + ' 정답)' : '');
+          if(!x) h += ' <span class="pk-w">· 맨 위에 반과 번호를 써야 기록돼요.</span>';
+          else if(sendErr) h += ' <span class="pk-e">· 기록을 보내지 못했어요.</span><button class="pk-re" data-pkre="1">다시 보내기</button>';
+        } else h = '아직 남은 활동: ' + left.join(', ');
+        b.className = 'pk-box' + (done ? ' all' : '');
+        if(b.innerHTML !== h) b.innerHTML = h;
+      }
+      if(t.tab){
+        var te = typeof t.tab === 'function' ? t.tab() : $(t.tab);
+        if(te){
+          var mk = te.querySelector('.pk-chk');
+          if(done && !mk){ mk = document.createElement('span'); mk.className = 'pk-chk'; mk.textContent = '✓'; (t.tabIn ? te.querySelector(t.tabIn) || te : te).insertBefore(mk, (t.tabIn ? te.querySelector(t.tabIn) || te : te).firstChild); }
+          else if(!done && mk) mk.remove();
+        }
+      }
+    });
+    if(idNote){ idNote.textContent = x ? '' : '반과 번호를 써야 활동 기록이 선생님께 전달돼요.'; }
+    if(idBar) idBar.classList.toggle('ok', !!x);
+  }
+  function tick(){
+    if(!teacher){
+      CFG.tabs.forEach(function(t, i){
+        var all = itemsOf(t).every(function(z){ return z[1]; });
+        if(!all) return;
+        if(t.of){
+          var s = 0; try{ s = +t.score() || 0; }catch(e){}
+          if(!S.times[i] || s > S.sc[i]){ S.times[i] = stamp(); S.sc[i] = s; S.dirty = true; save(); }
+        } else if(!S.times[i]){ S.times[i] = stamp(); S.dirty = true; save(); }
+      });
+      if(S.dirty && !sending && !sendErr && id()) send();
+    }
+    render(); cRender();
+  }
+
+  /* ---- 반·번호 칸을 맨 위로 ---- */
+  var idBar = null, idNote = null;
+  function placeId(){
+    var c = $(CFG.cls), bar = c && (c.closest('.idbar') || c.parentElement);
+    if(bar && CFG.idBefore){ var ref = $(CFG.idBefore); if(ref && !ref.contains(bar) && !bar.contains(ref)) ref.parentNode.insertBefore(bar, ref); }
+    if(!bar) return;
+    idBar = bar; bar.classList.add('pk-idbar-top');
+    [[CFG.cls,'반'],[CFG.num,'번호']].forEach(function(p){ var e = $(p[0]); if(e && !bar.querySelector('label[for="' + e.id + '"]') && !(e.previousElementSibling && /^(LABEL|B)$/.test(e.previousElementSibling.tagName))){ var l = document.createElement('label'); l.textContent = p[1]; e.parentNode.insertBefore(l, e); } });
+    idNote = document.createElement('span'); idNote.className = 'pk-idnote'; bar.appendChild(idNote);
+    var upd = function(){
+      var x = id(), k = x ? key(x) : '';
+      if(k && k !== curKey){ curKey = k; load(); restoreAns(); }
+      tick(); };
+    [CFG.cls, CFG.num].forEach(function(s){ var e = $(s); if(e){ e.addEventListener('input', upd); e.addEventListener('change', upd); } });
+    upd();
+  }
+
+  /* ---- '다음 탭으로' 버튼을 처음부터 보이게 ---- */
+  function fixNext(){
+    (CFG.nextFix || []).forEach(function(p){
+      var b = $(p[0]), panel = $(p[1]); if(!b || !panel) return;
+      var w = b.parentElement && b.parentElement.children.length === 1 && b.parentElement.tagName === 'DIV' ? b.parentElement : b;
+      panel.appendChild(w);
+    });
+    if(CFG.showSel) $$(CFG.showSel).forEach(function(e){ e.classList.remove('hidden'); });
+  }
+
+  /* ---- 바로 채점 문항: 틀리면 잠깐 대기 (5초, 같은 문항 또 틀리면 10초) ---- */
+  var WRONG = CFG.wrongSel || '.wrong,.bad,.badr,.no,.grade-bad';
+  var wrongN = {}, moRecs = [], mo = null, moT = null, moTarget = null;
+  function skipWait(t){
+    if(teacher || restoring || CFG.noWait) return true;
+    if(t.closest('.pk-box,.pk-tcode,.pk-idbar-top,.pk-wait,.pk-c')) return true;
+    if(CFG.waitSkip && t.closest(CFG.waitSkip)) return true;
+    return false;
+  }
+  function ctrlOf(t){
+    var c = t.closest('select,input,button,[role=button]');
+    if(!c) return null;
+    if(c.tagName === 'INPUT' && ['text','number','search','tel'].indexOf(c.type) >= 0 && !c.matches(CFG.waitText || '_')) return null;
+    return c;
+  }
+  function near(a, b){ var p = b; for(var k=0; k<9 && p; k++, p = p.parentElement){ if(p.contains(a)) return true; } return false; }
+  var CHK_RE = /확인|check|채점|정답|제출|submit|grade/i;
+  function isChk(b){ return b !== null && CHK_RE.test((b.id||'') + ' ' + (b.className||'') + ' ' + (b.textContent||'')); }
+  /* c 가 확인 버튼이 아니고, 가까운 곳(4단계 위까지)에 확인 버튼이 있으면 true */
+  function hasCheckBtn(c){
+    if(c.tagName === 'BUTTON' || c.matches('[role=button]')) return false;
+    var p = c.parentElement;
+    for(var k=0; k<4 && p; k++, p = p.parentElement){
+      var bs = $$('button,[role=button]', p).filter(function(b){ return isChk(b) && !b.closest('.pk-box,.pk-tcode,.pk-wait') && !b.hasAttribute('data-sol'); });
+      if(bs.length) return true;
+      if(p.matches('.tabpanel,.panel')) break;
+    }
+    return false;
+  }
+  function startWatch(e){
+    var t = e.target; if(!t || !t.closest) return;
+    var c = ctrlOf(t); if(!c || skipWait(c) || c.classList.contains('pk-locked')) return;
+    if(e.type === 'click' && c.tagName !== 'BUTTON' && !c.matches('[role=button]')) return;
+    if(hasCheckBtn(c)) return;                          // 확인 버튼이 있는 문항: 입력·선택만으로는 대기하지 않고, 확인을 눌렀을 때만
+    if(mo){ mo.disconnect(); clearTimeout(moT); }
+    moTarget = c;
+    moRecs = [];
+    mo = new MutationObserver(function(rs){ moRecs = moRecs.concat(rs); });
+    mo.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style'], characterData:true});
+    moT = setTimeout(endWatch, 40);
+  }
+  function endWatch(){
+    if(!mo) return;
+    var recs = moRecs.concat(mo.takeRecords()); mo.disconnect(); mo = null; moRecs = [];
+    var c = moTarget; moTarget = null; if(!c) return;
+    var hit = null;
+    recs.some(function(r){
+      var n = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      for(var k=0; k<3 && n && !hit; k++, n = n.parentElement){
+        var cand = n.matches(WRONG) ? n : n.querySelector(WRONG);
+        if(cand && vis(cand) && !cand.closest('.pk-box') && near(cand, c) && (!CFG.waitSkip || !cand.closest(CFG.waitSkip))) hit = cand;
+      }
+      return !!hit;
+    });
+    if(hit) lock(c, hit);
+  }
+  function lock(c, hit){
+    var ctrls = [c];
+    if(c.type === 'radio') ctrls = $$('input[type=radio]').filter(function(r){ return r.name === c.name; });
+    else if(c.tagName === 'BUTTON' && c.parentElement){
+      var sib = [].filter.call(c.parentElement.children, function(x){ return x.tagName === 'BUTTON' && x.className.split(' ')[0] === c.className.split(' ')[0]; });
+      if(sib.length >= 2 && !/check|확인/.test(c.className + c.textContent)) ctrls = sib;
+    }
+    var was = ctrls.map(function(x){ return x.disabled; });
+    if(was.every(Boolean)) return;                     // 이미 잠긴 문항(예상하기 결과 등)은 대기 없음
+    var k = c.id || c.name || (c.className + '|' + (c.parentElement && c.parentElement.id));
+    wrongN[k] = (wrongN[k] || 0) + 1;
+    var sec = wrongN[k] === 1 ? 10 : (wrongN[k] === 2 ? 20 : 30);
+    ctrls.forEach(function(x){ x.disabled = true; x.classList.add('pk-locked'); });
+    var w = document.createElement('div'); w.className = 'pk-wait';
+    var anchor = (hit === c || hit.tagName === 'INPUT' || hit.tagName === 'SELECT') ? (c.closest('td,label,.qline') || c) : hit;
+    if(anchor.tagName === 'TD') anchor.appendChild(w); else anchor.parentNode.insertBefore(w, anchor.nextSibling);
+    function txt(){ w.textContent = '⏳ ' + sec + '초 동안 힌트를 읽고 다시 생각해 보세요.'; }
+    txt();
+    var iv = setInterval(function(){
+      sec--; if(sec > 0 && !teacher){ txt(); return; }
+      clearInterval(iv); w.remove();
+      ctrls.forEach(function(x, j){ x.classList.remove('pk-locked'); if(!was[j]) x.disabled = false; });
+    }, 1000);
+  }
+  document.addEventListener('change', startWatch, true);
+  document.addEventListener('click', startWatch, true);
+
+  /* ---- 확인 방식 채점: 여러 칸을 모두 고른 뒤 '확인하기' → 틀린 칸만 표시, 모두 맞히면 원래 해설이 열림 ---- */
+  (CFG.batch || []).forEach(function(g, gi){
+    var sels = g.sels.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    if(!sels.length) return;
+    var done = {};
+    function nopt(x){ return [].filter.call(x.options, function(o){ return o.value !== ''; }).length; }
+    var allBin = sels.every(function(x){ return nopt(x) === 2; });
+    sels.forEach(function(x){
+      x.disabled = false; x.removeAttribute('disabled');
+      x.addEventListener('change', function(e){ if(!e.__kreplay) e.stopImmediatePropagation(); }, true);
+    });
+    var anchor = g.after ? $(g.after) : null;
+    var last = sels[sels.length - 1];
+    if(!anchor){
+      var tb = last.closest('table');
+      anchor = tb ? (tb.parentElement.classList.contains('ttable-wrap') ? tb.parentElement : tb) : (last.closest('.qrow') || last);
+    }
+    var wrap = document.createElement('div'); wrap.className = 'kchk-wrap';
+    wrap.innerHTML = '<button type="button" class="kchk" id="kchk' + gi + '">확인하기</button><div class="kfb"></div>';
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    var btn = wrap.querySelector('button'), fb = wrap.querySelector('.kfb');
+    function hintOf(x){
+      var id = g.hints && g.hints[x.id]; var h = id && document.getElementById(id);
+      return h ? h.textContent.trim() : '';
+    }
+    btn.addEventListener('click', function(){
+      var empty = sels.filter(function(x){ return !done[x.id] && !x.value; });
+      if(empty.length){ fb.className = 'kfb info'; fb.textContent = sels.length > 1 ? '모두 고른 뒤에 확인을 눌러 주세요.' : '먼저 하나를 골라 주세요.'; return; }
+      var wrong = [], ok = 0;
+      sels.forEach(function(x){
+        x.classList.remove('kbad', 'kok');
+        if(done[x.id]){ ok++; return; }
+        var acc = [].concat(g.ok[x.id]);
+        if(acc.indexOf(x.value) >= 0) ok++; else wrong.push(x);
+      });
+      if(!wrong.length){
+        sels.forEach(function(x){
+          if(!done[x.id]){
+            done[x.id] = 1;
+            var ev = new Event('change', {bubbles:true}); ev.__kreplay = true; x.dispatchEvent(ev);
+          }
+          x.classList.add('kok');
+          if(nopt(x) > 2 || sels.length === 1) x.classList.add('klock');
+        });
+        fb.className = 'kfb ok'; fb.textContent = '모두 맞혔어요!';
+        btn.style.display = 'none';
+        return;
+      }
+      var txt;
+      if(sels.length === 1){
+        txt = '아쉬워요. 다시 생각해 보세요.';
+      } else if(allBin){
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. 다시 생각해 보세요.';
+      } else {
+        wrong.forEach(function(x){ if(nopt(x) > 2) x.classList.add('kbad'); });
+        sels.forEach(function(x){ if(wrong.indexOf(x) < 0 && nopt(x) > 2){ x.classList.add('kok'); x.classList.add('klock'); } });
+        var nb = wrong.filter(function(x){ return nopt(x) <= 2; }).length;
+        txt = sels.length + '개 중 ' + ok + '개 맞았어요. ' + (nb ? '' : '빨간 칸을 ') + '다시 골라 보세요.';
+      }
+      var hs = wrong.map(hintOf).filter(Boolean);
+      if(hs.length) txt += ' 힌트: ' + hs[0];
+      fb.className = 'kfb bad'; fb.textContent = txt;
+    });
+  });
+  (function(){
+    var st = document.createElement('style');
+    st.textContent = '.kchk-wrap{margin:10px 0 4px}.kchk{margin-top:6px;padding:14px 26px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}'+
+      '.kchk:hover{filter:brightness(1.08)}.kfb{margin-top:10px;font-size:19px;font-weight:700;line-height:1.6}.kfb.bad{color:#c2410c}.kfb.ok{color:#15803d}.kfb.info{color:#5a6478}'+
+      'select.kbad{border-color:#d94f4f !important;background:#fdeeee !important}select.kok{border-color:#15a34a !important;background:#eefaf1 !important}select.klock{pointer-events:none}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---- 형성평가 채점 뒤: 틀린 문항 번호만, 풀이는 맞힌 문항 / 두 번째 제출부터 ---- */
+  var MARK_CLS = ['ok','bad','warnmark','okr','badr','grade-ok','grade-bad'];
+  function labelOf(el, f){
+    var q = el.closest(f.q || '.q') || el.closest('.panel') || f.areaEl;
+    var lab = q.querySelector('.qn,.qnum');
+    if(!lab){ var pq = q.parentElement && q.parentElement.closest('.panel,.q'); if(pq){ lab = pq.querySelector('.qn,.qnum'); } }
+    var num = lab ? lab.textContent.replace(/[^0-9]/g,'') : '';
+    var head = '';
+    if(f.sec){
+      var hs = $$(f.sec, f.areaEl).filter(function(h){ return h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING; });
+      var h = hs[hs.length - 1];
+      if(h && !h.querySelector('.qn,.qnum')) head = h.textContent.trim() + ' ';
+    }
+    return {q:q, label: num ? head + num + '번' : head.trim()};
+  }
+  FORMS.forEach(function(f){
+    document.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest(f.btn) || teacher) return;
+      setTimeout(function(){
+        f.areaEl = $(f.area); if(!f.areaEl) return;
+        var badSel = f.bad || 'input.bad,select.bad,textarea.bad,.badr,.grade-bad,.grade-group-note.bad', okSel = f.ok || 'input.ok,select.ok,textarea.ok,.okr,.grade-ok,.grade-group-note.ok';
+        var bads = $$(badSel, f.areaEl), oks = $$(okSel, f.areaEl);
+        if(!bads.length && !oks.length) return;            // 빈칸이 있어 채점하지 않음
+        S.fa[f.key] = (S.fa[f.key] || 0) + 1;
+        var n = S.fa[f.key];
+        var wrongQ = [], labels = [];
+        bads.forEach(function(b){ var L = labelOf(b, f); if(wrongQ.indexOf(L.q) < 0){ wrongQ.push(L.q); if(L.label && labels.indexOf(L.label) < 0) labels.push(L.label); } });
+        S.last[f.key] = !bads.length;
+        // 칸마다 붙은 표시 지우기
+        $$(badSel + ',' + okSel, f.areaEl).forEach(function(x){ MARK_CLS.forEach(function(c){ x.classList.remove(c); }); });
+        $$(f.notes || '.grade-correct-note,.grade-group-note', f.areaEl).forEach(function(x){ x.remove(); });
+        // 풀이
+        if(f.expl) $$(f.expl, f.areaEl).forEach(function(x){
+          var q = x.closest(f.q || '.q'); var wrong = q && wrongQ.some(function(w){ return w === q || w.contains(q) || q.contains(w); });
+          x.style.display = (!wrong || n >= 2) ? '' : 'none';
+        });
+        var m = $(f.msg);
+        if(m){
+          m.innerHTML = bads.length
+            ? '다시 생각해 볼 문항: <b>' + labels.join(', ') + '</b><br>고쳐서 다시 제출해 보세요.' + (f.expl ? (n >= 2 ? ' 틀린 문항의 풀이도 열었어요.' : ' 맞힌 문항은 풀이를 볼 수 있어요.') : '')
+            : '🎉 모두 맞았어요!' + (f.expl ? ' 문항 아래 풀이를 확인해 보세요.' : '');
+        }
+        save();
+      }, 0);
+    });
+  });
+
+  /* ---- 교사 코드 ---- */
+  function teacherOpen(){
+    if(teacher) return; teacher = true;
+    document.body.classList.add('pk-teacher');
+    var skip = CFG.panels ? $$(CFG.panels) : [];
+    $$('.hidden').forEach(function(e){ if(skip.indexOf(e) < 0) e.classList.remove('hidden'); });
+    $$('[style*="display:none"],[style*="display: none"]').forEach(function(e){
+      if(/(Box|box|Wrap|Reveal|reveal)$/.test(e.id || '') || e.matches(CFG.teacherShow || '_')) e.style.display = 'block'; });
+    $$('select:disabled,input:disabled,button:disabled,textarea:disabled').forEach(function(e){ e.disabled = false; e.classList.remove('pk-locked'); });
+    $$('.pk-wait').forEach(function(e){ e.remove(); });
+    new MutationObserver(function(){ $$('button:disabled').forEach(function(e){ if(e.textContent.indexOf('제출') < 0) e.disabled = false; }); })
+      .observe(document.body, {subtree:true, childList:true});
+    if(CFG.teacher) try{ CFG.teacher(); }catch(e){}
+    cRender(); render();
+  }
+  window.PK_TEACHER = teacherOpen;
+  function placeTeacher(){
+    if(CFG.tcodeSel){
+      document.addEventListener('input', function(e){
+        if(e.target && e.target.matches && e.target.matches(CFG.tcodeSel) && e.target.value.trim() === TEACHER_CODE) setTimeout(teacherOpen, 0);
+      }, true);
+      return;
+    }
+    var foot = null;
+    $$('div,footer').forEach(function(e){ if(!foot && e.children.length === 0 && /제작: 교사 이수진/.test(e.textContent)) foot = e; });
+    if(!foot) return;
+    var inp = document.createElement('input'); inp.type = 'password'; inp.className = 'pk-tcode'; inp.placeholder = '교사 코드'; inp.setAttribute('aria-label','교사 코드');
+    foot.appendChild(inp);
+    inp.addEventListener('input', function(){
+      if(inp.value.trim() === TEACHER_CODE){ inp.value = ''; teacherOpen();
+        if(!foot.querySelector('.pk-tmsg')){ var m = document.createElement('span'); m.className = 'pk-tmsg'; m.textContent = '교사 모드: 잠긴 활동을 모두 열었습니다.'; foot.appendChild(m); } }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var r = e.target.closest && e.target.closest('[data-pkre]');
+    if(r){ sendErr = false; clearTimeout(retryT); S.dirty = true; send(); }
+  });
+  (CFG.flagsOn || []).forEach(function(f){ K.on(f[0], f[1] || 'click', f[2]); });
+  if(CFG.init) try{ CFG.init(K); }catch(e){}
+  // 개인정보 안내 문장 지우기
+  $$('.privacy-note,.pnote').forEach(function(e){
+    var parts = e.innerHTML.split(/<br\s*\/?>/i).filter(function(x){ return !/제출한 내용은|이름 대신 번호/.test(x); });
+    if(!parts.join('').trim()) e.remove(); else e.innerHTML = parts.join('<br>');
+  });
+  /* ---- 개념기반 구성: 핵심 질문 · 탭별 질문 · 생각 정리 · 핵심 질문 답하기 · 전이 문항 ---- */
+  var CC = CFG.concept || null, cLock = {}, cWrong = {}, cLast = {}, fVal = {}, cTimer = null, BL = {}, finEl = null;
+  var NUMS = '①②③④⑤⑥';
+  function place(el, m){
+    var ref;
+    if(m.before && (ref = $(m.before))) ref.parentNode.insertBefore(el, ref);
+    else if(m.after && (ref = $(m.after))) ref.parentNode.insertBefore(el, ref.nextSibling);
+    else if(m.append && (ref = $(m.append))) ref.appendChild(el);
+    else return false;
+    return true;
+  }
+  function bindVal(st){
+    var e = st.bind && $(st.bind); if(!e || e.value === st.val) return;
+    if(e.tagName === 'SELECT' && ![].some.call(e.options, function(o){ return o.value === st.val; })) e.add(new Option(st.val, st.val));
+    e.value = st.val; fire(e);
+  }
+  function stepsHtml(bid){
+    var b = BL[bid], d = S.cc[bid] || 0, out = '';
+    b.steps.forEach(function(st, i){
+      if(!teacher && i > d) return;
+      var k = bid + ':' + i, num = b.steps.length > 1 ? NUMS.charAt(i) + ' ' : '';
+      out += '<div class="pk-st"><div class="pk-sq">' + num + st.q + '</div>';
+      if(i < d){
+        var okO = st.opts.filter(function(o){ return o.ok; })[0];
+        out += '<div class="pk-o done">✓ ' + okO.t + '</div>';
+        bindVal(st);
+      } else {
+        var secs = Math.ceil(((cLock[k] || 0) - Date.now()) / 1000), lk = secs > 0 && !teacher;
+        if(st.fill){
+          var parts = st.fill.text.split(/\[(\d)\]/), fh = '';
+          parts.forEach(function(p, pi){
+            if(pi % 2 === 0){ fh += p; return; }
+            var f = st.fill.sels[+p];
+            fh += '<select class="pk-fs" data-n="' + p + '"' + (lk ? ' disabled' : '') + '><option value="">선택</option>' + f.opts.map(function(v){ return '<option' + ((fVal[k] || {})[p] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>';
+          });
+          out += '<div class="pk-fill">' + fh + ' <button type="button" class="pk-fchk" data-b="' + bid + '" data-s="' + i + '"' + (lk ? ' disabled' : '') + '>확인</button></div>';
+        } else
+        st.opts.forEach(function(o, j){
+          out += '<button type="button" class="pk-o' + (cLast[k] === j ? ' sel' : '') + '" data-b="' + bid + '" data-s="' + i + '" data-o="' + j + '"' + (lk ? ' disabled' : '') + '>' + o.t + '</button>';
+        });
+        if(cLast[k] !== undefined) out += '<div class="pk-hint">' + st.opts[cLast[k]].why + (lk ? '<br>⏳ ' + secs + '초 동안 힌트를 읽고 다시 생각해 보세요.' : '') + '</div>';
+      }
+      out += '</div>';
+    });
+    return out;
+  }
+  function thinkHtml(b){
+    if(b.when){
+      try{ if(b.when() && !S.flags[b.flag]) K.setFlag(b.flag); }catch(e){}
+      return S.flags[b.flag] ? '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + (b.sumTitle || '내가 정리한 생각') + '</span><br>' + b.sentence + '</div>' : '';
+    }
+    var h = '<div class="pk-ch">🧩 ' + (b.title || '생각 정리') + ' <small>' + (b.sub || '한 단계씩 골라 보세요') + '</small></div>' + stepsHtml(b.id);
+    if((S.cc[b.id] || 0) >= b.steps.length) h += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ 내가 정리한 생각</span><br>' + b.sentence + '</div>';
+    return h;
+  }
+  function keyReport(txt){
+    var F = CC.final.essay, hit = F.keys.filter(function(k){ return k[1].test(txt); });
+    return { hit: hit, all: F.keys };
+  }
+  function finalRender(){
+    var F = CC.final; if(!finEl) return;
+    var col = '';
+    F.collect.forEach(function(c){
+      var b = BL[c.think];
+      if(c.hide && !teacher) return;
+      if(S.flags[b.flag] || teacher) col += '<div class="pk-sent pk-mine"><span class="pk-tag">✓ ' + c.name + '</span>' + ((c.hide && !teacher) ? ' 완료' : '<br>' + b.sentence) + '</div>';
+      else col += '<div class="pk-sent no"><b>○ ' + c.name + '</b> 아직 완료하지 않았어요. <button type="button" class="pk-go" data-go="' + c.go + '">이 탭으로 가기</button></div>';
+    });
+    finEl.querySelector('[data-r=col]').innerHTML = col;
+    finEl.querySelector('[data-r=fs]').innerHTML = stepsHtml('fs');
+    var fsDone = (S.cc.fs || 0) >= BL.fs.steps.length;
+    finEl.querySelector('[data-r=essay]').style.display = (fsDone || teacher) ? '' : 'none';
+    var eo = !!S.flags.essayOk, efb = '';
+    if(eo){
+      var txt = (S.ext.essay || ''), r = keyReport(txt);
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; });
+      efb = '<div class="pk-keys"><b>✓ 내 글에 들어 있는 핵심</b><br>' + (r.hit.length ? r.hit.map(function(k){ return k[0]; }).join(' · ') : '없어요') +
+        (miss.length ? '<br><b style="color:#c2410c">○ 빠진 핵심</b><br><span style="color:#c2410c">' + miss.map(function(k){ return k[0]; }).join(' · ') + '</span> <small>— 글에 보태 쓰면 더 좋아요.</small>' : '<br><b style="color:#15803d">빠진 핵심이 없어요!</b>') +
+        '<br><small>컴퓨터가 단어를 찾아본 결과라 정확하지 않을 수 있어요. 아래 모범 답안과 비교해 보세요.</small></div>' +
+        '<div class="pk-sent"><b>📌 모범 답안</b><br>' + F.essay.model + '</div>';
+    }
+    finEl.querySelector('[data-r=efb]').innerHTML = efb;
+    if(F.transfer){
+      var trShow = eo || teacher;
+      finEl.querySelector('[data-r=trwrap]').style.display = trShow ? '' : 'none';
+      finEl.querySelector('[data-r=tr]').innerHTML = trShow ? stepsHtml('tr') : '';
+      var trDone = (S.cc.tr || 0) >= 1;
+      finEl.querySelector('[data-r=trok]').innerHTML = trDone ? '<div class="pk-sent"><b>✓ 전이 문항 정답</b><br>' + (F.transfer.done || '') + '</div>' : '';
+    }
+  }
+  function cRender(){
+    if(!CC) return;
+    CC.thinks.forEach(function(b){ var el = $('.pk-c[data-id="' + b.id + '"]'); if(el){ var h = thinkHtml(b); if(el._pkh !== h){ el.innerHTML = h; el._pkh = h; } } });
+    finalRender();
+    var lockedNow = Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); });
+    if(lockedNow && !cTimer){ cTimer = setInterval(function(){ cRender(); if(!Object.keys(cLock).some(function(k){ return cLock[k] > Date.now(); })){ clearInterval(cTimer); cTimer = null; } }, 1000); }
+  }
+  function buildConcept(){
+    if(!CC) return;
+    var cs = document.createElement('style');
+    cs.textContent =
+      '.pk-core{border:2px solid #2d4ea2;border-left-width:8px;background:#f3f6ff;border-radius:14px;padding:14px 18px;margin:18px 0;font-size:20px;line-height:1.75;color:#16202f}'+
+      '.pk-core .k{font-weight:900;color:#2d4ea2}'+
+      '.pk-cq{border-left:6px solid #2d4ea2;background:#f3f6ff;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:20px;font-weight:700;color:#16202f}'+
+      '.pk-cq b{color:#2d4ea2}'+
+      '.pk-c{background:#fff;border:2px solid #d3dbe6;border-radius:16px;padding:16px 18px;margin:18px 0;font-size:19px;line-height:1.7;color:#16202f}'+
+      '.pk-c:empty{display:none}'+
+      '.pk-ch{font-size:21px;font-weight:900;margin-bottom:8px}.pk-ch small{font-size:16px;font-weight:700;color:#6b7a90;margin-left:6px}'+
+      '.pk-sq{font-weight:800;margin:10px 0 4px}'+
+      '.pk-o{display:block;width:100%;text-align:left;padding:11px 14px;margin:7px 0;border:2px solid #d3dbe6;border-radius:12px;background:#fff;font:inherit;font-size:19px;color:#16202f;cursor:pointer;line-height:1.55}'+
+      '.pk-o:hover:not(:disabled):not(.done){border-color:#2d4ea2;background:#f3f6ff}'+
+      '.pk-o.sel{border-color:#d9670f;background:#fff7ed}'+
+      '.pk-fill{font-size:19px;line-height:2.4;margin:6px 0}.pk-fs{font:inherit;font-size:18px;font-weight:700;padding:5px 10px;border:2px solid #d3dbe6;border-radius:10px;margin:0 4px;background:#fff}.pk-fchk{font:inherit;font-size:17px;font-weight:700;padding:6px 16px;border:2px solid #2d4ea2;border-radius:10px;background:#fff;color:#2d4ea2;cursor:pointer;margin-left:6px}.pk-fchk:disabled{opacity:.55}'+
+      '.pk-o.done{background:#e7f7ee;border-color:#15a34a;color:#15803d;font-weight:700;cursor:default}'+
+      '.pk-o:disabled{opacity:.55;cursor:not-allowed}'+
+      '.pk-hint{margin:6px 0;padding:9px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f3c58a;color:#9a4a07;font-weight:700;font-size:18px}'+
+      '.pk-sent{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#e7f7ee;border:2px solid #15a34a;color:#14532d;font-size:19px}'+
+      '.pk-sent.pk-mine{background:#f4efff;border-color:#7c5cc4;color:#3b2a7a}'+
+      '.pk-tag{display:inline-block;margin-bottom:8px;padding:4px 14px;border-radius:999px;background:#7c5cc4;color:#fff;font-weight:800;font-size:17px}'+
+      '.pk-sent.no{background:#f4f5f8;border:2px dashed #c9d1e6;color:#5a6478}'+
+      '.pk-go{margin-left:8px;padding:3px 12px;border-radius:8px;border:2px solid #2d4ea2;background:#fff;color:#2d4ea2;font:inherit;font-size:16px;font-weight:800;cursor:pointer}'+
+      '.pk-fq{padding:10px 14px;border-radius:12px;background:#f3f6ff;border:2px solid #2d4ea2;margin:6px 0 10px;font-size:20px}'+
+      '.pk-essay textarea{display:block;width:100%;min-height:110px;box-sizing:border-box;margin:8px 0;padding:10px 12px;border:2px solid #d3dbe6;border-radius:12px;font:inherit;font-size:19px;line-height:1.6;resize:vertical}'+
+      '.pk-ebtn{padding:9px 20px;border-radius:12px;border:none;background:#2d4ea2;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}'+
+      '.pk-emsg{margin:6px 0;color:#c2412a;font-weight:800;font-size:18px}'+
+      '.pk-keys{margin:10px 0;padding:10px 14px;border-radius:12px;background:#f4f5f8;font-size:18px}.pk-keys small{color:#6b7a90}';
+    document.head.appendChild(cs);
+    // 핵심 질문 박스
+    if(CC.core){
+      var core = document.createElement('div'); core.className = 'pk-core'; core.id = 'pkCore';
+      core.innerHTML = '<span class="k">핵심 개념</span> ' + CC.core.concepts + '<br><span class="k">핵심 질문</span> ' + CC.core.q;
+      place(core, CC.core.mount || {after:'.story'});
+    }
+    // 탭별 개념적 질문
+    (CC.cq || []).forEach(function(c){
+      var t = $(c.sel); if(!t) return;
+      var d = document.createElement('div'); d.className = 'pk-cq'; d.innerHTML = '🔎 <b>이 탭의 질문</b> · ' + c.text;
+      t.insertBefore(d, t.firstChild);
+    });
+    // 생각 정리
+    (CC.thinks || []).forEach(function(b){
+      BL[b.id] = b;
+      var el = document.createElement('div'); el.className = 'pk-c'; el.setAttribute('data-id', b.id);
+      place(el, b.mount);
+    });
+    // 핵심 질문 답하기
+    if(CC.final){
+      var F = CC.final;
+      BL.fs = {id:'fs', steps:F.steps, flag:'fsOk'};
+      if(F.transfer) BL.tr = {id:'tr', steps:[F.transfer], flag:'transferOk'};
+      finEl = document.createElement('div'); finEl.className = 'pk-c'; finEl.id = 'pkFinal';
+      finEl.innerHTML = '<div class="pk-ch">🎯 ' + (F.title || '핵심 질문에 답하기') + '</div>' +
+        '<div class="pk-fq"><b>핵심 질문</b> ' + CC.core.q + '</div>' +
+        '<div data-r="col"></div><div data-r="fs"></div>' +
+        '<div class="pk-essay" data-r="essay" style="display:none"><div class="pk-sq">' + (CC.final.essay.q || '이제 핵심 질문의 답을 직접 써 보세요.') + '</div>' +
+        (CC.final.essay.hint === '' ? '' : '<div>' + (CC.final.essay.hint || '위에서 정리한 문장을 이음말(<b>그래서, 따라서, ~므로, ~면</b>)로 이어 쓰면 돼요.') + '</div>') +
+        '<textarea id="coreEssay" placeholder="' + (CC.final.essay.ph || '이음말을 넣어 이어 써 보세요.') + '"></textarea>' +
+        '<button type="button" class="pk-ebtn" id="pkEssayBtn">확인하기</button><div class="pk-emsg" data-r="emsg"></div><div data-r="efb"></div></div>' +
+        '<div data-r="trwrap" style="display:none"><div class="pk-ch" style="margin-top:14px">🚀 새로운 상황에 적용하기</div><div data-r="tr"></div><div data-r="trok"></div></div>';
+      place(finEl, F.mount);
+    }
+    BL.fs && (BL.fs.onDone = function(){ K.setFlag('fsOk'); });
+    CC.thinks.forEach(function(b){ b.onDone = function(){ K.setFlag(b.flag); }; });
+    if(BL.tr) BL.tr.onDone = function(){ K.setFlag('transferOk'); S.ext.tr = '정답 (' + ((cWrong['tr:0'] || 0) + 1) + '번째 시도)'; S.dirty = true; };
+    document.addEventListener('click', function(e){
+      var t = e.target; if(!t.closest) return;
+      var g = t.closest('.pk-go[data-go]'); if(g){ var tb = $(g.getAttribute('data-go')); if(tb) tb.click(); return; }
+      if(t.closest('#pkEssayBtn')){ essayCheck(); return; }
+      var fc = t.closest('.pk-fchk[data-b]'), o, bid, s, j;
+      if(fc){
+        if(fc.disabled) return;
+        bid = fc.getAttribute('data-b'); s = +fc.getAttribute('data-s');
+        var fk = bid + ':' + s, vals = {}, empty = false, allOk = true, fst = BL[bid].steps[s];
+        [].forEach.call(fc.parentNode.querySelectorAll('.pk-fs'), function(e){ var n = e.getAttribute('data-n'); vals[n] = e.value; if(!e.value) empty = true; if(e.value !== fst.fill.sels[+n].a) allOk = false; });
+        fVal[fk] = vals;
+        if(empty){ var hm = fc.parentNode.parentNode.querySelector('.pk-hint'); if(!hm){ hm = document.createElement('div'); hm.className = 'pk-hint'; fc.parentNode.parentNode.appendChild(hm); } hm.textContent = '빈칸을 모두 골라 주세요.'; return; }
+        j = allOk ? 0 : 1;
+      } else {
+        o = t.closest('.pk-o[data-b]'); if(!o || o.disabled) return;
+        bid = o.getAttribute('data-b'); s = +o.getAttribute('data-s'); j = +o.getAttribute('data-o');
+      }
+      var b = BL[bid], st = b.steps[s], opt = st.opts[j], k = bid + ':' + s;
+      if(opt.ok){
+        delete cLast[k]; delete cLock[k];
+        S.cc[bid] = Math.max(S.cc[bid] || 0, s + 1);
+        if(st.bind) bindVal(st);
+        if(S.cc[bid] >= b.steps.length && b.onDone) b.onDone();
+        S.dirty = true; save();
+      } else {
+        cWrong[k] = (cWrong[k] || 0) + 1; cLast[k] = j;
+        var sec = cWrong[k] === 1 ? 10 : (cWrong[k] === 2 ? 20 : 30);
+        if(!teacher) cLock[k] = Date.now() + sec * 1000;
+      }
+      cRender(); tick();
+    });
+  }
+  function essayCheck(){
+    var ta = $('#coreEssay'), m = finEl.querySelector('[data-r=emsg]'), txt = (ta.value || '').trim();
+    if(txt && !S.ext.essay){ S.ext.essayDraft = txt; S.dirty = true; save(); }
+    var conn = /그래서|따라서|그러므로|므로|니까|하면|이면|라면|때문/.test(txt);
+    if(txt.length < CC.final.essay.min){ m.textContent = CC.final.essay.min + '자 이상 써 보세요.'; return; }
+    if(!conn && !CC.final.essay.noConn){ m.textContent = '이음말(그래서, 따라서, ~므로, ~면)을 넣어 이어 써 보세요.'; return; }
+    var r = keyReport(txt), need = CC.final.essay.need || 2;
+    if(r.hit.length < need){
+      var miss = r.all.filter(function(k){ return r.hit.indexOf(k) < 0; }).map(function(k){ return k[0]; });
+      m.textContent = '핵심이 조금 부족해요. 빠진 것: ' + miss.join(', ') + ' — 보태서 다시 써 보세요.'; return;
+    }
+    m.textContent = '';
+    S.ext.essay = txt; S.ext.keys = r.hit.length + '/' + r.all.length + ' (' + r.hit.map(function(k){ return k[0]; }).join(', ') + ')';
+    K.setFlag('essayOk'); S.dirty = true; save(); cRender(); tick();
+  }
+
+  if(!CFG.plainTabs) (function(){ var s = document.createElement('style'); s.textContent = '.mtab .md,.tabbtn .md,.tab .md{display:none!important}.mtab,.tabbtn,.tab{display:flex!important;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;align-self:stretch;min-height:78px;padding-top:12px!important;padding-bottom:12px!important}.mtab .mt,.tabbtn .mt,.tab .mt{margin-top:2px!important;line-height:1.3}.tabnav,.tabs,#tabs{align-items:stretch}'; document.head.appendChild(s); })();
+  fixNext(); buildConcept(); mountBoxes(); placeId(); placeTeacher(); render();
+  if(CFG.tabsRoot && $(CFG.tabsRoot)) new MutationObserver(function(){ render(); }).observe($(CFG.tabsRoot), {childList:true, subtree:true});
+  setInterval(tick, 1200);
+})();
+</script>
+</body>
+</html>
